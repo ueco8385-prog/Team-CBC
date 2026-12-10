@@ -3,195 +3,228 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>대시보드 백그라운드 알람 & 자동재생 검증</title>
+  <title>Team-CBC | NAS & Supabase 연동 검증</title>
   <style>
     * { box-sizing: border-box; font-family: 'Malgun Gothic', -apple-system, sans-serif; }
     body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; display: flex; justify-content: center; }
-    .card { background: #fff; width: 100%; max-width: 620px; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
-    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .status-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
-    .status-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
-    .status-val { font-size: 15px; font-weight: bold; }
-    .ok { color: #16a34a; }
-    .warn { color: #dc2626; }
-    .timer-box { background: #eff6ff; border: 2px solid #3b82f6; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 20px; }
-    .countdown { font-size: 42px; font-weight: 800; color: #1d4ed8; margin: 8px 0; }
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
-    button { padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .container { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    h2 { margin: 0 0 14px 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #475569; font-weight: bold; }
+    .form-row { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 5px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+    }
+    input:focus { outline: none; border-color: #2563eb; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    button, .link-btn {
+      padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
     .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .log-box { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 14px; font-size: 13px; height: 180px; overflow-y: auto; line-height: 1.6; font-family: monospace; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .result-box {
+      margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 8px;
+      padding: 14px; font-size: 13px; max-height: 280px; overflow: auto;
+      font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;
+    }
+    .status-ok { color: #4ade80; font-weight: bold; }
+    .status-err { color: #f87171; font-weight: bold; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>🔔 병원 PC 알람 · 백그라운드 동작 검증기</h2>
+  <div class="container">
 
-    <div class="status-grid">
-      <div class="status-box">
-        <div class="status-label">1. 윈도우 알림(팝업) 권한</div>
-        <div id="notif-status" class="status-val">확인 중...</div>
+    <!-- 1. 병원 NAS 웹 링크 열기 테스트 -->
+    <div class="card">
+      <h2>
+        <span>📁 1. 병원 NAS 서류 웹 링크 테스트</span>
+        <span class="badge">HTTP 새 탭 검증</span>
+      </h2>
+      <div class="form-row">
+        <label for="nas-url">병원 NAS 서류 웹 주소 (예: http://192.168.x.x/.../form.html)</label>
+        <input type="text" id="nas-url" placeholder="http://내부NAS아이피/경로/파일명.html" oninput="syncNasAnchor()">
       </div>
-      <div class="status-box">
-        <div class="status-label">2. 무클릭 오디오 자동재생 상태</div>
-        <div id="audio-status" class="status-val">확인 중...</div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="openNasByJs()">방법 A: JS 새 탭 열기 (window.open)</button>
+        <a id="nas-anchor" class="link-btn btn-success" href="#" target="_blank" rel="noopener noreferrer" onclick="checkNasAnchor(event)">방법 B: HTML 링크 직접 클릭</a>
+        <button class="btn-secondary" onclick="saveInputs()">입력값 브라우저에 임시 저장</button>
       </div>
+      <div class="hint">
+        ※ 방법 A가 팝업 차단에 걸려도 방법 B(일반 링크)는 정상 열리는 경우가 많습니다. 둘 다 눌러 결과를 비교해 보세요.
+      </div>
+      <div id="nas-log" class="result-box">대기 중... NAS 주소를 입력하고 버튼을 눌러주세요.</div>
     </div>
 
-    <div class="timer-box">
-      <div style="font-size: 14px; color: #1e40af; font-weight: bold;">페이지 로드 즉시 자동 카운트다운 (창을 최소화해 보세요)</div>
-      <div id="countdown" class="countdown">15초</div>
-      <div id="target-time" style="font-size: 13px; color: #475569;">목표 시각 계산 중...</div>
+    <!-- 2. 기존 Supabase REST API 직접 호출 테스트 -->
+    <div class="card">
+      <h2>
+        <span>🗄️ 2. 기존 Supabase 직접 호출 테스트</span>
+        <span class="badge">병원 방화벽 통과 검증</span>
+      </h2>
+      <div class="form-row">
+        <label for="sb-url">Supabase Project URL (예: https://xxxx.supabase.co)</label>
+        <input type="text" id="sb-url" placeholder="https://프로젝트아이디.supabase.co">
+      </div>
+      <div class="form-row">
+        <label for="sb-key">Supabase Anon Key (Public API Key)</label>
+        <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label for="sb-table">조회할 테이블명 (근무일정 또는 캘린더)</label>
+          <input type="text" id="sb-table" placeholder="예: schedules 또는 calendar">
+        </div>
+        <div class="form-row">
+          <label for="sb-limit">가져올 테스트 행 수</label>
+          <input type="text" id="sb-limit" value="5">
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="testSupabase()">Supabase 데이터 호출 테스트</button>
+        <button class="btn-secondary" onclick="saveInputs()">접속 정보 임시 저장</button>
+        <button class="btn-danger" onclick="clearInputs()">저장 정보 삭제</button>
+      </div>
+      <div class="hint">
+        ※ 입력한 키는 GitHub에 올라가지 않고 현재 PC 브라우저 내부(localStorage)에만 저장됩니다.
+      </div>
+      <div id="sb-log" class="result-box">대기 중... 기존 채혈 앱에서 쓰던 Supabase 정보를 입력하고 호출해 보세요.</div>
     </div>
 
-    <div class="btn-group">
-      <button class="btn-primary" onclick="requestNotif()">알림 권한 허용하기 (최초 1회)</button>
-      <button class="btn-secondary" onclick="startCountdown(15)">15초 타이머 재시작</button>
-      <button class="btn-secondary" onclick="startCountdown(60)">60초 타이머 시작</button>
-      <button class="btn-danger" onclick="triggerAlarm(true)">즉시 알람 테스트</button>
-    </div>
-
-    <div id="log" class="log-box"></div>
   </div>
 
   <script>
-    let timerId = null;
-    let targetTimestamp = null;
-    let alarmFired = false;
+    const STORAGE_KEY = 'team_cbc_test_config';
 
-    function addLog(msg) {
-      const logEl = document.getElementById('log');
-      const now = new Date().toLocaleTimeString('ko-KR', { hour12: false });
-      logEl.innerHTML += `[${now}] ${msg}<br>`;
-      logEl.scrollTop = logEl.scrollHeight;
+    function nowTime() {
+      return new Date().toLocaleTimeString('ko-KR', { hour12: false });
     }
 
-    // 1. 알림 및 오디오 자동재생 가능 여부 진단
-    function checkPermissions() {
-      const notifEl = document.getElementById('notif-status');
-      if (!('Notification' in window)) {
-        notifEl.textContent = '미지원 브라우저';
-        notifEl.className = 'status-val warn';
-      } else if (Notification.permission === 'granted') {
-        notifEl.textContent = '허용됨 (정상)';
-        notifEl.className = 'status-val ok';
+    function logTo(elementId, htmlMsg, clear = false) {
+      const el = document.getElementById(elementId);
+      if (clear) el.innerHTML = '';
+      el.innerHTML += `[${nowTime()}] ${htmlMsg}\n`;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    // 입력값 저장/불러오기 (로컬 전용)
+    function saveInputs() {
+      const data = {
+        nasUrl: document.getElementById('nas-url').value.trim(),
+        sbUrl: document.getElementById('sb-url').value.trim(),
+        sbKey: document.getElementById('sb-key').value.trim(),
+        sbTable: document.getElementById('sb-table').value.trim(),
+        sbLimit: document.getElementById('sb-limit').value.trim() || '5'
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      logTo('nas-log', '<span class="status-ok">✅ 현재 PC 브라우저에 입력값을 저장했습니다.</span>');
+    }
+
+    function clearInputs() {
+      localStorage.removeItem(STORAGE_KEY);
+      ['nas-url', 'sb-url', 'sb-key', 'sb-table'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('sb-limit').value = '5';
+      syncNasAnchor();
+      logTo('sb-log', '저장된 접속 정보를 삭제했습니다.', true);
+    }
+
+    function loadInputs() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.nasUrl) document.getElementById('nas-url').value = d.nasUrl;
+        if (d.sbUrl) document.getElementById('sb-url').value = d.sbUrl;
+        if (d.sbKey) document.getElementById('sb-key').value = d.sbKey;
+        if (d.sbTable) document.getElementById('sb-table').value = d.sbTable;
+        if (d.sbLimit) document.getElementById('sb-limit').value = d.sbLimit;
+        syncNasAnchor();
+      } catch (e) {}
+    }
+
+    // 1. NAS 링크 테스트 로직
+    function syncNasAnchor() {
+      const url = document.getElementById('nas-url').value.trim();
+      document.getElementById('nas-anchor').href = url || '#';
+    }
+
+    function openNasByJs() {
+      const url = document.getElementById('nas-url').value.trim();
+      if (!url) {
+        logTo('nas-log', '<span class="status-err">⚠️ NAS 주소를 먼저 입력해 주세요.</span>');
+        return;
+      }
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (win) {
+        logTo('nas-log', `<span class="status-ok">✅ JS 새 탭 호출 성공:</span> ${url}`);
       } else {
-        notifEl.textContent = `차단/대기 (${Notification.permission}) - 버튼 클릭 필요`;
-        notifEl.className = 'status-val warn';
-      }
-
-      // 무클릭 상태에서 AudioContext 생성 테스트
-      const audioEl = document.getElementById('audio-status');
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const testCtx = new AudioCtx();
-        if (testCtx.state === 'running') {
-          audioEl.textContent = '자동재생 허용됨 (클릭 불필요)';
-          audioEl.className = 'status-val ok';
-          addLog('✅ 무클릭 오디오 자동재생 정책이 정상 적용되었습니다.');
-        } else {
-          audioEl.textContent = '차단됨 (화면 클릭 또는 실행옵션 필요)';
-          audioEl.className = 'status-val warn';
-          addLog('⚠️ 브라우저 정책으로 무클릭 소리가 잠겨 있습니다.');
-        }
-        testCtx.close();
-      } catch (e) {
-        audioEl.textContent = '오디오 초기화 오류';
-        audioEl.className = 'status-val warn';
+        logTo('nas-log', `<span class="status-err">❌ 브라우저 팝업 차단됨:</span> 방법 B(HTML 링크)를 테스트하거나 팝업을 허용해 주세요.`);
       }
     }
 
-    function requestNotif() {
-      Notification.requestPermission().then(() => {
-        checkPermissions();
-        addLog(`알림 권한 상태 변경: ${Notification.permission}`);
-      });
+    function checkNasAnchor(e) {
+      const url = document.getElementById('nas-url').value.trim();
+      if (!url) {
+        e.preventDefault();
+        logTo('nas-log', '<span class="status-err">⚠️ NAS 주소를 먼저 입력해 주세요.</span>');
+        return;
+      }
+      logTo('nas-log', `<span class="status-ok">✅ HTML 링크 새 탭 열기 실행:</span> ${url}`);
     }
 
-    // 2. 외부 파일 없이 맑은 경고음(2연음 비프) 생성
-    function playBeepSound() {
+    // 2. Supabase REST API 직접 호출 테스트
+    async function testSupabase() {
+      let baseUrl = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
+      const apiKey = document.getElementById('sb-key').value.trim();
+      const table = document.getElementById('sb-table').value.trim();
+      const limit = parseInt(document.getElementById('sb-limit').value, 10) || 5;
+
+      if (!baseUrl || !apiKey || !table) {
+        logTo('sb-log', '<span class="status-err">⚠️ Project URL, Anon Key, 테이블명을 모두 입력해 주세요.</span>', true);
+        return;
+      }
+
+      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=*&limit=${limit}`;
+      logTo('sb-log', `📡 호출 시작: ${endpoint}`, true);
+
+      const start = performance.now();
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const notes = [880, 1174.66]; // A5 -> D6 경고음
-
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.25);
-
-          gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.25);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.25 + 0.4);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(ctx.currentTime + idx * 0.25);
-          osc.stop(ctx.currentTime + idx * 0.25 + 0.45);
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          }
         });
-        addLog(`🔊 경고음 재생 명령 실행 (AudioState: ${ctx.state})`);
+
+        const elapsed = Math.round(performance.now() - start);
+        const text = await res.text();
+
+        if (!res.ok) {
+          logTo('sb-log', `<span class="status-err">❌ HTTP 오류 (${res.status} / ${elapsed}ms)</span>`);
+          logTo('sb-log', `응답 내용:\n${text}`);
+          logTo('sb-log', '👉 방화벽은 통과했으나 테이블명 오타, 키 오류, 또는 RLS(접근 권한) 설정 문제입니다.');
+          return;
+        }
+
+        const json = JSON.parse(text);
+        logTo('sb-log', `<span class="status-ok">✅ 방화벽 통과 및 데이터 수신 성공! (HTTP ${res.status} / ${elapsed}ms / ${json.length}건)</span>`);
+        logTo('sb-log', `수신 데이터 미리보기:\n${JSON.stringify(json, null, 2)}`);
       } catch (err) {
-        addLog(`❌ 경고음 재생 실패: ${err.message}`);
+        const elapsed = Math.round(performance.now() - start);
+        logTo('sb-log', `<span class="status-err">❌ 네트워크 차단 또는 연결 실패 (${elapsed}ms)</span>`);
+        logTo('sb-log', `에러 메시지: ${err.message}`);
+        logTo('sb-log', '👉 병원 PC 방화벽에서 supabase.co 도메인이 차단되었거나 인터넷 연결 문제일 가능성이 높습니다.');
       }
     }
 
-    // 3. 알람 실행 (팝업 + 소리)
-    function triggerAlarm(isManual = false) {
-      const hiddenState = document.hidden ? '최소화/백그라운드 상태' : '화면 활성 상태';
-      addLog(`🚨 알람 발동! (${isManual ? '수동 테스트' : '타이머 도달'} / ${hiddenState})`);
-
-      playBeepSound();
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const notif = new Notification('⏰ 미시행 업무 알람 테스트', {
-          body: `창 상태: ${hiddenState}\n이 팝업을 클릭하면 창이 활성화됩니다.`,
-          requireInteraction: true
-        });
-        notif.onclick = () => {
-          window.focus();
-          notif.close();
-        };
-      } else {
-        addLog('⚠️ 알림 권한이 허용되지 않아 윈도우 팝업은 생략되었습니다.');
-      }
-    }
-
-    // 4. 백그라운드 절전 오차 검증용 타이머 (Date.now() 기준)
-    function startCountdown(seconds) {
-      if (timerId) clearInterval(timerId);
-      alarmFired = false;
-      targetTimestamp = Date.now() + seconds * 1000;
-
-      const targetStr = new Date(targetTimestamp).toLocaleTimeString('ko-KR', { hour12: false });
-      document.getElementById('target-time').textContent = `알람 예정 시각: ${targetStr}`;
-      addLog(`⏱️ ${seconds}초 타이머 시작 (예정 시각: ${targetStr})`);
-
-      timerId = setInterval(() => {
-        const remainMs = targetTimestamp - Date.now();
-        if (remainMs <= 0 && !alarmFired) {
-          alarmFired = true;
-          clearInterval(timerId);
-          document.getElementById('countdown').textContent = '0초 (알람 발동)';
-          triggerAlarm(false);
-        } else if (remainMs > 0) {
-          document.getElementById('countdown').textContent = `${Math.ceil(remainMs / 1000)}초`;
-        }
-      }, 500);
-    }
-
-    // 창 최소화/복원 감지 로그
-    document.addEventListener('visibilitychange', () => {
-      addLog(document.hidden ? '🔽 창이 최소화(백그라운드) 되었습니다.' : '🔼 창이 다시 화면에 표시되었습니다.');
-    });
-
-    // 페이지 열리자마자 무클릭 검증 시작
-    window.addEventListener('DOMContentLoaded', () => {
-      checkPermissions();
-      startCountdown(15);
-    });
+    window.addEventListener('DOMContentLoaded', loadInputs);
   </script>
 </body>
 </html>
