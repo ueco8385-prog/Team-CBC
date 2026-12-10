@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team-CBC | NAS & Supabase 연동 검증</title>
+  <title>Team-CBC | NAS & Supabase RPC 검증</title>
   <style>
     * { box-sizing: border-box; font-family: 'Malgun Gothic', -apple-system, sans-serif; }
     body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 20px; }
+    .container { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 20px; }
     .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
     h2 { margin: 0 0 14px 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #475569; font-weight: bold; }
     .form-row { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 5px; }
-    input[type="text"], input[type="password"] {
+    input[type="text"], input[type="password"], input[type="date"] {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
     }
     input:focus { outline: none; border-color: #2563eb; }
@@ -29,10 +29,11 @@
     .btn-danger { background: #ef4444; color: #fff; }
     .result-box {
       margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 8px;
-      padding: 14px; font-size: 13px; max-height: 280px; overflow: auto;
+      padding: 14px; font-size: 13px; max-height: 300px; overflow: auto;
       font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;
     }
     .status-ok { color: #4ade80; font-weight: bold; }
+    .status-warn { color: #facc15; font-weight: bold; }
     .status-err { color: #f87171; font-weight: bold; }
     .hint { font-size: 12px; color: #64748b; margin-top: 6px; }
   </style>
@@ -51,58 +52,67 @@
         <input type="text" id="nas-url" placeholder="http://내부NAS아이피/경로/파일명.html" oninput="syncNasAnchor()">
       </div>
       <div class="btn-group">
-        <button class="btn-primary" onclick="openNasByJs()">방법 A: JS 새 탭 열기 (window.open)</button>
+        <button class="btn-primary" onclick="openNasByJs()">방법 A: JS 새 탭 열기</button>
         <a id="nas-anchor" class="link-btn btn-success" href="#" target="_blank" rel="noopener noreferrer" onclick="checkNasAnchor(event)">방법 B: HTML 링크 직접 클릭</a>
-        <button class="btn-secondary" onclick="saveInputs()">입력값 브라우저에 임시 저장</button>
-      </div>
-      <div class="hint">
-        ※ 방법 A가 팝업 차단에 걸려도 방법 B(일반 링크)는 정상 열리는 경우가 많습니다. 둘 다 눌러 결과를 비교해 보세요.
+        <button class="btn-secondary" onclick="saveInputs()">입력값 브라우저 저장</button>
       </div>
       <div id="nas-log" class="result-box">대기 중... NAS 주소를 입력하고 버튼을 눌러주세요.</div>
     </div>
 
-    <!-- 2. 기존 Supabase REST API 직접 호출 테스트 -->
+    <!-- 2. Supabase RPC(blood_feed) 직접 호출 테스트 -->
     <div class="card">
       <h2>
-        <span>🗄️ 2. 기존 Supabase 직접 호출 테스트</span>
+        <span>🗄️ 2. Supabase RPC(blood_feed) 직접 호출 테스트</span>
         <span class="badge">병원 방화벽 통과 검증</span>
       </h2>
       <div class="form-row">
-        <label for="sb-url">Supabase Project URL (예: https://xxxx.supabase.co)</label>
-        <input type="text" id="sb-url" placeholder="https://프로젝트아이디.supabase.co">
+        <label for="sb-url">Supabase Project URL</label>
+        <input type="text" id="sb-url" value="https://jhrsfngvupbjgylsetsw.supabase.co">
       </div>
       <div class="form-row">
         <label for="sb-key">Supabase Anon Key (Public API Key)</label>
-        <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        <input type="password" id="sb-key" placeholder="eyJhbGci... (채혈 앱 관리자 탭에서 복사)">
+      </div>
+      <div class="form-row">
+        <label for="rpc-pkey">연동 키 (p_key)</label>
+        <input type="password" id="rpc-pkey" placeholder="556deb36... (채혈 앱 연동 키 입력)">
       </div>
       <div class="grid-2">
         <div class="form-row">
-          <label for="sb-table">조회할 테이블명 (근무일정 또는 캘린더)</label>
-          <input type="text" id="sb-table" placeholder="예: schedules 또는 calendar">
+          <label for="rpc-name">RPC 함수명</label>
+          <input type="text" id="rpc-name" value="blood_feed">
         </div>
         <div class="form-row">
-          <label for="sb-limit">가져올 테스트 행 수</label>
-          <input type="text" id="sb-limit" value="5">
+          <label for="rpc-date">조회 날짜 (p_date)</label>
+          <input type="date" id="rpc-date">
         </div>
       </div>
       <div class="btn-group">
-        <button class="btn-primary" onclick="testSupabase()">Supabase 데이터 호출 테스트</button>
-        <button class="btn-secondary" onclick="saveInputs()">접속 정보 임시 저장</button>
+        <button class="btn-primary" onclick="testSupabaseRpc()">blood_feed RPC 호출 테스트</button>
+        <button class="btn-secondary" onclick="saveInputs()">접속 정보 브라우저 저장</button>
         <button class="btn-danger" onclick="clearInputs()">저장 정보 삭제</button>
       </div>
       <div class="hint">
-        ※ 입력한 키는 GitHub에 올라가지 않고 현재 PC 브라우저 내부(localStorage)에만 저장됩니다.
+        ※ 입력한 키는 GitHub에 올라가지 않고 현재 PC 브라우저(localStorage)에만 저장됩니다.
       </div>
-      <div id="sb-log" class="result-box">대기 중... 기존 채혈 앱에서 쓰던 Supabase 정보를 입력하고 호출해 보세요.</div>
+      <div id="sb-log" class="result-box">대기 중... Anon Key와 p_key를 입력한 뒤 호출 버튼을 눌러주세요.</div>
     </div>
 
   </div>
 
   <script>
-    const STORAGE_KEY = 'team_cbc_test_config';
+    const STORAGE_KEY = 'team_cbc_rpc_test_config';
 
     function nowTime() {
       return new Date().toLocaleTimeString('ko-KR', { hour12: false });
+    }
+
+    function getTodayLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     function logTo(elementId, htmlMsg, clear = false) {
@@ -112,28 +122,33 @@
       el.scrollTop = el.scrollHeight;
     }
 
-    // 입력값 저장/불러오기 (로컬 전용)
     function saveInputs() {
       const data = {
         nasUrl: document.getElementById('nas-url').value.trim(),
         sbUrl: document.getElementById('sb-url').value.trim(),
         sbKey: document.getElementById('sb-key').value.trim(),
-        sbTable: document.getElementById('sb-table').value.trim(),
-        sbLimit: document.getElementById('sb-limit').value.trim() || '5'
+        rpcPkey: document.getElementById('rpc-pkey').value.trim(),
+        rpcName: document.getElementById('rpc-name').value.trim() || 'blood_feed',
+        rpcDate: document.getElementById('rpc-date').value || getTodayLocal()
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      logTo('nas-log', '<span class="status-ok">✅ 현재 PC 브라우저에 입력값을 저장했습니다.</span>');
+      logTo('sb-log', '<span class="status-ok">✅ 현재 PC 브라우저에 입력값을 저장했습니다.</span>');
     }
 
     function clearInputs() {
       localStorage.removeItem(STORAGE_KEY);
-      ['nas-url', 'sb-url', 'sb-key', 'sb-table'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('sb-limit').value = '5';
+      document.getElementById('nas-url').value = '';
+      document.getElementById('sb-url').value = 'https://jhrsfngvupbjgylsetsw.supabase.co';
+      document.getElementById('sb-key').value = '';
+      document.getElementById('rpc-pkey').value = '';
+      document.getElementById('rpc-name').value = 'blood_feed';
+      document.getElementById('rpc-date').value = getTodayLocal();
       syncNasAnchor();
       logTo('sb-log', '저장된 접속 정보를 삭제했습니다.', true);
     }
 
     function loadInputs() {
+      document.getElementById('rpc-date').value = getTodayLocal();
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       try {
@@ -141,13 +156,14 @@
         if (d.nasUrl) document.getElementById('nas-url').value = d.nasUrl;
         if (d.sbUrl) document.getElementById('sb-url').value = d.sbUrl;
         if (d.sbKey) document.getElementById('sb-key').value = d.sbKey;
-        if (d.sbTable) document.getElementById('sb-table').value = d.sbTable;
-        if (d.sbLimit) document.getElementById('sb-limit').value = d.sbLimit;
+        if (d.rpcPkey) document.getElementById('rpc-pkey').value = d.rpcPkey;
+        if (d.rpcName) document.getElementById('rpc-name').value = d.rpcName;
+        if (d.rpcDate) document.getElementById('rpc-date').value = d.rpcDate;
         syncNasAnchor();
       } catch (e) {}
     }
 
-    // 1. NAS 링크 테스트 로직
+    // 1. NAS 링크 테스트
     function syncNasAnchor() {
       const url = document.getElementById('nas-url').value.trim();
       document.getElementById('nas-anchor').href = url || '#';
@@ -163,7 +179,7 @@
       if (win) {
         logTo('nas-log', `<span class="status-ok">✅ JS 새 탭 호출 성공:</span> ${url}`);
       } else {
-        logTo('nas-log', `<span class="status-err">❌ 브라우저 팝업 차단됨:</span> 방법 B(HTML 링크)를 테스트하거나 팝업을 허용해 주세요.`);
+        logTo('nas-log', '<span class="status-err">❌ 브라우저 팝업 차단됨:</span> 방법 B(HTML 링크)를 테스트해 주세요.');
       }
     }
 
@@ -177,50 +193,62 @@
       logTo('nas-log', `<span class="status-ok">✅ HTML 링크 새 탭 열기 실행:</span> ${url}`);
     }
 
-    // 2. Supabase REST API 직접 호출 테스트
-    async function testSupabase() {
-      let baseUrl = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
+    // 2. Supabase RPC(POST /rest/v1/rpc/blood_feed) 직접 호출 테스트
+    async function testSupabaseRpc() {
+      const baseUrl = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
       const apiKey = document.getElementById('sb-key').value.trim();
-      const table = document.getElementById('sb-table').value.trim();
-      const limit = parseInt(document.getElementById('sb-limit').value, 10) || 5;
+      const pKey = document.getElementById('rpc-pkey').value.trim();
+      const rpcName = document.getElementById('rpc-name').value.trim();
+      const pDate = document.getElementById('rpc-date').value;
 
-      if (!baseUrl || !apiKey || !table) {
-        logTo('sb-log', '<span class="status-err">⚠️ Project URL, Anon Key, 테이블명을 모두 입력해 주세요.</span>', true);
+      if (!baseUrl || !apiKey || !pKey || !rpcName || !pDate) {
+        logTo('sb-log', '<span class="status-err">⚠️ 모든 항목(URL, Anon Key, p_key, 함수명, 날짜)을 입력해 주세요.</span>', true);
         return;
       }
 
-      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=*&limit=${limit}`;
-      logTo('sb-log', `📡 호출 시작: ${endpoint}`, true);
+      const endpoint = `${baseUrl}/rest/v1/rpc/${encodeURIComponent(rpcName)}`;
+      const payload = { p_key: pKey, p_date: pDate };
+
+      logTo('sb-log', `📡 POST 호출 시작: ${endpoint}`, true);
+      logTo('sb-log', `📦 전송 파라미터: { p_date: "${pDate}", p_key: "****" }`);
 
       const start = performance.now();
       try {
         const res = await fetch(endpoint, {
-          method: 'GET',
+          method: 'POST',
           headers: {
             'apikey': apiKey,
             'Authorization': `Bearer ${apiKey}`,
             'Content-Type': 'application/json'
-          }
+          },
+          body: JSON.stringify(payload)
         });
 
         const elapsed = Math.round(performance.now() - start);
         const text = await res.text();
 
         if (!res.ok) {
-          logTo('sb-log', `<span class="status-err">❌ HTTP 오류 (${res.status} / ${elapsed}ms)</span>`);
+          logTo('sb-log', `<span class="status-warn">⚠️ 방화벽 통과, 단 HTTP 오류 발생 (${res.status} / ${elapsed}ms)</span>`);
           logTo('sb-log', `응답 내용:\n${text}`);
-          logTo('sb-log', '👉 방화벽은 통과했으나 테이블명 오타, 키 오류, 또는 RLS(접근 권한) 설정 문제입니다.');
+          logTo('sb-log', '👉 병원 방화벽은 열려 있습니다. Anon Key, p_key 오타 또는 파라미터 형식을 확인해 주세요.');
           return;
         }
 
-        const json = JSON.parse(text);
-        logTo('sb-log', `<span class="status-ok">✅ 방화벽 통과 및 데이터 수신 성공! (HTTP ${res.status} / ${elapsed}ms / ${json.length}건)</span>`);
-        logTo('sb-log', `수신 데이터 미리보기:\n${JSON.stringify(json, null, 2)}`);
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          parsed = text;
+        }
+
+        const countInfo = Array.isArray(parsed) ? ` / ${parsed.length}건` : '';
+        logTo('sb-log', `<span class="status-ok">✅ 방화벽 통과 및 RPC 데이터 수신 성공! (HTTP ${res.status} / ${elapsed}ms${countInfo})</span>`);
+        logTo('sb-log', `수신 데이터 미리보기:\n${typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2)}`);
       } catch (err) {
         const elapsed = Math.round(performance.now() - start);
         logTo('sb-log', `<span class="status-err">❌ 네트워크 차단 또는 연결 실패 (${elapsed}ms)</span>`);
         logTo('sb-log', `에러 메시지: ${err.message}`);
-        logTo('sb-log', '👉 병원 PC 방화벽에서 supabase.co 도메인이 차단되었거나 인터넷 연결 문제일 가능성이 높습니다.');
+        logTo('sb-log', '👉 병원 PC 방화벽에서 supabase.co 도메인이 차단되었거나 CORS/네트워크 오류입니다.');
       }
     }
 
