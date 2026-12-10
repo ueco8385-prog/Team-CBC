@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대시보드 백그라운드 알람 & 자동재생 검증</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Malgun Gothic', -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; display: flex; justify-content: center; }
+    .card { background: #fff; width: 100%; max-width: 620px; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .status-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+    .status-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+    .status-val { font-size: 15px; font-weight: bold; }
+    .ok { color: #16a34a; }
+    .warn { color: #dc2626; }
+    .timer-box { background: #eff6ff; border: 2px solid #3b82f6; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 20px; }
+    .countdown { font-size: 42px; font-weight: 800; color: #1d4ed8; margin: 8px 0; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .log-box { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 14px; font-size: 13px; height: 180px; overflow-y: auto; line-height: 1.6; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🔔 병원 PC 알람 · 백그라운드 동작 검증기</h2>
+
+    <div class="status-grid">
+      <div class="status-box">
+        <div class="status-label">1. 윈도우 알림(팝업) 권한</div>
+        <div id="notif-status" class="status-val">확인 중...</div>
+      </div>
+      <div class="status-box">
+        <div class="status-label">2. 무클릭 오디오 자동재생 상태</div>
+        <div id="audio-status" class="status-val">확인 중...</div>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <div style="font-size: 14px; color: #1e40af; font-weight: bold;">페이지 로드 즉시 자동 카운트다운 (창을 최소화해 보세요)</div>
+      <div id="countdown" class="countdown">15초</div>
+      <div id="target-time" style="font-size: 13px; color: #475569;">목표 시각 계산 중...</div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="requestNotif()">알림 권한 허용하기 (최초 1회)</button>
+      <button class="btn-secondary" onclick="startCountdown(15)">15초 타이머 재시작</button>
+      <button class="btn-secondary" onclick="startCountdown(60)">60초 타이머 시작</button>
+      <button class="btn-danger" onclick="triggerAlarm(true)">즉시 알람 테스트</button>
+    </div>
+
+    <div id="log" class="log-box"></div>
+  </div>
+
+  <script>
+    let timerId = null;
+    let targetTimestamp = null;
+    let alarmFired = false;
+
+    function addLog(msg) {
+      const logEl = document.getElementById('log');
+      const now = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+      logEl.innerHTML += `[${now}] ${msg}<br>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // 1. 알림 및 오디오 자동재생 가능 여부 진단
+    function checkPermissions() {
+      const notifEl = document.getElementById('notif-status');
+      if (!('Notification' in window)) {
+        notifEl.textContent = '미지원 브라우저';
+        notifEl.className = 'status-val warn';
+      } else if (Notification.permission === 'granted') {
+        notifEl.textContent = '허용됨 (정상)';
+        notifEl.className = 'status-val ok';
+      } else {
+        notifEl.textContent = `차단/대기 (${Notification.permission}) - 버튼 클릭 필요`;
+        notifEl.className = 'status-val warn';
+      }
+
+      // 무클릭 상태에서 AudioContext 생성 테스트
+      const audioEl = document.getElementById('audio-status');
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const testCtx = new AudioCtx();
+        if (testCtx.state === 'running') {
+          audioEl.textContent = '자동재생 허용됨 (클릭 불필요)';
+          audioEl.className = 'status-val ok';
+          addLog('✅ 무클릭 오디오 자동재생 정책이 정상 적용되었습니다.');
+        } else {
+          audioEl.textContent = '차단됨 (화면 클릭 또는 실행옵션 필요)';
+          audioEl.className = 'status-val warn';
+          addLog('⚠️ 브라우저 정책으로 무클릭 소리가 잠겨 있습니다.');
+        }
+        testCtx.close();
+      } catch (e) {
+        audioEl.textContent = '오디오 초기화 오류';
+        audioEl.className = 'status-val warn';
+      }
+    }
+
+    function requestNotif() {
+      Notification.requestPermission().then(() => {
+        checkPermissions();
+        addLog(`알림 권한 상태 변경: ${Notification.permission}`);
+      });
+    }
+
+    // 2. 외부 파일 없이 맑은 경고음(2연음 비프) 생성
+    function playBeepSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [880, 1174.66]; // A5 -> D6 경고음
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.25);
+
+          gain.gain.setValueAtTime(0.3, ctx.currentTime + idx * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.25 + 0.4);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(ctx.currentTime + idx * 0.25);
+          osc.stop(ctx.currentTime + idx * 0.25 + 0.45);
+        });
+        addLog(`🔊 경고음 재생 명령 실행 (AudioState: ${ctx.state})`);
+      } catch (err) {
+        addLog(`❌ 경고음 재생 실패: ${err.message}`);
+      }
+    }
+
+    // 3. 알람 실행 (팝업 + 소리)
+    function triggerAlarm(isManual = false) {
+      const hiddenState = document.hidden ? '최소화/백그라운드 상태' : '화면 활성 상태';
+      addLog(`🚨 알람 발동! (${isManual ? '수동 테스트' : '타이머 도달'} / ${hiddenState})`);
+
+      playBeepSound();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const notif = new Notification('⏰ 미시행 업무 알람 테스트', {
+          body: `창 상태: ${hiddenState}\n이 팝업을 클릭하면 창이 활성화됩니다.`,
+          requireInteraction: true
+        });
+        notif.onclick = () => {
+          window.focus();
+          notif.close();
+        };
+      } else {
+        addLog('⚠️ 알림 권한이 허용되지 않아 윈도우 팝업은 생략되었습니다.');
+      }
+    }
+
+    // 4. 백그라운드 절전 오차 검증용 타이머 (Date.now() 기준)
+    function startCountdown(seconds) {
+      if (timerId) clearInterval(timerId);
+      alarmFired = false;
+      targetTimestamp = Date.now() + seconds * 1000;
+
+      const targetStr = new Date(targetTimestamp).toLocaleTimeString('ko-KR', { hour12: false });
+      document.getElementById('target-time').textContent = `알람 예정 시각: ${targetStr}`;
+      addLog(`⏱️ ${seconds}초 타이머 시작 (예정 시각: ${targetStr})`);
+
+      timerId = setInterval(() => {
+        const remainMs = targetTimestamp - Date.now();
+        if (remainMs <= 0 && !alarmFired) {
+          alarmFired = true;
+          clearInterval(timerId);
+          document.getElementById('countdown').textContent = '0초 (알람 발동)';
+          triggerAlarm(false);
+        } else if (remainMs > 0) {
+          document.getElementById('countdown').textContent = `${Math.ceil(remainMs / 1000)}초`;
+        }
+      }, 500);
+    }
+
+    // 창 최소화/복원 감지 로그
+    document.addEventListener('visibilitychange', () => {
+      addLog(document.hidden ? '🔽 창이 최소화(백그라운드) 되었습니다.' : '🔼 창이 다시 화면에 표시되었습니다.');
+    });
+
+    // 페이지 열리자마자 무클릭 검증 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      checkPermissions();
+      startCountdown(15);
+    });
+  </script>
+</body>
+</html>
