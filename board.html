@@ -26,6 +26,8 @@
     .login-box { background: var(--card); width: 100%; max-width: 400px; padding: 28px; border-radius: 14px; box-shadow: 0 10px 25px rgba(15,23,42,0.08); }
     .login-box h1 { margin: 0 0 6px; font-size: 20px; }
     .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .keep-login { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #334155; margin-bottom: 14px; cursor: pointer; }
+    .keep-login input { width: 16px; height: 16px; cursor: pointer; }
 
     /* 메인 레이아웃 */
     .app-wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -125,13 +127,20 @@
     /* NAS 바로가기 타일 */
     .nas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .nas-tile {
-      display: flex; flex-direction: column; gap: 3px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 4px; padding: 11px 12px;
       border: 1px solid var(--border); border-radius: 9px; background: #f8fafc;
-      color: var(--text); text-decoration: none; transition: all 0.15s;
+      color: var(--text); text-decoration: none; transition: all 0.15s; cursor: pointer;
     }
     .nas-tile:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-1px); }
+    .nas-tile.smb-tile { border-style: dashed; border-color: #94a3b8; }
+    .nas-tile.smb-tile:hover { border-color: #0284c7; background: #f0f9ff; }
+    .nas-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .nas-cat { font-size: 10px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
-    .nas-name { font-size: 13px; font-weight: 700; }
+    .nas-type { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; color: #475569; }
+    .nas-type.web { background: #dbeafe; color: #1d4ed8; }
+    .nas-type.smb { background: #fef3c7; color: #92400e; }
+    .nas-name { font-size: 13px; font-weight: 700; word-break: break-word; }
+    .nas-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* 팀 공지 */
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 12px; font-size: 13px; white-space: pre-wrap; line-height: 1.5; min-height: 60px; }
@@ -165,6 +174,16 @@
     }
     .err-msg { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; font-weight: 700; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 2000; max-width: 90vw; text-align: center; line-height: 1.5;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -182,6 +201,10 @@
         <label for="login-pw">비밀번호</label>
         <input type="password" id="login-pw" placeholder="비밀번호 입력" autocomplete="current-password">
       </div>
+      <label class="keep-login">
+        <input type="checkbox" id="keep-login" checked>
+        <span>이 PC에서 로그인 상태 유지 (자동 로그인)</span>
+      </label>
       <button id="btn-login" class="btn-primary btn-full">로그인 (알림·경고음 자동 활성화)</button>
       <div id="login-err" class="err-msg"></div>
       <div class="hint">※ 최초 접속 기본 관리자: <b>admin / 1234</b></div>
@@ -266,10 +289,11 @@
         <section class="card">
           <div class="card-head">
             <h2>📁 병원 NAS 서류 바로가기</h2>
-            <span class="badge">새 탭 열기</span>
+            <span class="badge">웹 IP · 공유폴더 지원</span>
           </div>
           <div id="nas-grid" class="nas-grid"></div>
           <div id="nas-empty" class="hint hidden">등록된 NAS 서류가 없습니다. 상단 [관리자 설정]에서 바로가기를 추가하세요.</div>
+          <div class="hint">※ <b>웹 IP</b>는 새 탭으로 바로 열리고, <b>공유폴더(\\IP\...)</b>는 클릭 시 경로가 자동 복사됩니다. (복사 후 <code>Win + R</code> → <code>Ctrl + V</code> → <code>Enter</code>)</div>
         </section>
 
         <!-- 4. 팀 공지 / 인계 메모 -->
@@ -326,12 +350,16 @@
           <div class="form-row">
             <div class="row-flex">
               <input type="text" id="nas-cat" placeholder="분류 (예: QC, 채혈, 공통)" style="width:120px;">
-              <input type="text" id="nas-title" placeholder="서류 이름 (예: 일일점검표)" style="flex:1;">
+              <input type="text" id="nas-title" placeholder="서류/폴더 이름 (예: 일일점검표)" style="flex:1;">
             </div>
           </div>
-          <div class="row-flex" style="margin-bottom:12px;">
-            <input type="text" id="nas-url" placeholder="http://병원NAS주소/경로/파일" style="flex:1;">
+          <div class="row-flex" style="margin-bottom:8px;">
+            <input type="text" id="nas-url" placeholder="예: 192.168.0.10:5000 또는 \\192.168.0.10\혈액검사실" style="flex:1;">
             <button id="btn-add-nas" class="btn-primary btn-sm">추가</button>
+          </div>
+          <div class="hint" style="margin-bottom:10px;">
+            • 웹 접속: <code>192.168.x.x:포트</code> 또는 <code>http://...</code> (자동으로 새 탭 열기)<br>
+            • 공유폴더: <code>\\192.168.x.x\폴더명</code> 또는 <code>Z:\폴더명</code> (클릭 시 자동 복사)
           </div>
           <ul id="admin-nas-list" class="list"></ul>
         </section>
@@ -383,6 +411,9 @@
     </div>
   </div>
 
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -410,7 +441,7 @@
     const localAlertedIds = new Set();
 
     let unsubTasks = null, unsubNas = null, unsubNotice = null, unsubUsers = null, unsubTpls = null;
-    let clockTimer = null, overdueTimer = null;
+    let clockTimer = null, overdueTimer = null, toastTimer = null;
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 
     const $ = (id) => document.getElementById(id);
@@ -419,6 +450,32 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function getTodayLocal() { return formatDate(new Date()); }
+
+    function showToast(msg, duration = 3500) {
+      const el = $('toast');
+      el.innerHTML = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
 
     /* ================= 오디오 & 알림 ================= */
     function unlockAudio() {
@@ -432,6 +489,9 @@
         $('badge-audio').className = 'badge err';
       }
     }
+
+    // 자동 로그인 시에도 화면 아무 곳이나 첫 클릭하면 오디오 자동 활성화
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
 
     function playBeep(repeat = 2) {
       unlockAudio();
@@ -468,10 +528,28 @@
       $('badge-noti').className = `badge ${p === 'granted' ? 'ok' : p === 'denied' ? 'err' : 'warn'}`;
     }
 
-    /* ================= 로그인 / 로그아웃 ================= */
+    /* ================= 로그인 / 로그아웃 (자동 로그인 유지) ================= */
+    function saveSession(user, keep) {
+      const data = JSON.stringify(user);
+      if (keep) {
+        localStorage.setItem(SESSION_KEY, data);
+        sessionStorage.removeItem(SESSION_KEY);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, data);
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    function loadSavedSession() {
+      const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
     async function handleLogin() {
       const id = $('login-id').value.trim();
       const pw = $('login-pw').value.trim();
+      const keep = $('keep-login').checked;
       $('login-err').textContent = '';
       if (!id || !pw) { $('login-err').textContent = '아이디와 비밀번호를 입력하세요.'; return; }
 
@@ -497,7 +575,7 @@
         if (String(u.password) !== pw) { $('login-err').textContent = '비밀번호가 일치하지 않습니다.'; return; }
 
         const sessionUser = { id: u.id || id, name: u.name || id, role: u.role || 'user' };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+        saveSession(sessionUser, keep);
         enterApp(sessionUser);
       } catch (err) {
         $('login-err').textContent = `연결 오류: ${err.message}`;
@@ -531,6 +609,7 @@
 
     function handleLogout() {
       localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       currentUser = null;
       [unsubTasks, unsubNas, unsubNotice, unsubUsers, unsubTpls].forEach(fn => fn && fn());
       clearInterval(clockTimer);
@@ -780,7 +859,7 @@
 
       const today = new Date();
       const todayStr = formatDate(today);
-      const dayOfWeek = today.getDay(); // 0=일, 1=월...
+      const dayOfWeek = today.getDay();
       const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + mondayOffset);
       const dowNames = ['월', '화', '수', '목', '금', '토', '일'];
@@ -816,7 +895,7 @@
         $('sb-raw-box').textContent = `[오늘(${todayStr}) blood_feed 원본 응답]\n` + JSON.stringify(todayRaw, null, 2);
         $('badge-sb').textContent = 'Supabase 연결됨';
         $('badge-sb').className = 'badge ok';
-      } catch (err) {
+      } catch {
         $('badge-sb').textContent = 'Supabase 실패';
         $('badge-sb').className = 'badge err';
       }
@@ -857,7 +936,17 @@
       }
     }
 
-    /* ================= 3. 병원 NAS 바로가기 ================= */
+    /* ================= 3. 병원 NAS 바로가기 (웹 IP + 공유폴더 IP 모두 지원) ================= */
+    function classifyNasTarget(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      const isSmbOrLocal = /^\\\\|^\/\/(?!http)|^[a-zA-Z]:\\|^file:\/\//i.test(trimmed);
+      if (isSmbOrLocal) {
+        return { type: 'smb', value: trimmed };
+      }
+      const hasProtocol = /^https?:\/\//i.test(trimmed);
+      return { type: 'web', value: hasProtocol ? trimmed : `http://${trimmed}` };
+    }
+
     function subscribeNasLinks() {
       if (unsubNas) unsubNas();
       unsubNas = onSnapshot(collection(db, 'nas_links'), (snap) => {
@@ -873,17 +962,56 @@
         $('nas-empty').classList.toggle('hidden', items.length > 0);
 
         items.forEach(link => {
-          const a = document.createElement('a');
-          a.className = 'nas-tile';
-          a.href = link.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.innerHTML = `<span class="nas-cat">${link.category || '서류'}</span><span class="nas-name">📄 ${link.title}</span>`;
-          grid.appendChild(a);
+          const target = classifyNasTarget(link.url);
+
+          if (target.type === 'web') {
+            const a = document.createElement('a');
+            a.className = 'nas-tile';
+            a.href = target.value;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.title = target.value;
+            a.innerHTML = `
+              <div class="nas-top">
+                <span class="nas-cat">${link.category || '서류'}</span>
+                <span class="nas-type web">🌐 웹 열기</span>
+              </div>
+              <span class="nas-name">📄 ${link.title}</span>
+              <span class="nas-sub">${target.value}</span>
+            `;
+            grid.appendChild(a);
+          } else {
+            const btn = document.createElement('div');
+            btn.className = 'nas-tile smb-tile';
+            btn.role = 'button';
+            btn.tabIndex = 0;
+            btn.title = `${target.value} (클릭 시 경로 복사)`;
+            btn.innerHTML = `
+              <div class="nas-top">
+                <span class="nas-cat">${link.category || '폴더'}</span>
+                <span class="nas-type smb">📋 경로 복사</span>
+              </div>
+              <span class="nas-name">📂 ${link.title}</span>
+              <span class="nas-sub">${target.value}</span>
+            `;
+            btn.onclick = async () => {
+              await copyToClipboard(target.value);
+              showToast(`📋 공유폴더 경로 복사됨: <b>${target.value}</b><br>키보드 <b>Win + R</b> → <b>Ctrl + V</b> → <b>Enter</b>로 바로 여세요.`, 4500);
+            };
+            grid.appendChild(btn);
+          }
 
           const li = document.createElement('li');
           li.className = 'task-item';
-          li.innerHTML = `<div style="min-width:0;"><div class="task-title">[${link.category || '공통'}] ${link.title}</div><div class="task-meta" style="word-break:break-all;">${link.url}</div></div>`;
+          li.innerHTML = `
+            <div style="min-width:0;">
+              <div class="task-title">
+                <span class="nas-type ${target.type}">${target.type === 'web' ? '웹 IP' : '공유폴더'}</span>
+                [${link.category || '공통'}] ${link.title}
+              </div>
+              <div class="task-meta" style="word-break:break-all; margin-top:3px;">${target.value}</div>
+            </div>
+          `;
           const del = document.createElement('button');
           del.className = 'btn-danger btn-sm';
           del.textContent = '삭제';
@@ -902,6 +1030,7 @@
       await addDoc(collection(db, 'nas_links'), { category, title, url, createdAt: serverTimestamp() });
       $('nas-title').value = '';
       $('nas-url').value = '';
+      showToast(`✅ NAS 바로가기 [${title}] 추가 완료`);
     }
 
     /* ================= 4. 팀 공지 ================= */
@@ -1044,14 +1173,13 @@
     $('btn-open-cal').onclick = () => { renderMonthlyCalendar(); $('cal-modal').classList.remove('hidden'); };
     $('cal-close').onclick = () => $('cal-modal').classList.add('hidden');
     $('cal-prev').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderMonthlyCalendar(); };
-    $('cal-next').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderMonthlyCalendar(); };
+    $('cal-next').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 11; calMonth = 0; calYear++; } renderMonthlyCalendar(); };
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) {
-        try { enterApp(JSON.parse(saved)); } catch { localStorage.removeItem(SESSION_KEY); }
-      }
-    });
+    // 즉시 세션 복구 (type="module"에서는 DOMContentLoaded가 이미 지난 뒤 실행될 수 있으므로 바로 호출)
+    const savedSession = loadSavedSession();
+    if (savedSession) {
+      enterApp(savedSession);
+    }
   </script>
 </body>
 </html>
