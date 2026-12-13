@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team-CBC | 업무 대시보드</title>
+  <!-- 엑셀(.xlsx/.xls) 브라우저 파싱용 SheetJS -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -55,9 +57,7 @@
     }
     @media (max-width: 1150px) { .main-grid { grid-template-columns: 1fr; } }
     .col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    /* 좌측 하단 주간 근무 고정 / 우측 하단 타이머 고정 */
-    .col-left { justify-content: space-between; }
-    .col-right { justify-content: space-between; }
+    .col-left, .col-right { justify-content: space-between; }
     .stick-bottom { margin-top: auto; }
 
     /* 카드 공통 */
@@ -84,6 +84,8 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-warn { background: #f59e0b; color: #fff; }
     .btn-warn:hover { background: #d97706; }
+    .btn-indigo { background: #4f46e5; color: #fff; }
+    .btn-indigo:hover { background: #4338ca; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
     .btn-secondary:hover { background: #cbd5e1; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -170,6 +172,7 @@
     .pill-leave { background: #dcfce7; color: #166534; border-left-color: #16a34a; }         /* 연차/휴가: 초록 */
     .pill-half { background: #ffedd5; color: #9a3412; border-left-color: #ea580c; }          /* 반차: 오렌지 */
     .pill-blood { background: #e0f2fe; color: #075985; border-left-color: #0284c7; }         /* 병동채혈: 하늘 */
+    .pill-early { background: #e0e7ff; color: #3730a3; border-left-color: #4f46e5; }         /* 조기출근: 인디고 */
     .pill-ot { background: #fef9c3; color: #713f12; border-left-color: #eab308; }            /* 연장근무: 골드 */
 
     .legend-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--muted); align-items: center; }
@@ -262,12 +265,12 @@
       padding: 16px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
     .modal-md {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 88vh;
+      background: #fff; border-radius: 14px; width: 100%; max-width: 680px; max-height: 90vh;
       display: flex; flex-direction: column; overflow: hidden;
       padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
     .modal-lg {
-      background: #fff; border-radius: 14px; width: 100%; max-width: 920px; max-height: 88vh;
+      background: #fff; border-radius: 14px; width: 100%; max-width: 960px; max-height: 88vh;
       display: flex; flex-direction: column; overflow: hidden;
       padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
@@ -286,7 +289,7 @@
     .cal-day-num.sun { color: #dc2626; }
     .cal-day-num.sat { color: #2563eb; }
 
-    /* 연장근무 스테퍼 UI */
+    /* 연장근무 / 일정 편집 박스 */
     .ot-box {
       margin-top: 12px; padding: 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
     }
@@ -303,12 +306,18 @@
     }
     .ot-val-btn:hover { background: #eff6ff; }
 
-    /* 52시간 체크 테이블 */
+    /* 테이블 공통 (52시간 체크 · 조출 미리보기) */
     .tbl-52 { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    .tbl-52 th, .tbl-52 td { border: 1px solid var(--border); padding: 9px 10px; text-align: center; }
+    .tbl-52 th, .tbl-52 td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
     .tbl-52 th { background: #f8fafc; font-weight: 800; color: #334155; }
     .tbl-52 tr.row-warn { background: #fffbeb; }
     .tbl-52 tr.row-over { background: #fef2f2; font-weight: 700; }
+
+    /* 엑셀 업로드 드롭존 */
+    .upload-zone {
+      border: 2px dashed #94a3b8; border-radius: 10px; padding: 18px; text-align: center;
+      background: #f8fafc; margin-bottom: 12px;
+    }
 
     .err-msg { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; font-weight: 700; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
@@ -424,6 +433,7 @@
             <h2>
               🗓️ 우리 파트 주간 근무·일정
               <button id="btn-check-52h" class="btn-warn btn-sm">⏱️ 52시간 check</button>
+              <button id="btn-open-early-upload" class="btn-indigo btn-sm">📤 조출 업로드</button>
               <span id="week-range-label" class="badge"></span>
             </h2>
             <div class="row-flex">
@@ -444,20 +454,21 @@
               <button id="btn-sb-connect" class="btn-primary btn-sm">연동하기</button>
             </div>
             <div id="sb-auth-err" class="err-msg" style="margin-top:5px;"></div>
-            <div class="hint">※ 대시보드에 등록된 파트원 명단만 조회합니다. 각 날짜 칸을 클릭하면 상세 팝업과 연장근무 추가가 가능합니다.</div>
+            <div class="hint">※ 대시보드에 등록된 파트원 명단만 조회합니다. 각 날짜 칸을 클릭하면 상세 조회·일정/조출/연장근무 수정이 가능합니다.</div>
           </div>
 
           <div id="week-grid" class="week-grid"></div>
 
           <div class="legend-bar">
-            <span class="pill pill-dept">과 일정(날짜칸)</span>
-            <span class="pill pill-part">파트 일정(날짜칸)</span>
+            <span class="pill pill-dept">과 일정</span>
+            <span class="pill pill-part">파트 일정</span>
             <span class="pill pill-n1">야간 N1</span>
             <span class="pill pill-n2">야간 N2</span>
             <span class="pill pill-weekend">주말/특수</span>
             <span class="pill pill-leave">연차/휴가</span>
             <span class="pill pill-half">반차</span>
             <span class="pill pill-blood">병동채혈</span>
+            <span class="pill pill-early">조기출근(+1h)</span>
             <span class="pill pill-ot">연장근무</span>
             <span id="part-staff-count" style="margin-left:auto; font-weight:700; color:#334155;"></span>
           </div>
@@ -601,6 +612,7 @@
         <span class="pill pill-leave">🏖️ 연차/휴가</span>
         <span class="pill pill-half">⏱️ 반차</span>
         <span class="pill pill-blood">🩸 병동채혈</span>
+        <span class="pill pill-early">🌅 조기출근</span>
         <span class="pill pill-ot">⏰ 연장근무</span>
         <span id="cal-staff-info" style="margin-left:auto; font-weight:700; color:#334155;"></span>
       </div>
@@ -618,17 +630,18 @@
       <div class="cal-scroll-area">
         <div class="cal-grid" id="cal-body"></div>
       </div>
-      <div class="hint">※ 각 날짜 칸을 클릭하면 상세 팝업이 열리며 연장근무를 추가·관리할 수 있습니다.</div>
+      <div class="hint">※ 각 날짜 칸을 클릭하면 상세 팝업이 열리며 일정·조기출근·연장근무를 추가 및 수정할 수 있습니다.</div>
     </div>
   </div>
 
-  <!-- 4. 날짜 상세 & 연장근무 추가 팝업 모달 -->
+  <!-- 4. 날짜 상세 & 수정(일정 / 조기출근 / 연장근무) 팝업 모달 -->
   <div id="day-detail-modal" class="modal-backdrop hidden" style="z-index:1100;">
     <div class="modal-md">
       <div class="card-head" style="margin-bottom:10px;">
         <h2 id="dd-title">🗓️ 날짜 상세 일정</h2>
         <div class="row-flex">
-          <button id="btn-toggle-ot-form" class="btn-warn btn-sm">➕ 연장근무 추가</button>
+          <button id="btn-toggle-ev-form" class="btn-indigo btn-sm">📌 일정 추가</button>
+          <button id="btn-toggle-ot-form" class="btn-warn btn-sm">➕ 연장/조출 추가</button>
           <button id="dd-close" class="btn-danger btn-sm">닫기</button>
         </div>
       </div>
@@ -636,11 +649,31 @@
       <div style="overflow-y:auto; flex:1; padding-right:4px;">
         <div id="dd-content" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div>
 
-        <!-- 연장근무 추가 입력 박스 -->
+        <!-- 자체 일정(과/파트) 추가·수정 박스 -->
+        <div id="ev-edit-box" class="ot-box hidden">
+          <div id="ev-form-title" style="font-size:13px; font-weight:800; color:#4f46e5; margin-bottom:10px;">📌 일정 등록 (날짜칸 상단 표시)</div>
+          <div class="row-flex" style="margin-bottom:8px;">
+            <select id="ev-scope-select" style="width:130px;">
+              <option value="part">파트 일정</option>
+              <option value="dept">과 일정</option>
+            </select>
+            <input type="text" id="ev-memo-input" placeholder="일정 내용 (예: 장비 PM 점검, 파트 회의)" style="flex:1;">
+          </div>
+          <div class="row-flex" style="justify-content:flex-end;">
+            <button id="btn-save-ev" class="btn-indigo btn-sm">저장</button>
+            <button id="btn-cancel-ev" class="btn-secondary btn-sm">취소</button>
+          </div>
+        </div>
+
+        <!-- 연장근무 / 조기출근 추가·수정 박스 -->
         <div id="ot-add-box" class="ot-box hidden">
-          <div style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">⏰ 연장근무 등록</div>
+          <div id="ot-form-title" style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:10px;">⏰ 연장근무 / 조기출근 등록</div>
           <div class="row-flex" style="margin-bottom:10px;">
-            <select id="ot-staff-select" style="flex:1; min-width:140px;"></select>
+            <select id="ot-type-select" style="width:125px;">
+              <option value="manual">연장근무</option>
+              <option value="early_shift_upload">조기출근(조출)</option>
+            </select>
+            <select id="ot-staff-select" style="flex:1; min-width:135px;"></select>
             <div class="ot-stepper">
               <button type="button" id="ot-minus" title="30분 감소">−</button>
               <div id="ot-val-btn" class="ot-val-btn" title="클릭하여 직접 시간 입력">1시간 30분</div>
@@ -648,11 +681,11 @@
             </div>
           </div>
           <div class="row-flex">
-            <input type="text" id="ot-memo" placeholder="사유/메모 (선택, 예: 장비 점검 지원)" style="flex:1;">
+            <input type="text" id="ot-memo" placeholder="사유/메모 (선택, 예: 조기출근, 장비 점검)" style="flex:1;">
             <button id="btn-save-ot" class="btn-primary btn-sm">저장</button>
             <button id="btn-cancel-ot" class="btn-secondary btn-sm">취소</button>
           </div>
-          <div class="hint">※ 기본 <b>1시간 30분</b>이며 <b>− / +</b> 클릭당 <b>30분</b>씩 조절됩니다. 가운데 시간을 클릭하면 직접 입력할 수 있습니다.</div>
+          <div class="hint">※ 기본 <b>1시간 30분</b>(조기출근 선택 시 자동 <b>1시간</b>)이며 <b>− / +</b> 클릭당 <b>30분</b>씩 조절됩니다. 가운데 시간을 클릭하면 직접 입력할 수 있습니다.</div>
         </div>
       </div>
     </div>
@@ -672,7 +705,39 @@
           • 평일(월~금) 기본 8시간 / 평일 공휴일·야간 익일 오프·연차: <b>−8시간</b> / 반차: <b>−4시간</b><br>
           • 평일 N1·N2: <b>14시간(8+6)</b> / 토·일·공휴일 N1·N2: <b>12시간(8+4)</b><br>
           • 주말·공휴일 A·B1·B2·F1·F2·H: <b>10시간(8+2)</b> / G·I1·I2: <b>5시간</b> / C1·C2·P: <b>4시간</b><br>
-          • 날짜 상세 팝업에서 등록한 <b>수동 연장근무 시간</b>도 자동 합산됩니다. (주의: 48h 이상 / 초과: 52h 초과)
+          • 업로드한 <b>조기출근(+1h/건)</b> 및 날짜 상세 팝업에서 등록한 <b>연장근무</b>가 모두 자동 합산됩니다. (주의: 48h 이상 / 초과: 52h 초과)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 조기출근 엑셀 업로드 모달 -->
+  <div id="early-upload-modal" class="modal-backdrop hidden" style="z-index:1160;">
+    <div class="modal-md">
+      <div class="card-head" style="margin-bottom:10px;">
+        <h2>📤 조기출근 엑셀(.xlsx) 업로드</h2>
+        <button id="early-close" class="btn-danger btn-sm">닫기</button>
+      </div>
+
+      <div style="overflow-y:auto; flex:1; padding-right:4px;">
+        <div class="upload-zone">
+          <div style="font-size:14px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">CBC 조출 최종.xlsx 파일을 선택하세요</div>
+          <input type="file" id="early-file-input" accept=".xlsx,.xls" style="width:auto; padding:6px;">
+          <div class="hint">※ 가로 3단 월별 표(<code>YYYY년 M월</code> → <code>일자 / 요일 / 투입 근무자</code>) 형식을 자동 인식하며, 건당 <b>+1시간</b>으로 주간·월간 캘린더 및 52시간 Check에 반영됩니다.</div>
+        </div>
+
+        <label class="keep-login" style="margin-bottom:10px;">
+          <input type="checkbox" id="early-overwrite" checked>
+          <span>업로드 기간 내 기존 조기출근 데이터 덮어쓰기 (수동 연장근무는 보존)</span>
+        </label>
+
+        <div id="early-preview-area" class="hidden">
+          <div id="early-summary-text" style="font-size:13px; font-weight:700; margin-bottom:8px; color:#0f172a;"></div>
+          <div id="early-preview-table"></div>
+          <div id="early-warn-msg" class="err-msg"></div>
+          <div class="row-flex" style="margin-top:12px; justify-content:flex-end;">
+            <button id="btn-commit-early" class="btn-indigo">✅ 대시보드에 일괄 반영</button>
+          </div>
         </div>
       </div>
     </div>
@@ -685,7 +750,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, getDocs, collection, addDoc, updateDoc, deleteDoc,
-      query, where, onSnapshot, serverTimestamp
+      query, where, onSnapshot, serverTimestamp, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -710,7 +775,8 @@
     let allUsersCache = [];            // Firestore users 전체
     let registeredStaffMap = new Map(); // Supabase staff_id -> { id, name, part }
     let registeredNamesList = [];
-    let overtimesCache = [];           // Firestore overtimes 전체 실시간 캐시
+    let overtimesCache = [];           // Firestore overtimes 전체 (조출 + 수동연장)
+    let boardEventsCache = [];         // Firestore board_events 전체 (대시보드 자체 일정)
     let currentWeekBundle = null;      // 현재 주간 Supabase 데이터
     let currentWeekDays = [];          // 현재 주간 월~일 메타
     let currentMonthBundle = null;     // 현재 월간 Supabase 데이터
@@ -720,9 +786,13 @@
     const localAlerted2 = new Set();
 
     let activeDetailDate = null;
+    let activeDetailBundle = null;
+    let editingOtId = null;
+    let editingEvId = null;
     let otMinutes = 90; // 기본 1시간 30분
+    let parsedEarlyRows = []; // 엑셀 미리보기 파싱 결과
 
-    let unsubTasks = null, unsubNas = null, unsubNotice = null, unsubUsers = null, unsubTpls = null, unsubOvertimes = null;
+    let unsubTasks = null, unsubNas = null, unsubNotice = null, unsubUsers = null, unsubTpls = null, unsubOvertimes = null, unsubBoardEvents = null;
     let clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
     let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
 
@@ -746,6 +816,9 @@
     function formatHoursShort(mins) {
       const h = mins / 60;
       return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`;
+    }
+    function isEarlyRecord(ot) {
+      return ot.source === 'early_shift_upload' || (ot.memo || '').includes('조기출근') || (ot.memo || '').includes('조출');
     }
 
     function showToast(msg, duration = 3500) {
@@ -846,11 +919,7 @@
     }
 
     function playBeep(level = 1) {
-      if (level >= 2) {
-        playNamedSound('siren');
-      } else {
-        playNamedSound('pulse');
-      }
+      playNamedSound(level >= 2 ? 'siren' : 'pulse');
     }
 
     function sendDesktopNoti(title, body) {
@@ -950,6 +1019,7 @@
       subscribeUsersAll();
       subscribeTodayTasks();
       subscribeOvertimes();
+      subscribeBoardEvents();
       subscribeNasLinks();
       subscribeNotice();
       initSupabaseAndLoadWeek();
@@ -959,7 +1029,7 @@
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
       currentUser = null;
-      [unsubTasks, unsubNas, unsubNotice, unsubUsers, unsubTpls, unsubOvertimes].forEach(fn => fn && fn());
+      [unsubTasks, unsubNas, unsubNotice, unsubUsers, unsubTpls, unsubOvertimes, unsubBoardEvents].forEach(fn => fn && fn());
       clearInterval(clockTimer);
       clearInterval(overdueTimer);
       clearInterval(personalTimerTick);
@@ -1001,7 +1071,7 @@
 
     function isUserTarget(targetId) {
       if (!currentUser) return false;
-      if (!targetId) return true; // 미지정(전체)
+      if (!targetId) return true;
       return String(targetId) === String(currentUser.id);
     }
 
@@ -1029,8 +1099,7 @@
           }
         } else if (diff >= 10) {
           overdue1Count++;
-          const shouldReceive1 = isUserTarget(t.primaryId);
-          if (shouldReceive1 && !localAlerted1.has(t.id)) {
+          if (isUserTarget(t.primaryId) && !localAlerted1.has(t.id)) {
             localAlerted1.add(t.id);
             alert1List.push({ ...t, diff });
           }
@@ -1087,6 +1156,11 @@
       if (!uid) return '';
       const found = allUsersCache.find(u => String(u.id) === String(uid));
       return found ? found.name : uid;
+    }
+    function getUserIdByName(name) {
+      if (!name) return '';
+      const found = allUsersCache.find(u => (u.name || '').trim() === name.trim());
+      return found ? found.id : '';
     }
 
     function subscribeTodayTasks() {
@@ -1396,21 +1470,38 @@
       });
     }
 
-    /* ================= 3. 연장근무 (Firestore overtimes 실시간 동기화) ================= */
+    /* ================= 3. 연장근무·조출 & 대시보드 자체 일정 실시간 동기화 ================= */
+    function refreshCalendarsIfVisible() {
+      if (currentWeekDays.length > 0) renderWeekGridUI();
+      if (!$('cal-modal').classList.contains('hidden')) renderMonthlyGridCells();
+      if (!$('day-detail-modal').classList.contains('hidden') && activeDetailDate) renderDayDetailContent(activeDetailDate);
+    }
+
     function subscribeOvertimes() {
       if (unsubOvertimes) unsubOvertimes();
       unsubOvertimes = onSnapshot(collection(db, 'overtimes'), (snap) => {
         const list = [];
         snap.forEach(d => list.push({ id: d.id, ...d.data() }));
         overtimesCache = list;
-        if (currentWeekBundle) renderWeekGridUI();
-        if (!$('cal-modal').classList.contains('hidden') && currentMonthBundle) renderMonthlyGridCells();
-        if (!$('day-detail-modal').classList.contains('hidden') && activeDetailDate) renderDayDetailContent(activeDetailDate);
+        refreshCalendarsIfVisible();
+      });
+    }
+
+    function subscribeBoardEvents() {
+      if (unsubBoardEvents) unsubBoardEvents();
+      unsubBoardEvents = onSnapshot(collection(db, 'board_events'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        boardEventsCache = list;
+        refreshCalendarsIfVisible();
       });
     }
 
     function getOvertimesForDate(dateStr) {
       return overtimesCache.filter(o => o.date === dateStr);
+    }
+    function getBoardEventsForDate(dateStr) {
+      return boardEventsCache.filter(ev => ev.date === dateStr);
     }
 
     /* ================= 4. geunmupyo (Supabase) 등록 ID 명단 전용 연동 ================= */
@@ -1523,7 +1614,7 @@
     async function fetchRangeBundle(startDate, endDate, forceReloadStaff = false) {
       if (forceReloadStaff || registeredStaffMap.size === 0) await loadRegisteredStaff();
       const staffIds = Array.from(registeredStaffMap.keys());
-      const prevDay = addDays(startDate, -1); // 야간 익일 오프 계산용 전날 포함
+      const prevDay = addDays(startDate, -1);
 
       const eventsPromise = sbFetch(`events?select=id,scope,part,start_date,end_date,memo&start_date=lte.${endDate}&end_date=gte.${startDate}`);
       const holidaysPromise = sbFetch(`holidays?select=day&day=gte.${startDate}&day=lte.${endDate}`).catch(() => []);
@@ -1544,11 +1635,16 @@
     }
 
     function filterDayItems(dateStr, bundle) {
-      const dayEvents = (bundle?.events || []).filter(ev => {
+      const sbEvents = (bundle?.events || []).filter(ev => {
         const inRange = ev.start_date <= dateStr && ev.end_date >= dateStr;
         const isTarget = ev.scope === 'dept' || (ev.scope === 'part' && (!ev.part || ev.part.includes('혈액')));
         return inRange && isTarget;
-      });
+      }).map(ev => ({ ...ev, editable: false }));
+
+      const localEvents = getBoardEventsForDate(dateStr).map(ev => ({
+        id: ev.id, scope: ev.scope || 'part', memo: ev.memo, editable: true
+      }));
+      const dayEvents = [...sbEvents, ...localEvents];
 
       const dayLeaves = (bundle?.leaves || [])
         .filter(lv => lv.leave_date === dateStr && registeredStaffMap.has(lv.staff_id))
@@ -1567,7 +1663,6 @@
       return { dayEvents, dayLeaves, n1Shifts, n2Shifts, weekendShifts, bloodShifts, dayOvertimes };
     }
 
-    // 날짜칸 헤더에 넣을 과/파트 일정 배지 HTML
     function renderDateHeaderEventsHTML(dayEvents, compact = false) {
       if (!dayEvents || dayEvents.length === 0) return '';
       return dayEvents.map(ev => {
@@ -1577,7 +1672,6 @@
       }).join('');
     }
 
-    // 아래 일정칸(근무/휴가/채혈/연장근무) 배지 HTML (과/파트 일정 제외)
     function renderScheduleBodyPillsHTML(info) {
       const parts = [];
       info.n1Shifts.forEach(s => parts.push(`<span class="pill pill-n1">🌙 ${s.type} ${s.name}</span>`));
@@ -1591,7 +1685,11 @@
         parts.push(`<span class="pill pill-blood">🩸 ${info.bloodShifts.map(s => s.name).join(', ')}</span>`);
       }
       info.dayOvertimes.forEach(ot => {
-        parts.push(`<span class="pill pill-ot">⏰ ${ot.staffName} +${formatHoursShort(ot.minutes)}</span>`);
+        if (isEarlyRecord(ot)) {
+          parts.push(`<span class="pill pill-early">🌅 ${ot.staffName} +${formatHoursShort(ot.minutes)} (조출)</span>`);
+        } else {
+          parts.push(`<span class="pill pill-ot">⏰ ${ot.staffName} +${formatHoursShort(ot.minutes)}</span>`);
+        }
       });
       return parts.length > 0 ? parts.join('') : '<span style="color:#94a3b8; font-size:11px;">특이사항 없음</span>';
     }
@@ -1602,6 +1700,8 @@
         if (!snap.exists()) {
           $('badge-sb').textContent = 'Supabase 키 없음';
           $('badge-sb').className = 'badge err';
+          buildCurrentWeekDaysMeta();
+          renderWeekGridUI();
           return;
         }
         supabaseCfg = snap.data();
@@ -1612,45 +1712,7 @@
       }
     }
 
-    function renderWeekGridUI() {
-      const grid = $('week-grid');
-      grid.innerHTML = '';
-      currentWeekDays.forEach(d => {
-        const info = filterDayItems(d.dateStr, currentWeekBundle);
-        const card = document.createElement('div');
-        card.className = `day-card ${d.isToday ? 'today' : ''}`;
-        card.innerHTML = `
-          <div class="day-head">
-            <div class="day-head-top ${d.dow === '일' ? 'sun' : d.dow === '토' ? 'sat' : ''}">
-              <span>${d.label} (${d.dow})</span>
-              ${d.isToday ? '<span class="badge admin">오늘</span>' : ''}
-            </div>
-            ${info.dayEvents.length ? `<div class="day-head-events">${renderDateHeaderEventsHTML(info.dayEvents, false)}</div>` : ''}
-          </div>
-          <div class="day-body">${renderScheduleBodyPillsHTML(info)}</div>
-        `;
-        card.onclick = () => openDayDetailModal(d.dateStr, currentWeekBundle);
-        grid.appendChild(card);
-      });
-    }
-
-    async function loadWeekSchedule(forceReloadStaff = false) {
-      if (!supabaseCfg) return;
-      const token = await getValidSbToken();
-      if (!token) {
-        $('sb-auth-box').classList.remove('hidden');
-        $('btn-sb-disconnect').classList.add('hidden');
-        $('badge-sb').textContent = '근무표 로그인 필요';
-        $('badge-sb').className = 'badge warn';
-        $('week-grid').innerHTML = '';
-        return;
-      }
-
-      $('sb-auth-box').classList.add('hidden');
-      $('btn-sb-disconnect').classList.remove('hidden');
-      $('badge-sb').textContent = '근무표 불러오는 중...';
-      $('badge-sb').className = 'badge warn';
-
+    function buildCurrentWeekDaysMeta() {
       const base = new Date();
       base.setDate(base.getDate() + weekOffset * 7);
       const todayStr = getTodayLocal();
@@ -1663,14 +1725,50 @@
         const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
         return { dateStr: formatDate(d), label: `${d.getMonth() + 1}/${d.getDate()}`, dow: dowNames[i], isToday: formatDate(d) === todayStr };
       });
-
       $('week-range-label').textContent = `${currentWeekDays[0].label} ~ ${currentWeekDays[6].label}`;
-      $('week-grid').innerHTML = currentWeekDays.map(d => `
-        <div class="day-card ${d.isToday ? 'today' : ''}">
-          <div class="day-head"><div class="day-head-top">${d.label} (${d.dow})</div></div>
-          <div class="day-body">로딩 중...</div>
-        </div>
-      `).join('');
+    }
+
+    function renderWeekGridUI() {
+      const grid = $('week-grid');
+      grid.innerHTML = '';
+      currentWeekDays.forEach(d => {
+        const info = filterDayItems(d.dateStr, currentWeekBundle);
+        const card = document.createElement('div');
+        card.className = `day-card ${d.isToday ? 'today' : ''}`;
+        card.title = '클릭하여 상세 보기 및 수정';
+        card.innerHTML = `
+          <div class="day-head">
+            <div class="day-head-top ${d.dow === '일' ? 'sun' : d.dow === '토' ? 'sat' : ''}">
+              <span>${d.label} (${d.dow})</span>
+              ${d.isToday ? '<span class="badge admin">오늘</span>' : '<span style="font-size:10px; color:#94a3b8;">✏️</span>'}
+            </div>
+            ${info.dayEvents.length ? `<div class="day-head-events">${renderDateHeaderEventsHTML(info.dayEvents, false)}</div>` : ''}
+          </div>
+          <div class="day-body">${renderScheduleBodyPillsHTML(info)}</div>
+        `;
+        card.onclick = () => openDayDetailModal(d.dateStr, currentWeekBundle);
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadWeekSchedule(forceReloadStaff = false) {
+      buildCurrentWeekDaysMeta();
+      if (!supabaseCfg) { renderWeekGridUI(); return; }
+      const token = await getValidSbToken();
+      if (!token) {
+        $('sb-auth-box').classList.remove('hidden');
+        $('btn-sb-disconnect').classList.add('hidden');
+        $('badge-sb').textContent = '근무표 로그인 필요';
+        $('badge-sb').className = 'badge warn';
+        currentWeekBundle = null;
+        renderWeekGridUI(); // 미연동 상태에서도 조출·연장·자체일정은 표시 및 수정 가능
+        return;
+      }
+
+      $('sb-auth-box').classList.add('hidden');
+      $('btn-sb-disconnect').classList.remove('hidden');
+      $('badge-sb').textContent = '근무표 불러오는 중...';
+      $('badge-sb').className = 'badge warn';
 
       try {
         currentWeekBundle = await fetchRangeBundle(currentWeekDays[0].dateStr, currentWeekDays[6].dateStr, forceReloadStaff);
@@ -1683,7 +1781,8 @@
           $('btn-sb-disconnect').classList.add('hidden');
           $('badge-sb').textContent = '근무표 재로그인 필요';
           $('badge-sb').className = 'badge warn';
-          $('week-grid').innerHTML = '';
+          currentWeekBundle = null;
+          renderWeekGridUI();
         } else {
           $('badge-sb').textContent = '근무표 오류';
           $('badge-sb').className = 'badge err';
@@ -1691,33 +1790,39 @@
       }
     }
 
-    /* ================= 5. 주 52시간 Check 계산 엔진 ================= */
+    /* ================= 5. 주 52시간 Check 계산 엔진 (조출+연장 포함) ================= */
     function getShiftHoursByCode(code, isWeekendOrHoliday) {
       const c = (code || '').toUpperCase().trim();
       if (!c || c.includes('채혈')) return 0;
-      if (c === 'N1' || c === 'N2') return isWeekendOrHoliday ? 12 : 14; // 토/일 8+4, 평일 8+6
-      if (['A', 'B1', 'B2', 'F1', 'F2', 'H'].includes(c)) return 10;      // 8+2
-      if (['C1', 'C2', 'P'].includes(c)) return 4;                        // 4+0
-      if (['G', 'I1', 'I2'].includes(c)) return 5;                        // 5+0
-      return isWeekendOrHoliday ? 4 : 0;                                  // 기타 주말 특수코드 기본 4h
+      if (c === 'N1' || c === 'N2') return isWeekendOrHoliday ? 12 : 14;
+      if (['A', 'B1', 'B2', 'F1', 'F2', 'H'].includes(c)) return 10;
+      if (['C1', 'C2', 'P'].includes(c)) return 4;
+      if (['G', 'I1', 'I2'].includes(c)) return 5;
+      return isWeekendOrHoliday ? 4 : 0;
     }
 
     function open52HourCheckModal() {
-      if (!currentWeekBundle || currentWeekDays.length !== 7) {
-        showToast('⚠️ 먼저 근무표(geunmupyo)를 연동해 주세요.');
+      if (currentWeekDays.length !== 7) {
+        showToast('⚠️ 주간 달력이 아직 준비되지 않았습니다.');
         return;
       }
       $('c52-range').textContent = `${currentWeekDays[0].dateStr} ~ ${currentWeekDays[6].dateStr}`;
-      const holidaySet = new Set((currentWeekBundle.holidays || []).map(h => h.day));
+      const holidaySet = new Set((currentWeekBundle?.holidays || []).map(h => h.day));
       const weekStart = currentWeekDays[0].dateStr;
       const weekEnd = currentWeekDays[6].dateStr;
 
-      const staffEntries = Array.from(registeredStaffMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+      // Supabase 연동 시 등록 매칭 인원, 미연동 시 Firestore 등록 인원 사용
+      const staffEntries = registeredStaffMap.size > 0
+        ? Array.from(registeredStaffMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+        : allUsersCache.filter(u => u.name !== '관리자').map(u => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name));
+
       if (staffEntries.length === 0) {
         $('c52-body').innerHTML = '<div class="hint">조회 대상 직원이 없습니다. [관리자 설정]에서 직원 계정을 등록해 주세요.</div>';
         $('check52-modal').classList.remove('hidden');
         return;
       }
+
+      const fmt = (n) => Number.isInteger(n) ? `${n}h` : `${n.toFixed(1)}h`;
 
       const rowsHtml = staffEntries.map(st => {
         let baseWeekdayHrs = 0;
@@ -1725,12 +1830,12 @@
         let deductHrs = 0;
         const notes = [];
 
-        const myShifts = (currentWeekBundle.shifts || []).filter(s => s.staff_id === st.id);
-        const myLeaves = (currentWeekBundle.leaves || []).filter(l => l.staff_id === st.id);
+        const myShifts = (currentWeekBundle?.shifts || []).filter(s => s.staff_id === st.id);
+        const myLeaves = (currentWeekBundle?.leaves || []).filter(l => l.staff_id === st.id);
 
         currentWeekDays.forEach((dObj, idx) => {
           const dateStr = dObj.dateStr;
-          const isWeekend = (idx === 5 || idx === 6); // 토, 일
+          const isWeekend = (idx === 5 || idx === 6);
           const isHoliday = holidaySet.has(dateStr);
           const isOffDay = isWeekend || isHoliday;
 
@@ -1758,7 +1863,6 @@
             const code = (sh.shift_type || '').trim();
             const h = getShiftHoursByCode(code, isOffDay);
             if (!isOffDay && /^N[12]$/i.test(code)) {
-              // 평일 N1/N2는 14시간 (기본 8시간이 이미 반영되었으므로 +6시간)
               shiftAddHrs += 6;
               notes.push(`${dObj.label} ${code}(+6h)`);
             } else if (h > 0) {
@@ -1768,14 +1872,17 @@
           });
         });
 
-        // 수동 연장근무 합산 (해당 주 월~일)
+        // 조기출근 + 수동 연장근무 합산
         const myOts = overtimesCache.filter(o =>
           o.date >= weekStart && o.date <= weekEnd && (o.staffName === st.name)
         );
-        const manualOtHrs = myOts.reduce((acc, o) => acc + (o.minutes || 0) / 60, 0);
-        if (manualOtHrs > 0) notes.push(`연장(+${Number.isInteger(manualOtHrs) ? manualOtHrs : manualOtHrs.toFixed(1)}h)`);
+        const earlyHrs = myOts.filter(isEarlyRecord).reduce((acc, o) => acc + (o.minutes || 0) / 60, 0);
+        const manualOtHrs = myOts.filter(o => !isEarlyRecord(o)).reduce((acc, o) => acc + (o.minutes || 0) / 60, 0);
 
-        const totalHrs = Math.max(0, baseWeekdayHrs - deductHrs + shiftAddHrs + manualOtHrs);
+        if (earlyHrs > 0) notes.push(`조출(+${fmt(earlyHrs)})`);
+        if (manualOtHrs > 0) notes.push(`연장(+${fmt(manualOtHrs)})`);
+
+        const totalHrs = Math.max(0, baseWeekdayHrs - deductHrs + shiftAddHrs + earlyHrs + manualOtHrs);
         const remainHrs = 52 - totalHrs;
         const isOver = totalHrs > 52;
         const isWarn = !isOver && totalHrs >= 48;
@@ -1786,14 +1893,13 @@
             ? `<span class="badge warn">⚠️ 주의 (잔여 ${remainHrs.toFixed(1)}h)</span>`
             : `<span class="badge ok">✅ 안전 (잔여 ${remainHrs.toFixed(1)}h)</span>`;
 
-        const fmt = (n) => Number.isInteger(n) ? `${n}h` : `${n.toFixed(1)}h`;
-
         return `
           <tr class="${rowCls}">
             <td><strong>${st.name}</strong></td>
             <td>${fmt(baseWeekdayHrs)}</td>
             <td style="color:#16a34a;">${deductHrs > 0 ? `−${fmt(deductHrs)}` : '0h'}</td>
             <td style="color:#7c3aed;">+${fmt(shiftAddHrs)}</td>
+            <td style="color:#4f46e5;">+${fmt(earlyHrs)}</td>
             <td style="color:#b45309;">+${fmt(manualOtHrs)}</td>
             <td style="font-size:14px; font-weight:800; color:${isOver ? '#dc2626' : '#0f172a'};">${fmt(totalHrs)}</td>
             <td>${statusBadge}</td>
@@ -1810,6 +1916,7 @@
               <th>평일 기본</th>
               <th>오프·휴가</th>
               <th>야간·주말</th>
+              <th>조기출근</th>
               <th>추가 연장</th>
               <th>주간 합계</th>
               <th>52시간 판정</th>
@@ -1822,27 +1929,68 @@
       $('check52-modal').classList.remove('hidden');
     }
 
-    /* ================= 6. 날짜 상세 팝업 & 연장근무 추가 ================= */
-    let activeDetailBundle = null;
-
+    /* ================= 6. 날짜 상세 팝업 & 직접 수정 (일정 / 조출 / 연장근무) ================= */
     function openDayDetailModal(dateStr, bundle) {
       activeDetailDate = dateStr;
       activeDetailBundle = bundle;
-      $('dd-title').textContent = `🗓️ ${dateStr} 상세 일정 및 근무`;
-      $('ot-add-box').classList.add('hidden');
-      otMinutes = 90; // 기본 1시간 30분
-      updateOtDisplay();
+      $('dd-title').textContent = `🗓️ ${dateStr} 상세 일정 및 수정`;
+      resetOtForm();
+      resetEvForm();
       renderDayDetailContent(dateStr);
       $('day-detail-modal').classList.remove('hidden');
+    }
+
+    function resetOtForm() {
+      editingOtId = null;
+      $('ot-add-box').classList.add('hidden');
+      $('ot-form-title').textContent = '⏰ 연장근무 / 조기출근 등록';
+      $('btn-save-ot').textContent = '저장';
+      $('ot-type-select').value = 'manual';
+      $('ot-memo').value = '';
+      otMinutes = 90;
+      updateOtDisplay();
+    }
+
+    function resetEvForm() {
+      editingEvId = null;
+      $('ev-edit-box').classList.add('hidden');
+      $('ev-form-title').textContent = '📌 일정 등록 (날짜칸 상단 표시)';
+      $('btn-save-ev').textContent = '저장';
+      $('ev-scope-select').value = 'part';
+      $('ev-memo-input').value = '';
     }
 
     function renderDayDetailContent(dateStr) {
       const info = filterDayItems(dateStr, activeDetailBundle);
       const blocks = [];
 
-      if (info.dayEvents.length) {
-        blocks.push(`<div><strong>📌 과 / 파트 일정</strong><div class="row-flex" style="margin-top:5px;">${renderDateHeaderEventsHTML(info.dayEvents, false)}</div></div>`);
-      }
+      // 1) 과 / 파트 일정 (대시보드 자체 일정은 수정/삭제 버튼 표시)
+      const evHtml = info.dayEvents.length
+        ? info.dayEvents.map(ev => {
+            const cls = ev.scope === 'dept' ? 'pill-dept' : 'pill-part';
+            const prefix = ev.scope === 'dept' ? '과' : '파트';
+            if (ev.editable) {
+              return `
+                <div class="task-item" style="padding:7px 10px;">
+                  <span class="pill ${cls}">📌 [${prefix}] ${ev.memo}</span>
+                  <div class="row-flex">
+                    <button class="btn-secondary btn-xs" data-edit-ev="${ev.id}">수정</button>
+                    <button class="btn-danger btn-xs" data-del-ev="${ev.id}">삭제</button>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="task-item" style="padding:7px 10px; background:#fff;">
+                <span class="pill ${cls}">📌 [${prefix}] ${ev.memo}</span>
+                <span class="task-meta">근무표 연동</span>
+              </div>
+            `;
+          }).join('')
+        : '<div class="hint" style="margin-top:2px;">등록된 과/파트 일정이 없습니다.</div>';
+      blocks.push(`<div><strong>📌 과 / 파트 일정 (날짜칸 표시)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">${evHtml}</div></div>`);
+
+      // 2) 야간 / 주말 / 휴가 / 채혈 (근무표 연동 데이터)
       if (info.n1Shifts.length || info.n2Shifts.length) {
         const list = [...info.n1Shifts.map(s => `<span class="pill pill-n1">🌙 ${s.type} ${s.name}</span>`), ...info.n2Shifts.map(s => `<span class="pill pill-n2">🌙 ${s.type} ${s.name}</span>`)].join('');
         blocks.push(`<div><strong>🌙 야간 근무</strong><div class="row-flex" style="margin-top:5px;">${list}</div></div>`);
@@ -1859,21 +2007,67 @@
         blocks.push(`<div><strong>🩸 병동채혈</strong><div class="row-flex" style="margin-top:5px;"><span class="pill pill-blood">${info.bloodShifts.map(s => s.name).join(', ')}</span></div></div>`);
       }
 
+      // 3) 조기출근 / 연장근무 (수정 · 삭제 가능)
       const otHtml = info.dayOvertimes.length
-        ? info.dayOvertimes.map(ot => `
-            <div class="task-item" style="padding:7px 10px;">
-              <div>
-                <span class="pill pill-ot">⏰ ${ot.staffName} (+${formatMinutesKor(ot.minutes)})</span>
-                ${ot.memo ? `<span class="task-meta" style="margin-left:6px;">${ot.memo}</span>` : ''}
+        ? info.dayOvertimes.map(ot => {
+            const early = isEarlyRecord(ot);
+            return `
+              <div class="task-item" style="padding:7px 10px;">
+                <div>
+                  <span class="pill ${early ? 'pill-early' : 'pill-ot'}">${early ? '🌅 조기출근' : '⏰ 연장근무'} · ${ot.staffName} (+${formatMinutesKor(ot.minutes)})</span>
+                  ${ot.memo && ot.memo !== '조기출근' ? `<span class="task-meta" style="margin-left:6px;">${ot.memo}</span>` : ''}
+                </div>
+                <div class="row-flex">
+                  <button class="btn-secondary btn-xs" data-edit-ot="${ot.id}">수정</button>
+                  <button class="btn-danger btn-xs" data-del-ot="${ot.id}">삭제</button>
+                </div>
               </div>
-              <button class="btn-danger btn-xs" data-del-ot="${ot.id}">삭제</button>
-            </div>
-          `).join('')
-        : '<div class="hint" style="margin-top:2px;">등록된 연장근무가 없습니다.</div>';
+            `;
+          }).join('')
+        : '<div class="hint" style="margin-top:2px;">등록된 조기출근·연장근무가 없습니다.</div>';
 
-      blocks.push(`<div><strong>⏰ 연장근무 내역</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">${otHtml}</div></div>`);
+      blocks.push(`<div><strong>⏰ 조기출근 · 연장근무 내역 (수정 가능)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">${otHtml}</div></div>`);
 
       $('dd-content').innerHTML = blocks.join('<hr style="border:none; border-top:1px solid #e2e8f0; margin:2px 0;">');
+
+      // 일정 수정·삭제 이벤트
+      $('dd-content').querySelectorAll('[data-edit-ev]').forEach(btn => {
+        btn.onclick = () => {
+          const ev = boardEventsCache.find(x => x.id === btn.getAttribute('data-edit-ev'));
+          if (!ev) return;
+          resetOtForm();
+          editingEvId = ev.id;
+          $('ev-form-title').textContent = '✏️ 일정 수정';
+          $('btn-save-ev').textContent = '수정 저장';
+          $('ev-scope-select').value = ev.scope || 'part';
+          $('ev-memo-input').value = ev.memo || '';
+          $('ev-edit-box').classList.remove('hidden');
+          $('ev-memo-input').focus();
+        };
+      });
+      $('dd-content').querySelectorAll('[data-del-ev]').forEach(btn => {
+        btn.onclick = () => deleteDoc(doc(db, 'board_events', btn.getAttribute('data-del-ev')));
+      });
+
+      // 조출·연장근무 수정·삭제 이벤트
+      $('dd-content').querySelectorAll('[data-edit-ot]').forEach(btn => {
+        btn.onclick = () => {
+          const ot = overtimesCache.find(x => x.id === btn.getAttribute('data-edit-ot'));
+          if (!ot) return;
+          resetEvForm();
+          populateUserDropdowns();
+          editingOtId = ot.id;
+          $('ot-form-title').textContent = '✏️ 조기출근 / 연장근무 수정';
+          $('btn-save-ot').textContent = '수정 저장';
+          $('ot-type-select').value = isEarlyRecord(ot) ? 'early_shift_upload' : 'manual';
+          const matchedId = ot.staffId || getUserIdByName(ot.staffName);
+          if (matchedId) $('ot-staff-select').value = matchedId;
+          otMinutes = ot.minutes || 60;
+          updateOtDisplay();
+          $('ot-memo').value = ot.memo || '';
+          $('ot-add-box').classList.remove('hidden');
+        };
+      });
       $('dd-content').querySelectorAll('[data-del-ot]').forEach(btn => {
         btn.onclick = () => deleteDoc(doc(db, 'overtimes', btn.getAttribute('data-del-ot')));
       });
@@ -1895,9 +2089,7 @@
       const onlyMin = s.match(/^(\d+)\s*분$/);
       if (onlyMin) return parseInt(onlyMin[1], 10);
       const num = parseFloat(s);
-      if (!isNaN(num) && num > 0) {
-        return num <= 12 ? Math.round(num * 60) : Math.round(num);
-      }
+      if (!isNaN(num) && num > 0) return num <= 12 ? Math.round(num * 60) : Math.round(num);
       return null;
     }
 
@@ -1906,21 +2098,230 @@
       const sel = $('ot-staff-select');
       const staffId = sel.value;
       const staffName = sel.options[sel.selectedIndex]?.getAttribute('data-name') || getUserNameById(staffId);
-      const memo = $('ot-memo').value.trim();
-      if (!staffId || !staffName) { showToast('⚠️ 연장근무 대상자를 선택하세요.'); return; }
+      const sourceType = $('ot-type-select').value;
+      let memo = $('ot-memo').value.trim();
+      if (sourceType === 'early_shift_upload' && !memo) memo = '조기출근';
+      if (!staffId || !staffName) { showToast('⚠️ 대상자를 선택하세요.'); return; }
 
-      await addDoc(collection(db, 'overtimes'), {
+      const payload = {
         date: activeDetailDate,
         staffId,
         staffName,
         minutes: otMinutes,
         memo,
-        createdBy: currentUser.name,
-        createdAt: serverTimestamp()
-      });
-      $('ot-memo').value = '';
-      $('ot-add-box').classList.add('hidden');
-      showToast(`✅ ${staffName}님 연장근무(${formatMinutesKor(otMinutes)})가 등록되었습니다.`);
+        source: sourceType,
+        updatedBy: currentUser.name,
+        updatedAt: serverTimestamp()
+      };
+
+      if (editingOtId) {
+        await updateDoc(doc(db, 'overtimes', editingOtId), payload);
+        showToast(`✅ ${staffName}님 기록(${formatMinutesKor(otMinutes)})이 수정되었습니다.`);
+      } else {
+        await addDoc(collection(db, 'overtimes'), { ...payload, createdBy: currentUser.name, createdAt: serverTimestamp() });
+        showToast(`✅ ${staffName}님 ${sourceType === 'early_shift_upload' ? '조기출근' : '연장근무'}(${formatMinutesKor(otMinutes)})가 등록되었습니다.`);
+      }
+      resetOtForm();
+    }
+
+    async function saveBoardEvent() {
+      if (!activeDetailDate) return;
+      const scope = $('ev-scope-select').value;
+      const memo = $('ev-memo-input').value.trim();
+      if (!memo) { showToast('⚠️ 일정 내용을 입력하세요.'); return; }
+
+      if (editingEvId) {
+        await updateDoc(doc(db, 'board_events', editingEvId), {
+          scope, memo, updatedBy: currentUser.name, updatedAt: serverTimestamp()
+        });
+        showToast('✅ 일정이 수정되었습니다.');
+      } else {
+        await addDoc(collection(db, 'board_events'), {
+          date: activeDetailDate, scope, memo, createdBy: currentUser.name, createdAt: serverTimestamp()
+        });
+        showToast('✅ 일정이 날짜칸에 추가되었습니다.');
+      }
+      resetEvForm();
+    }
+
+    /* ================= 7. 조기출근 엑셀(.xlsx) 파서 및 일괄 업로드 ================= */
+    function parseEarlyShiftWorkbook(arrayBuffer) {
+      if (typeof XLSX === 'undefined') throw new Error('엑셀 라이브러리(SheetJS)가 로드되지 않았습니다.');
+      const wb = XLSX.read(arrayBuffer, { type: 'array' });
+      const sheetName = wb.SheetNames.includes('연장근무산정') ? '연장근무산정' : wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      // 1) 'YYYY년 M월' 블록 헤더 위치 자동 탐색
+      const blocks = [];
+      for (let r = 0; r < Math.min(rows.length, 10); r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          const val = String(row[c] ?? '').trim();
+          const m = val.match(/(\d{4})\s*년\s*(\d{1,2})\s*월/);
+          if (m) {
+            blocks.push({ headerRow: r, col: c, year: parseInt(m[1], 10), month: parseInt(m[2], 10) });
+          }
+        }
+      }
+
+      if (blocks.length === 0) {
+        throw new Error('시트에서 "YYYY년 M월" 형식의 월별 블록 헤더를 찾지 못했습니다.');
+      }
+
+      const records = [];
+      const seenKeys = new Set();
+
+      for (const blk of blocks) {
+        for (let r = blk.headerRow + 1; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const dateRaw = String(row[blk.col] ?? '').trim();
+          const workerRaw = String(row[blk.col + 2] ?? '').trim();
+
+          if (!dateRaw) continue;
+          if (dateRaw === '일자' || dateRaw === '날짜') continue;
+
+          // 날짜 파싱 ('11월 30일' 또는 'YYYY-MM-DD')
+          let isoDate = null;
+          const dm = dateRaw.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일$/);
+          if (dm) {
+            const mm = parseInt(dm[1], 10);
+            const dd = parseInt(dm[2], 10);
+            let yy = blk.year;
+            if (blk.month === 12 && mm === 1) yy = blk.year + 1;
+            else if (blk.month === 1 && mm === 12) yy = blk.year - 1;
+            isoDate = `${yy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+          } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
+            isoDate = dateRaw;
+          } else {
+            // 날짜 형식이 아니면 하단 요약행(예: 김명완 13)으로 간주하고 해당 블록 종료
+            continue;
+          }
+
+          // 휴무/주말/공휴일 제외
+          if (!workerRaw || workerRaw === '-' || workerRaw.includes('공휴일') || workerRaw.includes('휴일')) {
+            continue;
+          }
+
+          const key = `${isoDate}|${workerRaw}`;
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
+
+          records.push({
+            date: isoDate,
+            staffName: workerRaw,
+            staffId: getUserIdByName(workerRaw),
+            minutes: 60,
+            memo: '조기출근',
+            source: 'early_shift_upload'
+          });
+        }
+      }
+
+      records.sort((a, b) => a.date.localeCompare(b.date));
+      return records;
+    }
+
+    function handleEarlyFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          parsedEarlyRows = parseEarlyShiftWorkbook(ev.target.result);
+          if (parsedEarlyRows.length === 0) {
+            showToast('⚠️ 유효한 조기출근 데이터를 찾지 못했습니다.');
+            $('early-preview-area').classList.add('hidden');
+            return;
+          }
+
+          const minDate = parsedEarlyRows[0].date;
+          const maxDate = parsedEarlyRows[parsedEarlyRows.length - 1].date;
+          const counts = new Map();
+          const unregistered = new Set();
+
+          parsedEarlyRows.forEach(r => {
+            counts.set(r.staffName, (counts.get(r.staffName) || 0) + 1);
+            if (!r.staffId) unregistered.add(r.staffName);
+          });
+
+          $('early-summary-text').textContent = `📊 총 ${parsedEarlyRows.length}건 (+${parsedEarlyRows.length}시간) 감지됨 | 기간: ${minDate} ~ ${maxDate}`;
+          const rowsHtml = Array.from(counts.entries())
+            .sort((a, b) => b[1] - a[1])
+            .map(([name, cnt]) => `
+              <tr>
+                <td><strong>${name}</strong> ${unregistered.has(name) ? '<span class="badge warn">미등록</span>' : '<span class="badge ok">매칭됨</span>'}</td>
+                <td>${cnt}회</td>
+                <td><strong>+${cnt}시간</strong></td>
+              </tr>
+            `).join('');
+
+          $('early-preview-table').innerHTML = `
+            <table class="tbl-52">
+              <thead><tr><th>근무자</th><th>조출 횟수</th><th>가산 시간</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+          $('early-warn-msg').textContent = unregistered.size > 0
+            ? `※ 참고: [${Array.from(unregistered).join(', ')}]님은 대시보드 직원 계정에 아직 미등록 상태입니다. (캘린더에는 정상 표시됩니다)`
+            : '';
+          $('early-preview-area').classList.remove('hidden');
+        } catch (err) {
+          showToast(`❌ 엑셀 분석 실패: ${err.message}`, 4500);
+          $('early-preview-area').classList.add('hidden');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function commitEarlyShiftUpload() {
+      if (parsedEarlyRows.length === 0) return;
+      const btn = $('btn-commit-early');
+      btn.disabled = true;
+      btn.textContent = '반영 중...';
+
+      try {
+        const overwrite = $('early-overwrite').checked;
+        const minDate = parsedEarlyRows[0].date;
+        const maxDate = parsedEarlyRows[parsedEarlyRows.length - 1].date;
+
+        // 1) 기존 조기출근 데이터 삭제 (덮어쓰기 체크 시, 수동 연장근무는 유지)
+        if (overwrite) {
+          const toDelete = overtimesCache.filter(o =>
+            o.source === 'early_shift_upload' && o.date >= minDate && o.date <= maxDate
+          );
+          for (let i = 0; i < toDelete.length; i += 400) {
+            const batch = writeBatch(db);
+            toDelete.slice(i, i + 400).forEach(item => batch.delete(doc(db, 'overtimes', item.id)));
+            await batch.commit();
+          }
+        }
+
+        // 2) 새 조기출근 데이터 일괄 저장
+        for (let i = 0; i < parsedEarlyRows.length; i += 400) {
+          const batch = writeBatch(db);
+          parsedEarlyRows.slice(i, i + 400).forEach(item => {
+            const newRef = doc(collection(db, 'overtimes'));
+            batch.set(newRef, {
+              ...item,
+              createdBy: currentUser.name,
+              createdAt: serverTimestamp()
+            });
+          });
+          await batch.commit();
+        }
+
+        showToast(`✅ 조기출근 ${parsedEarlyRows.length}건(+${parsedEarlyRows.length}시간)이 캘린더와 52시간 Check에 반영되었습니다!`, 4500);
+        $('early-upload-modal').classList.add('hidden');
+        $('early-file-input').value = '';
+        $('early-preview-area').classList.add('hidden');
+        parsedEarlyRows = [];
+      } catch (err) {
+        showToast(`❌ 저장 오류: ${err.message}`, 4500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ 대시보드에 일괄 반영';
+      }
     }
 
     /* ================= 전체 화면 월간 캘린더 모달 ================= */
@@ -1943,14 +2344,14 @@
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const cell = document.createElement('div');
         cell.className = `cal-cell ${dateStr === todayStr ? 'today' : ''}`;
-        const info = currentMonthBundle ? filterDayItems(dateStr, currentMonthBundle) : null;
+        const info = filterDayItems(dateStr, currentMonthBundle);
 
         cell.innerHTML = `
           <div class="cal-day-head">
             <div class="cal-day-num ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}">${day}</div>
-            ${info && info.dayEvents.length ? `<div class="day-head-events">${renderDateHeaderEventsHTML(info.dayEvents, true)}</div>` : ''}
+            ${info.dayEvents.length ? `<div class="day-head-events">${renderDateHeaderEventsHTML(info.dayEvents, true)}</div>` : ''}
           </div>
-          <div style="display:flex; flex-direction:column; gap:3px;">${info ? renderScheduleBodyPillsHTML(info) : ''}</div>
+          <div style="display:flex; flex-direction:column; gap:3px;">${renderScheduleBodyPillsHTML(info)}</div>
         `;
         cell.onclick = () => openDayDetailModal(dateStr, currentMonthBundle);
         body.appendChild(cell);
@@ -1967,7 +2368,6 @@
         currentMonthBundle = await fetchRangeBundle(startStr, endStr, true);
       } catch {
         currentMonthBundle = null;
-        showToast('⚠️ 대시보드에서 근무표(geunmupyo) 연동을 먼저 완료해 주세요.');
       }
       renderMonthlyGridCells();
     }
@@ -2221,15 +2621,50 @@
     $('btn-check-52h').onclick = open52HourCheckModal;
     $('c52-close').onclick = () => $('check52-modal').classList.add('hidden');
 
-    $('btn-toggle-ot-form').onclick = () => {
-      $('ot-add-box').classList.toggle('hidden');
-      populateUserDropdowns();
+    // 조출 엑셀 업로드 모달 이벤트
+    $('btn-open-early-upload').onclick = () => {
+      $('early-file-input').value = '';
+      $('early-preview-area').classList.add('hidden');
+      parsedEarlyRows = [];
+      $('early-upload-modal').classList.remove('hidden');
     };
-    $('btn-cancel-ot').onclick = () => $('ot-add-box').classList.add('hidden');
+    $('early-close').onclick = () => $('early-upload-modal').classList.add('hidden');
+    $('early-file-input').onchange = handleEarlyFileSelect;
+    $('btn-commit-early').onclick = commitEarlyShiftUpload;
+
+    // 날짜 상세 팝업 내 일정 추가·수정 / 연장·조출 추가·수정 이벤트
+    $('btn-toggle-ev-form').onclick = () => {
+      const wasHidden = $('ev-edit-box').classList.contains('hidden');
+      resetOtForm();
+      resetEvForm();
+      if (wasHidden) {
+        $('ev-edit-box').classList.remove('hidden');
+        $('ev-memo-input').focus();
+      }
+    };
+    $('btn-cancel-ev').onclick = resetEvForm;
+    $('btn-save-ev').onclick = saveBoardEvent;
+
+    $('btn-toggle-ot-form').onclick = () => {
+      const wasHidden = $('ot-add-box').classList.contains('hidden');
+      resetEvForm();
+      resetOtForm();
+      if (wasHidden) {
+        populateUserDropdowns();
+        $('ot-add-box').classList.remove('hidden');
+      }
+    };
+    $('ot-type-select').onchange = (e) => {
+      if (!editingOtId) {
+        otMinutes = e.target.value === 'early_shift_upload' ? 60 : 90;
+        updateOtDisplay();
+      }
+    };
+    $('btn-cancel-ot').onclick = resetOtForm;
     $('ot-minus').onclick = () => { otMinutes = Math.max(30, otMinutes - 30); updateOtDisplay(); };
     $('ot-plus').onclick = () => { otMinutes = Math.min(720, otMinutes + 30); updateOtDisplay(); };
     $('ot-val-btn').onclick = () => {
-      const val = prompt('연장 시간을 직접 입력하세요.\n(예: 1:30, 2시간 30분, 2.5, 90분)', formatMinutesKor(otMinutes));
+      const val = prompt('시간을 직접 입력하세요.\n(예: 1:30, 2시간 30분, 2.5, 90분)', formatMinutesKor(otMinutes));
       const parsed = parseManualTimeToMinutes(val);
       if (parsed && parsed >= 10 && parsed <= 720) {
         otMinutes = parsed;
