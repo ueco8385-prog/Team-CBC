@@ -32,6 +32,7 @@
     .badge.err { background:#fee2e2; color:#991b1b; }
     .badge.admin { background:#dbeafe; color:#1d4ed8; }
     .badge.priv { background:#f3e8ff; color:#6b21a8; }
+    .badge.cycle { background:#e0e7ff; color:#3730a3; }
 
     .dashboard-wrap { display:flex; flex-direction:column; gap:12px; flex:1; width:100%; }
     .top-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:12px; align-items:start; width:100%; }
@@ -45,16 +46,13 @@
 
     /* 월간 업무 진행현황 (기본 1줄 요약 바) */
     .monthly-card { padding:0; overflow:hidden; border:1px solid #bfdbfe; }
-    .monthly-bar {
-      padding:11px 16px; background:linear-gradient(90deg,#eff6ff,#f8fafc);
-      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
-      cursor:pointer; user-select:none; transition:background .15s;
-    }
+    .monthly-bar { padding:11px 16px; background:linear-gradient(90deg,#eff6ff,#f8fafc); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; cursor:pointer; user-select:none; }
     .monthly-bar:hover { background:#dbeafe; }
     .monthly-status-txt { font-size:13px; font-weight:800; color:#b45309; background:#fef3c7; padding:3px 10px; border-radius:999px; }
     .monthly-status-txt.all-done { color:#166534; background:#dcfce7; }
     .monthly-body { padding:12px 16px 14px; border-top:1px solid #e2e8f0; background:#fff; }
     .done-by-badge { font-size:11px; font-weight:800; background:#dcfce7; color:#166534; padding:2px 7px; border-radius:6px; }
+    .private-mask { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:9px; padding:18px 12px; text-align:center; font-size:12.5px; font-weight:700; color:#475569; line-height:1.6; }
 
     /* 폼 & 버튼 */
     .form-row { margin-bottom:10px; }
@@ -109,7 +107,7 @@
     .overdue-tag { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap; }
     .overdue-tag.lvl1 { color:#c2410c; background:#ffedd5; } .overdue-tag.lvl2 { color:#fff; background:#dc2626; }
 
-    /* 하단 좌측: 축소 최적화 주간 근무·일정 표 */
+    /* 하단 좌측: 주간 근무·일정 표 */
     .sb-auth-box { background:#f8fafc; border:1px dashed #94a3b8; border-radius:9px; padding:10px; margin-bottom:10px; }
     .sb-auth-title { font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:6px; }
     .week-table-wrap { width:100%; overflow-x:auto; }
@@ -175,13 +173,15 @@
     .nas-sub { font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .notice-box { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:9px 11px; font-size:12.5px; white-space:pre-wrap; line-height:1.45; min-height:48px; }
 
-    /* 하단 우측: 50% 축소 초컴팩트 엑셀 시트형 타이머 */
+    /* 하단 우측: 50% 축소 멀티 타이머 (1·2번 PC개별 / 3번 전체공유) */
     .timer-card-compact { padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; }
     .timer-card-compact .card-head { margin-bottom:7px; padding-bottom:6px; }
     .timer-card-compact .card-head h2 { font-size:13px; }
     .timer-sheet-wrap { border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#e2e8f0; }
     .timer-sheet-panel { background:#fff; padding:8px 9px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #cbd5e1; }
+    .timer-sheet-panel.shared-mode { background:#fffbeb; }
     .timer-sheet-panel.running { background:#f0f7ff; }
+    .timer-sheet-panel.shared-mode.running { background:#fef3c7; }
     .timer-sheet-panel.ringing { background:#fef2f2; animation:timerShake .45s infinite,timerGlow .8s infinite alternate; }
     @keyframes timerShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 75%{transform:translateX(2px)} }
     @keyframes timerGlow { from{box-shadow:inset 0 0 5px rgba(220,38,38,.35)} to{box-shadow:inset 0 0 14px rgba(220,38,38,.8)} }
@@ -189,17 +189,21 @@
     .timer-label-input { font-weight:700; font-size:11px !important; padding:3px 6px !important; width:92px !important; }
     .timer-display { font-family:Consolas,monospace; font-size:19px; font-weight:800; color:#0f172a; }
     .timer-sheet-panel.running .timer-display { color:var(--primary); }
+    .timer-sheet-panel.shared-mode.running .timer-display { color:#b45309; }
     .timer-sheet-panel.ringing .timer-display { color:var(--danger); }
     .timer-inputs { display:flex; align-items:center; gap:3px; flex-wrap:wrap; }
     .timer-num { width:40px !important; padding:3px 4px !important; text-align:center; font-size:11px !important; }
     .timer-sound-sel { width:auto !important; flex:1; min-width:85px; padding:3px 4px !important; font-size:11px !important; }
     .excel-tabs { display:flex; align-items:flex-start; gap:2px; padding:0 5px 4px; background:#e2e8f0; }
     .excel-tab { flex:1; padding:4px 3px; font-size:10px; font-weight:700; color:#475569; background:#cbd5e1; border:1px solid #94a3b8; border-top:none; border-radius:0 0 6px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .excel-tab.shared-tab { background:#fde68a; color:#92400e; border-color:#f59e0b; }
     .excel-tab.active { background:#fff; color:#1d4ed8; font-weight:800; border-color:#cbd5e1; margin-top:-1px; padding-top:5px; }
+    .excel-tab.shared-tab.active { background:#fffbeb; color:#b45309; border-color:#f59e0b; }
     .excel-tab.tab-running { color:#1d4ed8; }
     .excel-tab.tab-ringing { background:#dc2626 !important; color:#fff !important; border-color:#991b1b !important; animation:tabPulse .7s infinite alternate; }
     @keyframes tabPulse { from{opacity:.65} to{opacity:1} }
     .tab-time-badge { font-family:Consolas,monospace; font-size:9px; padding:0 3px; border-radius:3px; background:#dbeafe; color:#1e40af; }
+    .excel-tab.shared-tab .tab-time-badge { background:#fef3c7; color:#92400e; }
     .excel-tab.tab-ringing .tab-time-badge { background:#fff; color:#dc2626; }
 
     .timer-fx-overlay { position:fixed; inset:0; pointer-events:none; z-index:1800; box-shadow:inset 0 0 0 12px rgba(220,38,38,.85),inset 0 0 80px rgba(239,68,68,.45); animation:screenFlash .65s infinite alternate; }
@@ -291,7 +295,7 @@
         <!-- 좌측 컬럼: 월간 업무 진행현황(기본 접힘) + 오늘 업무 진행현황 -->
         <div class="col-stack">
 
-          <!-- 3~5. 월간 업무 진행현황 (클릭 시 펼침, 기본은 미진행 건수만 표시) -->
+          <!-- 월간 업무 진행현황 (클릭 시 펼침, 매월/분기/반기/연단위 자동 반영) -->
           <section class="card monthly-card">
             <div id="monthly-header-toggle" class="monthly-bar" title="클릭하여 월간 업무 목록 열기/닫기">
               <div class="row-flex">
@@ -314,19 +318,30 @@
                 <button id="btn-toggle-monthly-form" class="btn-primary btn-xs">➕ 입력</button>
               </div>
 
-              <!-- 월간 업무 접이식 입력창 (1차 관리자만) -->
+              <!-- 월간 업무 접이식 입력창 (단발성 + 매월/분기/반기/연단위 지원) -->
               <div id="monthly-input-panel" class="collapsible-form hidden">
                 <div class="row-flex">
-                  <input type="text" id="monthly-title" placeholder="월간 업무 내용 입력 (예: 월말 시약 재고 점검)" style="flex:1;min-width:180px;">
-                  <input type="date" id="monthly-due" style="width:140px;" title="목표 마감일 (선택)">
+                  <select id="monthly-cycle" style="width:125px;" title="반복 주기">
+                    <option value="once">이번달만(1회)</option>
+                    <option value="monthly">매월 반복</option>
+                    <option value="quarterly">분기 반복</option>
+                    <option value="semiannual">반기 반복</option>
+                    <option value="yearly">연단위 반복</option>
+                  </select>
+                  <select id="monthly-start-month" style="width:92px;" title="기준 월"></select>
+                  <input type="number" id="monthly-due-day" min="1" max="31" placeholder="일(선택)" style="width:82px;">
+                  <input type="text" id="monthly-title" placeholder="월간/주기 업무 내용 입력" style="flex:1;min-width:160px;">
                 </div>
                 <div class="chk-section">
                   <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 미선택 시 전체</span></div>
                   <div id="monthly-primary-checks" class="chk-grid"></div>
                 </div>
-                <div class="row-flex" style="justify-content:flex-end;">
-                  <button id="btn-cancel-monthly-form" class="btn-secondary btn-xs">취소</button>
-                  <button id="btn-add-monthly" class="btn-primary btn-xs">저장</button>
+                <div class="row-flex" style="justify-content:space-between;">
+                  <span class="hint" style="margin:0;">※ 매월/분기/반기/연단위 선택 시 관리자 주기 템플릿에도 자동 저장됩니다.</span>
+                  <div class="row-flex">
+                    <button id="btn-cancel-monthly-form" class="btn-secondary btn-xs">취소</button>
+                    <button id="btn-add-monthly" class="btn-primary btn-xs">저장</button>
+                  </div>
                 </div>
               </div>
 
@@ -374,7 +389,7 @@
 
         </div>
 
-        <!-- 우측 컬럼: NAS + 공지 + 개인 업무 진행현황(기존 타이머 자리, 비공유) -->
+        <!-- 우측 컬럼: NAS + 공지 + 개인 업무 진행현황(비공개 · 조회 버튼 · 시간 미설정 알람) -->
         <div class="col-stack">
           <section class="card">
             <div class="card-head"><h2>📁 병원 NAS 서류 바로가기</h2><span class="badge">웹 IP · 공유폴더</span></div>
@@ -394,39 +409,61 @@
             </div>
           </section>
 
-          <!-- 2. 개인 업무 진행 체크박스 (기존 타이머 자리, 이 PC 비공유, 1차 체크자 전용) -->
+          <!-- 개인 업무 진행현황 (비공개 가림 -> '👁️ 조회' 클릭 시 공개 + 시간 미설정 주기 알람) -->
           <section class="card">
             <div class="card-head">
-              <h2>📝 개인 업무 진행현황 <span class="badge priv">🔒 비공유 · 이 PC 전용</span></h2>
-              <button id="btn-toggle-ptask-form" class="btn-primary btn-xs">➕ 입력</button>
-            </div>
-            <div class="progress-wrap">
-              <div class="progress-meta"><span id="ptask-progress-text">완료 0 / 0</span><span id="ptask-overdue-summary" style="color:var(--danger);"></span></div>
-              <div class="progress-bar"><div id="ptask-progress-fill" class="progress-fill" style="background:#7c3aed;"></div></div>
+              <h2>📝 개인 업무 진행현황 <span class="badge priv">🔒 비공개 · 이 PC 전용</span></h2>
+              <div class="row-flex">
+                <button id="btn-toggle-ptask-view" class="btn-outline btn-xs">👁️ 조회</button>
+                <button id="btn-toggle-ptask-form" class="btn-primary btn-xs hidden">➕ 입력</button>
+              </div>
             </div>
 
-            <div id="ptask-input-panel" class="collapsible-form hidden">
-              <div class="row-flex">
-                <input type="text" id="ptask-title" placeholder="개인 할 일 입력 (나만 보임)" style="flex:1;min-width:140px;">
-                <input type="time" id="ptask-deadline" value="15:00" style="width:112px;">
+            <div id="ptask-hidden-mask" class="private-mask">
+              🔒 개인 업무 내용이 비공개로 보호되고 있습니다.<br>
+              <span style="font-weight:500;color:var(--muted);">우측 상단 <b>[👁️ 조회]</b> 버튼을 눌러 내용을 확인하세요.</span>
+            </div>
+
+            <div id="ptask-visible-area" class="hidden">
+              <div class="progress-wrap">
+                <div class="progress-meta"><span id="ptask-progress-text">완료 0 / 0</span><span id="ptask-overdue-summary" style="color:var(--danger);"></span></div>
+                <div class="progress-bar"><div id="ptask-progress-fill" class="progress-fill" style="background:#7c3aed;"></div></div>
               </div>
-              <div class="row-flex" style="justify-content:space-between;">
-                <span class="target-chip t1" id="ptask-owner-chip">1차 체크자: 본인</span>
+
+              <div id="ptask-input-panel" class="collapsible-form hidden">
                 <div class="row-flex">
-                  <button id="btn-cancel-ptask-form" class="btn-secondary btn-xs">취소</button>
-                  <button id="btn-add-ptask" class="btn-primary btn-xs">저장</button>
+                  <input type="text" id="ptask-title" placeholder="개인 할 일 입력 (나만 보임)" style="flex:1;min-width:140px;">
+                  <input type="time" id="ptask-deadline" value="15:00" style="width:110px;">
+                </div>
+                <div class="row-flex" style="justify-content:space-between;">
+                  <div class="row-flex">
+                    <label class="keep-login" style="margin:0;font-size:12px;">
+                      <input type="checkbox" id="ptask-no-time">
+                      <span>시간 미설정</span>
+                    </label>
+                    <select id="ptask-remind-interval" class="hidden" style="width:125px;padding:4px 6px;font-size:11.5px;">
+                      <option value="60">1시간마다 알람</option>
+                      <option value="30">30분마다 알람</option>
+                      <option value="120">2시간마다 알람</option>
+                      <option value="0">알람 없음</option>
+                    </select>
+                  </div>
+                  <div class="row-flex">
+                    <button id="btn-cancel-ptask-form" class="btn-secondary btn-xs">취소</button>
+                    <button id="btn-add-ptask" class="btn-primary btn-xs">저장</button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <ul id="ptask-list" class="list"></ul>
-            <div class="hint">※ 이 PC에만 저장되어 다른 팀원과 공유되지 않습니다. 지정 시간 <b>10분 초과 시 1차 알람</b>이 울립니다.</div>
+              <ul id="ptask-list" class="list"></ul>
+              <div class="hint">※ 시간 지정 시 <b>10분 초과 알람</b>, <b>시간 미설정</b> 시 선택한 주기(30분/1시간/2시간)로 미완료 리마인드 알람이 울립니다.</div>
+            </div>
           </section>
         </div>
 
       </div>
 
-      <!-- 1. 하단 2단 영역: 좌측(축소된 주간 근무·일정 표) + 우측(50% 축소된 멀티 타이머) -->
+      <!-- 하단 2단 영역: 좌측(주간 근무·일정 표) + 우측(50% 축소 멀티 타이머: 1·2번 개인 / 3번 전체공유) -->
       <div class="bottom-grid">
         <section class="card" id="week-schedule-card">
           <div class="card-head">
@@ -471,19 +508,19 @@
           </div>
         </section>
 
-        <!-- 50% 축소된 초컴팩트 엑셀 시트형 멀티 타이머 -->
+        <!-- 50% 축소 멀티 타이머 (1·2번 PC개별 / 3번 전체공유) -->
         <section class="card timer-card-compact">
           <div>
             <div class="card-head">
               <h2>⏱️ 멀티 타이머</h2>
-              <span class="badge ok" style="font-size:10px;">PC개별</span>
+              <span id="timer-mode-badge" class="badge ok" style="font-size:10px;">PC개별</span>
             </div>
             <div class="timer-sheet-wrap">
               <div id="timer-active-panel" class="timer-sheet-panel"></div>
               <div id="timer-excel-tabs" class="excel-tabs"></div>
             </div>
           </div>
-          <div class="hint" style="font-size:10.5px;margin-top:6px;">※ 하단 시트 탭으로 3개 동시 관리 (이 PC 전용)</div>
+          <div class="hint" style="font-size:10.5px;margin-top:6px;">※ 1·2번 PC개별 / <b>3번(🌐공유)</b> 전 직원 실시간 공유</div>
         </section>
       </div>
 
@@ -492,9 +529,10 @@
     <!-- [뷰 B] 관리자 설정 -->
     <div id="view-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
-        <strong>⚙️ 관리자 설정 (계정 발급 · NAS 서류 · 고정 업무 템플릿)</strong>
+        <strong>⚙️ 관리자 설정 (계정 · NAS · 일일/월간·주기 업무 템플릿)</strong>
         <button id="btn-back-board" class="btn-primary btn-sm">← 대시보드로 돌아가기</button>
       </div>
+
       <div class="admin-grid">
         <section class="card">
           <div class="card-head"><h2>👥 직원 계정 발급 및 관리 (근무표 조회 대상)</h2></div>
@@ -523,6 +561,7 @@
         </section>
       </div>
 
+      <!-- 관리자 3: 일일 고정 업무 템플릿 -->
       <section class="card">
         <div class="card-head">
           <h2>📋 일일 고정 업무 템플릿 관리</h2>
@@ -550,6 +589,40 @@
           </div>
         </div>
         <ul id="admin-tpl-list" class="list"></ul>
+      </section>
+
+      <!-- 관리자 4: 월간·주기 업무 템플릿 (매월 · 분기 · 반기 · 연단위) -->
+      <section class="card">
+        <div class="card-head">
+          <h2>📆 월간·주기 업무 템플릿 관리 (매월 · 분기 · 반기 · 연단위)</h2>
+          <div class="row-flex">
+            <span class="hint" style="margin:0;">설정한 주기에 맞춰 대시보드 [월간 업무 진행현황]에 자동 표시됩니다.</span>
+            <button id="btn-toggle-mtpl-form" class="btn-indigo btn-sm">➕ 입력</button>
+          </div>
+        </div>
+        <div id="mtpl-input-panel" class="collapsible-form hidden">
+          <div class="row-flex">
+            <select id="mtpl-cycle" style="width:125px;">
+              <option value="monthly">매월 (매달)</option>
+              <option value="quarterly">분기 (3개월마다)</option>
+              <option value="semiannual">반기 (6개월마다)</option>
+              <option value="yearly">연단위 (매년)</option>
+            </select>
+            <select id="mtpl-start-month" style="width:95px;" title="기준 시작 월"></select>
+            <input type="number" id="mtpl-due-day" min="1" max="31" placeholder="목표 일(선택)" style="width:105px;">
+            <input type="text" id="mtpl-title" placeholder="주기 업무명 (예: 분기별 장비 교정, 반기 정도관리 평가)" style="flex:1;min-width:200px;">
+          </div>
+          <div id="mtpl-cycle-preview" class="hint" style="margin:0;color:#1e3a8a;font-weight:700;"></div>
+          <div class="chk-section">
+            <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 미선택 시 전체</span></div>
+            <div id="mtpl-primary-checks" class="chk-grid"></div>
+          </div>
+          <div class="row-flex" style="justify-content:flex-end;">
+            <button id="btn-cancel-mtpl-form" class="btn-secondary btn-sm">취소</button>
+            <button id="btn-add-mtpl" class="btn-indigo btn-sm">저장</button>
+          </div>
+        </div>
+        <ul id="admin-mtpl-list" class="list"></ul>
       </section>
     </div>
   </div>
@@ -694,18 +767,21 @@
 
     const SESSION_KEY = 'team_cbc_logged_in_user';
     const SB_AUTH_KEY = 'team_cbc_geunmupyo_auth';
-    const TIMER_STORAGE_KEY = 'team_cbc_personal_timers_v2';
+    const TIMER_STORAGE_KEY = 'team_cbc_personal_timers_v3';
     const TIMER_ACTIVE_TAB_KEY = 'team_cbc_personal_timer_tab';
+    const TAB_SESSION_ID = `tab_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
 
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
-    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], monthlyTasksCache = [], personalTasksCache = [];
+    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
+    let personalTasksVisible = false;
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
     let activeDetailDate = null, activeDetailBundle = null, editingOtId = null, editingEvId = null;
     let otMinutes = 90, parsedEarlyRows = [];
     const localAlerted1 = new Set(), localAlerted2 = new Set(), localPersonalAlerted = new Set();
+    let lastSharedRingStamp = 0;
     let unsubs = [], unsubMonthly = null, clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
 
     const $ = (id) => document.getElementById(id);
@@ -800,12 +876,13 @@
       currentUser = user; updateNotiBadge();
       $('login-view').classList.add('hidden'); $('app-view').classList.remove('hidden');
       $('user-label').textContent = `👤 ${user.name} (${user.role==='admin'?'관리자':'직원'})`;
-      $('ptask-owner-chip').textContent = `1차 체크자: ${user.name}`;
       if (/^\d+$/.test(user.id) && !$('sb-emp-no').value) $('sb-emp-no').value = user.id;
       $('btn-toggle-admin').classList.toggle('hidden', user.role !== 'admin');
-      showMainView('dashboard');
+      initMonthDropdowns();
+      setPersonalTasksVisibility(false);
       loadPersonalTasks();
-      startTimers(); initPersonalTimers();
+      showMainView('dashboard');
+      startTimers(); initTimers();
       subscribeAll(); subscribeMonthlyTasks();
       initSupabaseAndLoadWeek();
     }
@@ -881,6 +958,7 @@
       renderCheckboxGroup('task-secondary-checks', 2, true);
       renderCheckboxGroup('tpl-primary-checks', 1, false);
       renderCheckboxGroup('tpl-secondary-checks', 2, true);
+      renderCheckboxGroup('mtpl-primary-checks', 1, false);
       const sel = $('ot-staff-select'), staff = getNonAdminStaff();
       if (sel) {
         const prev = sel.value;
@@ -897,83 +975,184 @@
       return { pIds, pNames, sAll, sIds, sNames };
     }
 
-    /* ================= 3~5. 월간 업무 진행현황 (Firestore monthly_tasks) ================= */
+    /* ================= 4. 월간·주기 업무 진행현황 (매월 · 분기 · 반기 · 연단위) ================= */
+    const CYCLE_LABELS = { once:'이번달만', monthly:'매월', quarterly:'분기', semiannual:'반기', yearly:'연단위' };
+
+    function initMonthDropdowns() {
+      const curM = new Date().getMonth() + 1;
+      const opts = Array.from({length:12}, (_,i) => `<option value="${i+1}" ${i+1===curM?'selected':''}>${i+1}월 기준</option>`).join('');
+      if ($('monthly-start-month')) $('monthly-start-month').innerHTML = opts;
+      if ($('mtpl-start-month')) $('mtpl-start-month').innerHTML = opts;
+      updateMtplPreview();
+    }
+
+    function getApplicableMonthsText(cycle, startM) {
+      const sm = Number(startM) || 1;
+      if (cycle === 'monthly') return '매달 (1~12월)';
+      if (cycle === 'quarterly') {
+        const ms = [0,1,2,3].map(k => ((sm - 1 + k*3) % 12) + 1).sort((a,b)=>a-b);
+        return `매년 ${ms.join('·')}월`;
+      }
+      if (cycle === 'semiannual') {
+        const ms = [0,1].map(k => ((sm - 1 + k*6) % 12) + 1).sort((a,b)=>a-b);
+        return `매년 ${ms.join('·')}월`;
+      }
+      return `매년 ${sm}월`;
+    }
+
+    function updateMtplPreview() {
+      const c = $('mtpl-cycle')?.value || 'monthly', sm = $('mtpl-start-month')?.value || '1';
+      if ($('mtpl-cycle-preview')) $('mtpl-cycle-preview').textContent = `📅 적용 시기: ${getApplicableMonthsText(c, sm)}`;
+    }
+
+    function doesTemplateApplyToMonth(tpl, month1to12) {
+      const sm = Number(tpl.startMonth) || 1;
+      if (tpl.cycle === 'monthly') return true;
+      if (tpl.cycle === 'quarterly') return ((month1to12 - sm + 12) % 3) === 0;
+      if (tpl.cycle === 'semiannual') return ((month1to12 - sm + 12) % 6) === 0;
+      if (tpl.cycle === 'yearly') return month1to12 === sm;
+      return false;
+    }
+
     function subscribeMonthlyTasks() {
       if (unsubMonthly) unsubMonthly();
       const mk = getMonthKey(mTaskYear, mTaskMonth);
       $('monthly-month-badge').textContent = `${mTaskYear}년 ${mTaskMonth+1}월`;
       $('monthly-month-label').textContent = `${mTaskYear}년 ${mTaskMonth+1}월`;
       unsubMonthly = onSnapshot(query(collection(db,'monthly_tasks'), where('month','==',mk)), snap => {
-        monthlyTasksCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+        monthlyTasksCache = snap.docs.map(d => ({ id:d.id, ...d.data() }));
         renderMonthlyTasks();
       });
     }
 
+    function buildMergedMonthlyList() {
+      const mk = getMonthKey(mTaskYear, mTaskMonth), monthNum = mTaskMonth + 1;
+      const doneByTplId = new Map(), standalone = [];
+      monthlyTasksCache.forEach(item => {
+        if (item.templateId) doneByTplId.set(item.templateId, item);
+        else standalone.push({ ...item, isRecurring:false, cycle:'once' });
+      });
+      const recurring = monthlyTemplatesCache
+        .filter(tpl => doesTemplateApplyToMonth(tpl, monthNum))
+        .map(tpl => {
+          const rec = doneByTplId.get(tpl.id);
+          return {
+            id: rec ? rec.id : null, templateId: tpl.id, month: mk,
+            title: tpl.title, dueDay: tpl.dueDay || '', cycle: tpl.cycle || 'monthly',
+            primaryIds: tpl.primaryIds || [], primaryNames: tpl.primaryNames || [],
+            completed: !!(rec && rec.completed), completedBy: rec?.completedBy || '', completedAt: rec?.completedAt || '',
+            isRecurring: true
+          };
+        });
+      return [...recurring, ...standalone].sort((a,b) => Number(a.dueDay||99) - Number(b.dueDay||99));
+    }
+
     function renderMonthlyTasks() {
-      const pending = monthlyTasksCache.filter(t => !t.completed).length;
+      const merged = buildMergedMonthlyList();
+      const pending = merged.filter(t => !t.completed).length;
       const statusEl = $('monthly-status-msg');
       if (pending > 0) {
         statusEl.textContent = `진행되지 않은 업무 ${pending}건이 있습니다.`;
         statusEl.classList.remove('all-done');
       } else {
-        statusEl.textContent = monthlyTasksCache.length ? '모든 월간 업무가 완료되었습니다.' : '진행되지 않은 업무 0건이 있습니다.';
+        statusEl.textContent = merged.length ? '모든 월간 업무가 완료되었습니다.' : '진행되지 않은 업무 0건이 있습니다.';
         statusEl.classList.add('all-done');
       }
 
       const ul = $('monthly-task-list'); ul.innerHTML = '';
-      if (!monthlyTasksCache.length) {
-        ul.innerHTML = '<li class="hint" style="padding:6px 0;">이번 달 등록된 월간 업무가 없습니다. [➕ 입력]으로 추가하세요.</li>';
+      if (!merged.length) {
+        ul.innerHTML = '<li class="hint" style="padding:6px 0;">이번 달에 해당하는 월간·주기 업무가 없습니다. [➕ 입력] 또는 [관리자 설정]에서 추가하세요.</li>';
         return;
       }
-      monthlyTasksCache.forEach(item => {
+
+      merged.forEach(item => {
         const { pNames } = normalizeTaskTargets(item);
-        const li = document.createElement('li');
-        li.className = `task-item ${item.completed?'done':''}`;
+        const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''}`;
         const left = document.createElement('div'); left.className = 'task-left';
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
-        cb.onchange = () => {
+        cb.onchange = async () => {
           const now = new Date();
           const stamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-          updateDoc(doc(db,'monthly_tasks',item.id), {
-            completed: cb.checked,
-            completedBy: cb.checked ? currentUser.name : '',
-            completedAt: cb.checked ? stamp : ''
-          });
+          if (item.isRecurring) {
+            await setDoc(doc(db, 'monthly_tasks', `${item.month}__${item.templateId}`), {
+              month:item.month, templateId:item.templateId, title:item.title,
+              completed:cb.checked, completedBy:cb.checked?currentUser.name:'', completedAt:cb.checked?stamp:'', updatedAt:serverTimestamp()
+            });
+          } else {
+            await updateDoc(doc(db, 'monthly_tasks', item.id), {
+              completed:cb.checked, completedBy:cb.checked?currentUser.name:'', completedAt:cb.checked?stamp:''
+            });
+          }
         };
+
+        const cLabel = CYCLE_LABELS[item.cycle] || '이번달만';
         const info = document.createElement('div');
         info.innerHTML = `
-          <div class="task-title">${item.title}</div>
+          <div class="task-title"><span class="badge cycle" style="margin-right:4px;">${cLabel}</span>${item.title}</div>
           <div class="task-meta">
-            ${item.dueDate ? `<span class="task-time">~${item.dueDate.slice(5)}</span>` : ''}
+            ${item.dueDay ? `<span class="task-time">${item.dueDay}일</span>` : ''}
             <span class="target-chip t1">1차: ${pNames.join(', ') || '전체'}</span>
             ${item.completed && item.completedBy ? `<span class="done-by-badge">✅ 진행자: ${item.completedBy} (${item.completedAt||''})</span>` : ''}
           </div>`;
         left.append(cb, info);
 
-        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
-        del.onclick = () => deleteDoc(doc(db,'monthly_tasks',item.id));
-        li.append(left, del); ul.appendChild(li);
+        const right = document.createElement('div'); right.className = 'row-flex';
+        if (!item.isRecurring && item.id) {
+          const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
+          del.onclick = () => deleteDoc(doc(db,'monthly_tasks',item.id));
+          right.appendChild(del);
+        } else {
+          right.innerHTML = '<span class="task-meta">주기템플릿</span>';
+        }
+        li.append(left, right); ul.appendChild(li);
       });
     }
 
-    async function addMonthlyTask() {
-      const title = $('monthly-title').value.trim(), dueDate = $('monthly-due').value;
-      if (!title) { showToast('⚠️ 월간 업무 내용을 입력하세요.'); return; }
+    async function addMonthlyTaskFromBoard() {
+      const cycle = $('monthly-cycle').value, startMonth = Number($('monthly-start-month').value) || (mTaskMonth + 1);
+      const dueDay = $('monthly-due-day').value.trim(), title = $('monthly-title').value.trim();
+      if (!title) { showToast('⚠️ 업무 내용을 입력하세요.'); return; }
       const p = readCheckboxSelection('monthly-primary-checks');
-      await addDoc(collection(db,'monthly_tasks'), {
-        month: getMonthKey(mTaskYear, mTaskMonth), title, dueDate: dueDate || '',
-        primaryIds: p.ids, primaryNames: p.names,
-        completed: false, completedBy: '', completedAt: '',
-        ownerName: currentUser.name, createdAt: serverTimestamp()
-      });
-      $('monthly-title').value = ''; $('monthly-due').value = '';
-      clearCheckboxSelection('monthly-primary-checks');
-      $('monthly-input-panel').classList.add('hidden');
-      showToast('✅ 월간 업무가 등록되었습니다.');
+      if (cycle === 'once') {
+        await addDoc(collection(db,'monthly_tasks'), {
+          month:getMonthKey(mTaskYear, mTaskMonth), title, dueDay, primaryIds:p.ids, primaryNames:p.names,
+          completed:false, completedBy:'', completedAt:'', ownerName:currentUser.name, createdAt:serverTimestamp()
+        });
+        showToast('✅ 이번 달 업무가 등록되었습니다.');
+      } else {
+        await addDoc(collection(db,'monthly_templates'), {
+          title, cycle, startMonth, dueDay, primaryIds:p.ids, primaryNames:p.names, createdBy:currentUser.name, createdAt:serverTimestamp()
+        });
+        showToast(`✅ [${CYCLE_LABELS[cycle]}] 주기 업무가 등록되었습니다.`);
+      }
+      $('monthly-title').value = ''; $('monthly-due-day').value = '';
+      clearCheckboxSelection('monthly-primary-checks'); $('monthly-input-panel').classList.add('hidden');
     }
 
-    /* ================= 2. 개인 업무 진행현황 (이 PC localStorage 전용, 비공유) ================= */
+    async function addMonthlyTemplateFromAdmin() {
+      const cycle = $('mtpl-cycle').value, startMonth = Number($('mtpl-start-month').value) || 1;
+      const dueDay = $('mtpl-due-day').value.trim(), title = $('mtpl-title').value.trim();
+      if (!title) { showToast('⚠️ 주기 업무명을 입력하세요.'); return; }
+      const p = readCheckboxSelection('mtpl-primary-checks');
+      await addDoc(collection(db,'monthly_templates'), {
+        title, cycle, startMonth, dueDay, primaryIds:p.ids, primaryNames:p.names, createdBy:currentUser.name, createdAt:serverTimestamp()
+      });
+      $('mtpl-title').value = ''; $('mtpl-due-day').value = '';
+      clearCheckboxSelection('mtpl-primary-checks'); $('mtpl-input-panel').classList.add('hidden');
+      showToast(`✅ [${CYCLE_LABELS[cycle]}] 주기 업무 템플릿이 추가되었습니다.`);
+    }
+
+    /* ================= 2 & 3. 개인 업무 진행현황 (비공개 가림 + 조회 버튼 + 시간 미설정 리마인드 알람) ================= */
     const getPersonalTaskKey = () => `team_cbc_personal_tasks_${currentUser?.id || 'guest'}`;
+
+    function setPersonalTasksVisibility(visible) {
+      personalTasksVisible = visible;
+      $('ptask-hidden-mask').classList.toggle('hidden', visible);
+      $('ptask-visible-area').classList.toggle('hidden', !visible);
+      $('btn-toggle-ptask-form').classList.toggle('hidden', !visible);
+      $('btn-toggle-ptask-view').textContent = visible ? '🙈 숨기기' : '👁️ 조회';
+      if (!visible) $('ptask-input-panel').classList.add('hidden');
+    }
 
     function loadPersonalTasks() {
       try {
@@ -996,9 +1175,12 @@
       if (!total) { ul.innerHTML = '<li class="hint" style="padding:6px 0;">오늘 등록된 개인 업무가 없습니다. [➕ 입력]으로 추가하세요.</li>'; return; }
 
       personalTasksCache.forEach(item => {
-        const diff = getOverdueMinutes(item.deadline), isO1 = !item.completed && diff >= 10;
-        const li = document.createElement('li');
-        li.className = `task-item ${item.completed?'done':''} ${isO1?'overdue-1':''}`;
+        const hasTime = !!(item.deadline && item.deadline.includes(':'));
+        const diff = hasTime ? getOverdueMinutes(item.deadline) : -999;
+        const isO1 = !item.completed && hasTime && diff >= 10;
+        const rMin = Number(item.remindEveryMin || 0);
+
+        const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''} ${isO1?'overdue-1':''}`;
         const left = document.createElement('div'); left.className = 'task-left';
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
         cb.onchange = () => {
@@ -1006,9 +1188,13 @@
           item.completedAt = cb.checked ? new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'}) : '';
           savePersonalTasks();
         };
-        const tb = document.createElement('span'); tb.className = 'task-time'; tb.textContent = item.deadline || '--:--';
+        const tb = document.createElement('span'); tb.className = 'task-time';
+        tb.textContent = hasTime ? item.deadline : '시간없음';
+        if (!hasTime) tb.style.background = '#f1f5f9';
+
+        const rBadge = !hasTime ? (rMin > 0 ? `<span class="badge warn">🔔 ${rMin>=60?`${rMin/60}시간`:`${rMin}분`}마다</span>` : '<span class="badge">알람없음</span>') : '';
         const info = document.createElement('div');
-        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${currentUser?.name||'본인'}</span>${item.completed&&item.completedAt?`<span>완료 (${item.completedAt})</span>`:''}</div>`;
+        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${currentUser?.name||'본인'}</span>${rBadge}${item.completed&&item.completedAt?`<span>완료 (${item.completedAt})</span>`:''}</div>`;
         left.append(cb, tb, info);
 
         const right = document.createElement('div'); right.className = 'row-flex';
@@ -1019,15 +1205,22 @@
       });
     }
     function addPersonalTask() {
-      const title = $('ptask-title').value.trim(), deadline = $('ptask-deadline').value;
+      const title = $('ptask-title').value.trim(), noTime = $('ptask-no-time').checked;
+      const deadline = noTime ? '' : $('ptask-deadline').value;
+      const remindEveryMin = noTime ? Number($('ptask-remind-interval').value || 0) : 0;
       if (!title) { showToast('⚠️ 개인 업무 내용을 입력하세요.'); return; }
-      personalTasksCache.push({ id: `pt_${Date.now()}`, date: getTodayLocal(), title, deadline, completed: false, completedAt: '' });
+      personalTasksCache.push({
+        id: `pt_${Date.now()}`, date: getTodayLocal(), title, deadline,
+        remindEveryMin, lastRemindedAt: Date.now(), completed: false, completedAt: ''
+      });
       personalTasksCache.sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
-      $('ptask-title').value = ''; $('ptask-input-panel').classList.add('hidden');
-      savePersonalTasks(); showToast('✅ 개인 업무가 이 PC에 저장되었습니다.');
+      $('ptask-title').value = ''; $('ptask-no-time').checked = false;
+      $('ptask-deadline').disabled = false; $('ptask-remind-interval').classList.add('hidden');
+      $('ptask-input-panel').classList.add('hidden');
+      savePersonalTasks(); showToast('✅ 개인 업무가 비공개 저장되었습니다.');
     }
 
-    /* ================= 실시간 시계 & 초과 알람 (팀 1·2차 + 개인 1차) ================= */
+    /* ================= 실시간 시계 & 초과/주기 알람 ================= */
     function startTimers() {
       clearInterval(clockTimer); clearInterval(overdueTimer);
       const tick = () => { $('live-clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour12:false }); };
@@ -1040,7 +1233,9 @@
       return Math.floor((now - new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0)) / 60000);
     }
     function checkOverdueTasks() {
-      let c1 = 0, c2 = 0, p1 = 0; const a1 = [], a2 = [], pa1 = [], myId = String(currentUser?.id || '');
+      let c1 = 0, c2 = 0, p1 = 0, ptChanged = false;
+      const a1 = [], a2 = [], pa1 = [], pRemind = [], myId = String(currentUser?.id || ''), nowMs = Date.now();
+
       for (const t of todayTasksCache) {
         if (t.completed) continue;
         const diff = getOverdueMinutes(t.deadline);
@@ -1054,20 +1249,33 @@
           if (inP && !localAlerted1.has(t.id)) { localAlerted1.add(t.id); a1.push(`[${t.deadline}] ${t.title} (1차:${pNames.join(',')||'전체'})`); }
         }
       }
+
       for (const pt of personalTasksCache) {
         if (pt.completed) continue;
-        const diff = getOverdueMinutes(pt.deadline);
-        if (diff >= 10) {
-          p1++;
-          if (!localPersonalAlerted.has(pt.id)) { localPersonalAlerted.add(pt.id); pa1.push(`[${pt.deadline}] ${pt.title}`); }
+        if (pt.deadline && pt.deadline.includes(':')) {
+          const diff = getOverdueMinutes(pt.deadline);
+          if (diff >= 10) {
+            p1++;
+            if (!localPersonalAlerted.has(pt.id)) { localPersonalAlerted.add(pt.id); pa1.push(`[${pt.deadline}] ${pt.title}`); }
+          }
+        } else if (Number(pt.remindEveryMin) > 0) {
+          const intervalMs = Number(pt.remindEveryMin) * 60000;
+          if (nowMs - (pt.lastRemindedAt || 0) >= intervalMs) {
+            pt.lastRemindedAt = nowMs; ptChanged = true;
+            pRemind.push(pt.title);
+          }
         }
       }
+
+      if (ptChanged) localStorage.setItem(getPersonalTaskKey(), JSON.stringify(personalTasksCache));
       renderTaskList(); renderPersonalTasks();
       $('overdue-summary').textContent = [c1?`⚠️ 1차 초과 ${c1}건`:'', c2?`🚨 2차 초과 ${c2}건`:''].filter(Boolean).join(' / ');
       $('ptask-overdue-summary').textContent = p1 ? `⚠️ 1차 초과 ${p1}건` : '';
+
       if (a2.length) { playBeep(2); sendDesktopNoti('🚨 [2차 알람] 팀 업무 마감 20분 초과!', a2.join('\n')); }
       else if (a1.length) { playBeep(1); sendDesktopNoti('⚠️ [1차 알람] 팀 업무 마감 10분 초과', a1.join('\n')); }
       if (pa1.length) { playBeep(1); sendDesktopNoti('📝 [개인 1차 알람] 마감 10분 초과', pa1.join('\n')); }
+      if (pRemind.length) { playNamedSound('chime'); sendDesktopNoti('🔔 [개인 업무 리마인드] 미완료 항목', pRemind.join(', ')); }
     }
 
     function renderTaskList() {
@@ -1080,8 +1288,7 @@
       todayTasksCache.forEach(item => {
         const diff = getOverdueMinutes(item.deadline), isO2 = !item.completed && diff >= 20, isO1 = !item.completed && diff >= 10 && diff < 20;
         const { pNames, sAll, sNames } = normalizeTaskTargets(item);
-        const li = document.createElement('li');
-        li.className = `task-item ${item.completed?'done':''} ${isO2?'overdue-2':isO1?'overdue-1':''}`;
+        const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''} ${isO2?'overdue-2':isO1?'overdue-1':''}`;
         const left = document.createElement('div'); left.className = 'task-left';
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
         cb.onchange = () => updateDoc(doc(db,'tasks',item.id), { completed:cb.checked, completedBy:cb.checked?currentUser.name:'', completedAt:cb.checked?new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'}):'' });
@@ -1131,21 +1338,53 @@
       showToast(added ? `✅ 고정 업무 ${added}건을 불러왔습니다.` : '이미 모든 고정 업무가 오늘 목록에 있습니다.');
     }
 
-    /* ================= 1. 50% 축소 엑셀 시트형 개인 3중 타이머 ================= */
-    let personalTimers = [], activeTimerIdx = 0;
-    function loadPersonalTimersState() {
+    /* ================= 1. 3중 멀티 타이머 (1·2번 PC개별 / 3번 전체공유) ================= */
+    let timersState = [], activeTimerIdx = 0;
+    const defaultSharedTimer = () => ({
+      id: 2, shared: true, label: '🌐공유', min: 60, sec: 0, sound: 'bell',
+      remaining: 3600, running: false, endTime: null, ringing: false, ringStamp: 0,
+      startedBy: '', startedById: '', startedBySession: ''
+    });
+
+    function loadLocalTimersOnly() {
       const def = [
-        { id:0, label:'타이머1', min:10, sec:0, sound:'chime', remaining:600, running:false, endTime:null, ringing:false },
-        { id:1, label:'타이머2', min:30, sec:0, sound:'melody', remaining:1800, running:false, endTime:null, ringing:false },
-        { id:2, label:'타이머3', min:60, sec:0, sound:'bell', remaining:3600, running:false, endTime:null, ringing:false }
+        { id:0, shared:false, label:'타이머1', min:10, sec:0, sound:'chime', remaining:600, running:false, endTime:null, ringing:false },
+        { id:1, shared:false, label:'타이머2', min:30, sec:0, sound:'melody', remaining:1800, running:false, endTime:null, ringing:false }
       ];
       try {
         const s = JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY) || 'null');
-        if (Array.isArray(s) && s.length === 3) return s.map((t,i) => ({ ...def[i], ...t, ringing:false }));
+        if (Array.isArray(s) && s.length >= 2) return [0,1].map(i => ({ ...def[i], ...s[i], shared:false, ringing:false }));
       } catch {}
       return def;
     }
-    const savePersonalTimersState = () => { localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(personalTimers)); localStorage.setItem(TIMER_ACTIVE_TAB_KEY, String(activeTimerIdx)); };
+    function saveLocalTimersOnly() {
+      localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify([timersState[0], timersState[1]]));
+      localStorage.setItem(TIMER_ACTIVE_TAB_KEY, String(activeTimerIdx));
+    }
+
+    async function saveSharedTimer3ToFirestore(patch) {
+      const next = { ...timersState[2], ...patch, id: 2, shared: true, updatedAt: serverTimestamp() };
+      timersState[2] = next;
+      await setDoc(doc(db, 'shared_timers', 'timer3'), next);
+    }
+
+    // 다른 사람이 작동 중인 3번 공유 타이머를 수정하려 할 때 경고음 + Y/N 팝업
+    async function confirmAndUnlockSharedTimer(t) {
+      if (!t.shared || !t.running) return true;
+      if (t.startedBySession === TAB_SESSION_ID) return true;
+      playBeep(1);
+      const who = t.startedBy ? ` (작동: ${t.startedBy})` : '';
+      const ok = confirm(`⏰ 타이머가 공유중 입니다.${who}\n수정하시겠습니까?`);
+      if (!ok) return false;
+      const left = t.endTime ? Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000)) : t.remaining;
+      await saveSharedTimer3ToFirestore({
+        running: false, endTime: null, remaining: left, ringing: false,
+        startedBy: currentUser?.name || '', startedById: currentUser?.id || '', startedBySession: TAB_SESSION_ID
+      });
+      renderExcelTimerUI();
+      return true;
+    }
+
     const formatTimerClock = (sec) => {
       const s = Math.max(0, Math.floor(sec)), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), r = s%60;
       return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
@@ -1154,53 +1393,78 @@
     function triggerTimerFx(timer) {
       timer.ringing = true; activeTimerIdx = timer.id;
       $('timer-fx-overlay').classList.remove('hidden');
-      $('timer-fx-text').textContent = `⏰ [${timer.label}] 타이머 시간이 종료되었습니다!`;
+      $('timer-fx-text').textContent = `⏰ [${timer.label}] ${timer.shared ? '(전체 공유 타이머) ' : ''}시간이 종료되었습니다!`;
       $('timer-fx-banner').classList.remove('hidden');
       playNamedSound(timer.sound); sendDesktopNoti(`⏰ 타이머 완료: ${timer.label}`, '설정한 타이머 시간이 완료되었습니다.');
       clearInterval(fxRepeatTimer);
-      fxRepeatTimer = setInterval(() => { const r = personalTimers.find(x => x.ringing); if (!r) stopTimerFx(); else playNamedSound(r.sound); }, 3200);
+      fxRepeatTimer = setInterval(() => {
+        const r = timersState.find(x => x.ringing);
+        if (!r) stopTimerFx(); else playNamedSound(r.sound);
+      }, 3200);
       renderExcelTimerUI();
     }
-    function stopTimerFx() {
-      clearInterval(fxRepeatTimer); personalTimers.forEach(t => t.ringing = false);
-      $('timer-fx-overlay').classList.add('hidden'); $('timer-fx-banner').classList.add('hidden'); renderExcelTimerUI();
+
+    async function stopTimerFx() {
+      clearInterval(fxRepeatTimer);
+      const wasShared = timersState[2]?.ringing;
+      timersState.forEach(t => t.ringing = false);
+      $('timer-fx-overlay').classList.add('hidden'); $('timer-fx-banner').classList.add('hidden');
+      renderExcelTimerUI();
+      if (wasShared) saveSharedTimer3ToFirestore({ ringing: false, running: false, endTime: null }).catch(() => {});
     }
 
-    function initPersonalTimers() {
-      personalTimers = loadPersonalTimersState();
+    function initTimers() {
+      const locals = loadLocalTimersOnly();
+      timersState = [locals[0], locals[1], timersState[2] || defaultSharedTimer()];
       const st = parseInt(localStorage.getItem(TIMER_ACTIVE_TAB_KEY) || '0', 10);
       activeTimerIdx = (st >= 0 && st < 3) ? st : 0;
       renderExcelTimerUI();
+
       clearInterval(personalTimerTick);
       personalTimerTick = setInterval(() => {
-        let chg = false; const now = Date.now();
-        personalTimers.forEach(t => {
+        let localChg = false; const now = Date.now();
+        timersState.forEach(t => {
           if (t.running && t.endTime) {
             const left = Math.ceil((t.endTime - now) / 1000);
-            if (left <= 0) { t.remaining = 0; t.running = false; t.endTime = null; chg = true; triggerTimerFx(t); }
-            else if (left !== t.remaining) {
+            if (left <= 0) {
+              t.remaining = 0; t.running = false; t.endTime = null;
+              if (t.shared) {
+                const stamp = Date.now(); lastSharedRingStamp = stamp;
+                saveSharedTimer3ToFirestore({ remaining: 0, running: false, endTime: null, ringing: true, ringStamp: stamp }).catch(() => {});
+                triggerTimerFx(t);
+              } else {
+                localChg = true; triggerTimerFx(t);
+              }
+            } else if (left !== t.remaining) {
               t.remaining = left;
               if (t.id === activeTimerIdx && $('active-timer-display')) $('active-timer-display').textContent = formatTimerClock(left);
               const tt = document.getElementById(`tab-time-${t.id}`); if (tt) tt.textContent = formatTimerClock(left);
             }
           }
         });
-        if (chg) savePersonalTimersState();
+        if (localChg) saveLocalTimersOnly();
       }, 250);
     }
 
     function renderExcelTimerUI() {
-      const panel = $('timer-active-panel'), t = personalTimers[activeTimerIdx] || personalTimers[0];
+      const panel = $('timer-active-panel'), t = timersState[activeTimerIdx] || timersState[0];
       if (!panel) return;
-      panel.className = `timer-sheet-panel ${t.running?'running':''} ${t.ringing?'ringing':''}`;
+      const isShared = !!t.shared;
+      $('timer-mode-badge').textContent = isShared ? '🌐 전체공유' : 'PC개별';
+      $('timer-mode-badge').className = `badge ${isShared ? 'warn' : 'ok'}`;
+
+      panel.className = `timer-sheet-panel ${isShared?'shared-mode':''} ${t.running?'running':''} ${t.ringing?'ringing':''}`;
+      const disableTimeInputs = !isShared && t.running;
+
       panel.innerHTML = `
         <div class="timer-top">
           <input type="text" class="timer-label-input" id="active-timer-lbl" value="${t.label}">
           <span class="timer-display" id="active-timer-display">${formatTimerClock(t.remaining)}</span>
         </div>
+        ${isShared && t.running && t.startedBy ? `<div style="font-size:10px;font-weight:700;color:#b45309;">🔴 공유 작동중 (${t.startedBy})</div>` : ''}
         <div class="timer-inputs">
-          <input type="number" min="0" max="999" class="timer-num" id="active-timer-min" value="${t.min}" ${t.running?'disabled':''}><span style="font-size:10px;color:var(--muted);">분</span>
-          <input type="number" min="0" max="59" class="timer-num" id="active-timer-sec" value="${t.sec}" ${t.running?'disabled':''}><span style="font-size:10px;color:var(--muted);">초</span>
+          <input type="number" min="0" max="999" class="timer-num" id="active-timer-min" value="${t.min}" ${disableTimeInputs?'disabled':''}><span style="font-size:10px;color:var(--muted);">분</span>
+          <input type="number" min="0" max="59" class="timer-num" id="active-timer-sec" value="${t.sec}" ${disableTimeInputs?'disabled':''}><span style="font-size:10px;color:var(--muted);">초</span>
           <select class="timer-sound-sel" id="active-timer-snd">${SOUND_OPTIONS.map(s=>`<option value="${s.id}" ${t.sound===s.id?'selected':''}>${s.label}</option>`).join('')}</select>
           <button type="button" class="btn-secondary btn-xs" id="active-timer-prev" title="미리듣기">🔊</button>
         </div>
@@ -1210,28 +1474,64 @@
           <button type="button" class="btn-secondary btn-xs" id="active-timer-reset">↺</button>
         </div>`;
 
-      $('active-timer-lbl').onchange = (e) => { t.label = e.target.value.trim() || `타이머${t.id+1}`; savePersonalTimersState(); renderExcelTimerTabs(); };
-      const syncT = () => {
-        t.min = Math.max(0, parseInt($('active-timer-min').value||'0',10));
-        t.sec = Math.max(0, Math.min(59, parseInt($('active-timer-sec').value||'0',10)));
-        t.remaining = t.min*60 + t.sec; $('active-timer-display').textContent = formatTimerClock(t.remaining); savePersonalTimersState();
+      if (isShared && t.running && t.startedBySession !== TAB_SESSION_ID) {
+        ['active-timer-lbl','active-timer-min','active-timer-sec','active-timer-snd'].forEach(elId => {
+          const el = $(elId); if (!el) return;
+          el.onmousedown = async (e) => { e.preventDefault(); el.blur(); await confirmAndUnlockSharedTimer(t); };
+        });
+      }
+
+      $('active-timer-lbl').onchange = async (e) => {
+        if (isShared && !(await confirmAndUnlockSharedTimer(t))) { renderExcelTimerUI(); return; }
+        const val = e.target.value.trim() || (isShared ? '🌐공유' : `타이머${t.id+1}`);
+        t.label = val;
+        if (isShared) await saveSharedTimer3ToFirestore({ label: val }); else saveLocalTimersOnly();
+        renderExcelTimerTabs();
+      };
+      const syncT = async () => {
+        if (isShared && !(await confirmAndUnlockSharedTimer(t))) { renderExcelTimerUI(); return; }
+        const m = Math.max(0, parseInt($('active-timer-min').value||'0',10));
+        const s = Math.max(0, Math.min(59, parseInt($('active-timer-sec').value||'0',10)));
+        const rem = m*60 + s; t.min = m; t.sec = s; t.remaining = rem;
+        $('active-timer-display').textContent = formatTimerClock(rem);
+        if (isShared) await saveSharedTimer3ToFirestore({ min: m, sec: s, remaining: rem }); else saveLocalTimersOnly();
       };
       $('active-timer-min').onchange = syncT; $('active-timer-sec').onchange = syncT;
-      $('active-timer-snd').onchange = (e) => { t.sound = e.target.value; savePersonalTimersState(); };
+      $('active-timer-snd').onchange = async (e) => {
+        if (isShared && !(await confirmAndUnlockSharedTimer(t))) { renderExcelTimerUI(); return; }
+        t.sound = e.target.value;
+        if (isShared) await saveSharedTimer3ToFirestore({ sound: t.sound }); else saveLocalTimersOnly();
+      };
       $('active-timer-prev').onclick = () => playNamedSound(t.sound);
-      $('active-timer-toggle').onclick = () => {
-        unlockAudio(); if (t.ringing) stopTimerFx();
-        if (t.running) { t.running = false; t.endTime = null; }
-        else {
+
+      $('active-timer-toggle').onclick = async () => {
+        unlockAudio(); if (t.ringing) await stopTimerFx();
+        if (t.running) {
+          if (isShared && !(await confirmAndUnlockSharedTimer(t))) return;
+          t.running = false; t.endTime = null;
+          if (isShared) await saveSharedTimer3ToFirestore({ running: false, endTime: null, remaining: t.remaining });
+          else { saveLocalTimersOnly(); renderExcelTimerUI(); }
+        } else {
           if (t.remaining <= 0) t.remaining = t.min*60 + t.sec;
           if (t.remaining <= 0) { showToast('⚠️ 1초 이상 설정하세요.'); return; }
-          t.running = true; t.endTime = Date.now() + t.remaining*1000;
+          const endTime = Date.now() + t.remaining*1000;
+          t.running = true; t.endTime = endTime;
+          if (isShared) {
+            await saveSharedTimer3ToFirestore({
+              running: true, endTime, remaining: t.remaining, ringing: false,
+              startedBy: currentUser?.name || '', startedById: currentUser?.id || '', startedBySession: TAB_SESSION_ID
+            });
+          } else { saveLocalTimersOnly(); renderExcelTimerUI(); }
         }
-        savePersonalTimersState(); renderExcelTimerUI();
       };
-      $('active-timer-reset').onclick = () => {
-        t.running = false; t.ringing = false; t.endTime = null; t.remaining = t.min*60 + t.sec;
-        savePersonalTimersState(); if (!personalTimers.some(x => x.ringing)) stopTimerFx(); else renderExcelTimerUI();
+
+      $('active-timer-reset').onclick = async () => {
+        if (isShared && !(await confirmAndUnlockSharedTimer(t))) return;
+        const rem = t.min*60 + t.sec;
+        t.running = false; t.ringing = false; t.endTime = null; t.remaining = rem;
+        if (isShared) await saveSharedTimer3ToFirestore({ running: false, ringing: false, endTime: null, remaining: rem });
+        else saveLocalTimersOnly();
+        if (!timersState.some(x => x.ringing)) stopTimerFx(); else renderExcelTimerUI();
       };
       if ($('active-timer-stopfx')) $('active-timer-stopfx').onclick = stopTimerFx;
       renderExcelTimerTabs();
@@ -1239,12 +1539,12 @@
 
     function renderExcelTimerTabs() {
       const bar = $('timer-excel-tabs'); if (!bar) return; bar.innerHTML = '';
-      personalTimers.forEach(item => {
+      timersState.forEach(item => {
         const tab = document.createElement('button'); tab.type = 'button';
-        tab.className = `excel-tab ${item.id===activeTimerIdx?'active':''} ${item.running?'tab-running':''} ${item.ringing?'tab-ringing':''}`;
+        tab.className = `excel-tab ${item.shared?'shared-tab':''} ${item.id===activeTimerIdx?'active':''} ${item.running?'tab-running':''} ${item.ringing?'tab-ringing':''}`;
         const badge = item.ringing ? '<span class="tab-time-badge">종료</span>' : item.running ? `<span class="tab-time-badge" id="tab-time-${item.id}">${formatTimerClock(item.remaining)}</span>` : '';
         tab.innerHTML = `<span>${item.label}</span>${badge}`;
-        tab.onclick = () => { activeTimerIdx = item.id; savePersonalTimersState(); renderExcelTimerUI(); };
+        tab.onclick = () => { activeTimerIdx = item.id; saveLocalTimersOnly(); renderExcelTimerUI(); };
         bar.appendChild(tab);
       });
     }
@@ -1662,6 +1962,33 @@
       unsubs.forEach(fn => fn && fn()); unsubs = [];
       const today = getTodayLocal(); $('today-label').textContent = today;
 
+      // 3번 공유 타이머 실시간 구독
+      unsubs.push(onSnapshot(doc(db, 'shared_timers', 'timer3'), snap => {
+        if (snap.exists()) {
+          const data = snap.data();
+          const left = (data.running && data.endTime) ? Math.max(0, Math.ceil((data.endTime - Date.now()) / 1000)) : (data.remaining ?? 3600);
+          timersState[2] = { ...defaultSharedTimer(), ...data, id: 2, shared: true, remaining: left };
+          if (data.ringing && data.ringStamp && data.ringStamp !== lastSharedRingStamp) {
+            lastSharedRingStamp = data.ringStamp;
+            triggerTimerFx(timersState[2]);
+          } else if (!data.ringing && !timersState[0]?.ringing && !timersState[1]?.ringing) {
+            clearInterval(fxRepeatTimer);
+            $('timer-fx-overlay').classList.add('hidden');
+            $('timer-fx-banner').classList.add('hidden');
+          }
+        } else {
+          timersState[2] = defaultSharedTimer();
+        }
+        renderExcelTimerUI();
+      }));
+
+      // 월간·주기 업무 템플릿 실시간 구독
+      unsubs.push(onSnapshot(collection(db, 'monthly_templates'), snap => {
+        monthlyTemplatesCache = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+        renderMonthlyTasks();
+        renderAdminMonthlyTemplates();
+      }));
+
       unsubs.push(onSnapshot(query(collection(db,'tasks'), where('date','==',today)), snap => {
         todayTasksCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
         checkOverdueTasks();
@@ -1724,6 +2051,24 @@
       }
     }
 
+    function renderAdminMonthlyTemplates() {
+      const ul = $('admin-mtpl-list'); if (!ul) return; ul.innerHTML = '';
+      if (!monthlyTemplatesCache.length) {
+        ul.innerHTML = '<li class="hint" style="padding:6px 0;">등록된 월간·주기 업무 템플릿이 없습니다. [➕ 입력]을 눌러 추가하세요.</li>';
+        return;
+      }
+      monthlyTemplatesCache.forEach(t => {
+        const { pNames } = normalizeTaskTargets(t);
+        const cTxt = CYCLE_LABELS[t.cycle] || '매월';
+        const periodTxt = getApplicableMonthsText(t.cycle, t.startMonth);
+        const li = document.createElement('li'); li.className = 'task-item';
+        li.innerHTML = `<div class="row-flex"><span class="badge cycle">${cTxt}</span><span class="task-time">${periodTxt}${t.dueDay?` · ${t.dueDay}일`:''}</span><span class="task-title">${t.title}</span><span class="target-chip t1">1차: ${pNames.join(', ')||'전체'}</span></div>`;
+        const del = document.createElement('button'); del.className = 'btn-danger btn-xs'; del.textContent = '삭제';
+        del.onclick = () => deleteDoc(doc(db,'monthly_templates',t.id));
+        li.appendChild(del); ul.appendChild(li);
+      });
+    }
+
     async function createUser() {
       const id = $('new-user-id').value.trim(), name = $('new-user-name').value.trim(), pw = $('new-user-pw').value.trim(), role = $('new-user-role').value;
       if (!id || !name || !pw) { $('admin-user-msg').textContent = '⚠️ 사번, 이름, 비밀번호를 모두 입력하세요.'; return; }
@@ -1744,7 +2089,7 @@
       const p = readCheckboxSelection('tpl-primary-checks'), s = readCheckboxSelection('tpl-secondary-checks');
       await addDoc(collection(db,'task_templates'), { title, deadline, primaryIds:p.ids, primaryNames:p.names, secondaryAll:s.all, secondaryIds:s.ids, secondaryNames:s.names, createdAt:serverTimestamp() });
       $('tpl-title').value=''; clearCheckboxSelection('tpl-primary-checks'); clearCheckboxSelection('tpl-secondary-checks');
-      $('tpl-input-panel').classList.add('hidden'); showToast('✅ 고정 업무 템플릿 추가 완료');
+      $('tpl-input-panel').classList.add('hidden'); showToast('✅ 일일 고정 업무 템플릿 추가 완료');
     }
 
     /* ================= 이벤트 바인딩 ================= */
@@ -1762,10 +2107,14 @@
     };
     $('monthly-prev').onclick = () => { mTaskMonth--; if (mTaskMonth < 0) { mTaskMonth=11; mTaskYear--; } subscribeMonthlyTasks(); };
     $('monthly-next').onclick = () => { mTaskMonth++; if (mTaskMonth > 11) { mTaskMonth=0; mTaskYear++; } subscribeMonthlyTasks(); };
-    $('btn-toggle-monthly-form').onclick = () => { const p = $('monthly-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('monthly-title').focus(); } };
-    $('btn-cancel-monthly-form').onclick = () => { $('monthly-input-panel').classList.add('hidden'); $('monthly-title').value=''; $('monthly-due').value=''; clearCheckboxSelection('monthly-primary-checks'); };
-    $('btn-add-monthly').onclick = addMonthlyTask;
-    $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTask(); };
+    $('btn-toggle-monthly-form').onclick = () => {
+      const p = $('monthly-input-panel'), open = p.classList.contains('hidden');
+      p.classList.toggle('hidden');
+      if (open) { $('monthly-start-month').value = String(mTaskMonth + 1); populateUserControls(); $('monthly-title').focus(); }
+    };
+    $('btn-cancel-monthly-form').onclick = () => { $('monthly-input-panel').classList.add('hidden'); $('monthly-title').value=''; $('monthly-due-day').value=''; clearCheckboxSelection('monthly-primary-checks'); };
+    $('btn-add-monthly').onclick = addMonthlyTaskFromBoard;
+    $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTaskFromBoard(); };
 
     // 오늘 업무 진행현황
     $('btn-toggle-task-form').onclick = () => { const p = $('task-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('task-title').focus(); } };
@@ -1773,15 +2122,27 @@
     $('btn-add-task').onclick = addTask; $('task-title').onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
     $('btn-load-templates').onclick = loadDailyTemplates;
 
-    // 개인 업무 진행현황 (비공유)
+    // 개인 업무 진행현황 (비공개 조회 버튼 & 시간 미설정 리마인드)
+    $('btn-toggle-ptask-view').onclick = () => setPersonalTasksVisibility(!personalTasksVisible);
     $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) $('ptask-title').focus(); };
-    $('btn-cancel-ptask-form').onclick = () => { $('ptask-input-panel').classList.add('hidden'); $('ptask-title').value=''; };
+    $('btn-cancel-ptask-form').onclick = () => { $('ptask-input-panel').classList.add('hidden'); $('ptask-title').value=''; $('ptask-no-time').checked=false; $('ptask-deadline').disabled=false; $('ptask-remind-interval').classList.add('hidden'); };
+    $('ptask-no-time').onchange = (e) => {
+      $('ptask-deadline').disabled = e.target.checked;
+      $('ptask-remind-interval').classList.toggle('hidden', !e.target.checked);
+    };
     $('btn-add-ptask').onclick = addPersonalTask; $('ptask-title').onkeydown = (e) => { if (e.key === 'Enter') addPersonalTask(); };
 
-    // 관리자 템플릿
+    // 관리자 일일 템플릿 & 월간·주기 템플릿
     $('btn-toggle-tpl-form').onclick = () => { const p = $('tpl-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('tpl-title').focus(); } };
     $('btn-cancel-tpl-form').onclick = () => { $('tpl-input-panel').classList.add('hidden'); $('tpl-title').value=''; clearCheckboxSelection('tpl-primary-checks'); clearCheckboxSelection('tpl-secondary-checks'); };
     $('btn-add-tpl').onclick = addTemplate; $('tpl-title').onkeydown = (e) => { if (e.key === 'Enter') addTemplate(); };
+
+    $('btn-toggle-mtpl-form').onclick = () => { const p = $('mtpl-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); updateMtplPreview(); $('mtpl-title').focus(); } };
+    $('btn-cancel-mtpl-form').onclick = () => { $('mtpl-input-panel').classList.add('hidden'); $('mtpl-title').value=''; $('mtpl-due-day').value=''; clearCheckboxSelection('mtpl-primary-checks'); };
+    $('mtpl-cycle').onchange = updateMtplPreview;
+    $('mtpl-start-month').onchange = updateMtplPreview;
+    $('btn-add-mtpl').onclick = addMonthlyTemplateFromAdmin;
+    $('mtpl-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTemplateFromAdmin(); };
 
     // 주간 근무 & 52시간 Check & 조출
     $('btn-sb-connect').onclick = connectGeunmupyo; $('sb-emp-pw').onkeydown = (e) => { if (e.key === 'Enter') connectGeunmupyo(); };
