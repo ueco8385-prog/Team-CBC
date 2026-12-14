@@ -95,6 +95,30 @@
     .btn-full { width: 100%; padding: 11px; font-size: 14px; }
     .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+    /* 접이식 업무/템플릿 입력 패널 & 체크박스 다중 선택 */
+    .collapsible-form {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chk-section {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
+    .chk-section-title { font-size: 12px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .chk-section-title.t1 { color: #9a3412; }
+    .chk-section-title.t2 { color: #991b1b; }
+    .chk-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chk-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 12px; font-weight: 700; color: #334155;
+      cursor: pointer; user-select: none; margin: 0; transition: all 0.12s;
+    }
+    .chk-pill:hover { border-color: var(--primary); background: #eff6ff; }
+    .chk-pill input { width: 14px; height: 14px; margin: 0; cursor: pointer; }
+    .chk-pill.all-pill { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .chk-pill.checked-t1 { background: #ffedd5; border-color: #fb923c; color: #9a3412; }
+    .chk-pill.checked-t2 { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+
     /* 업무 진행률 바 */
     .progress-wrap { margin-bottom: 12px; }
     .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
@@ -164,16 +188,16 @@
       font-size: 11px; font-weight: 700; line-height: 1.3;
       border-left: 3px solid transparent; word-break: break-word;
     }
-    .pill-dept { background: #fef3c7; color: #92400e; border-left-color: #d97706; }          /* 과 일정: 앰버 */
-    .pill-part { background: #fce7f3; color: #9d174d; border-left-color: #db2777; }          /* 파트 일정: 핑크 */
-    .pill-n1 { background: #ede9fe; color: #5b21b6; border-left-color: #7c3aed; }            /* 야간 N1: 보라 */
-    .pill-n2 { background: #ffe4e6; color: #9f1239; border-left-color: #e11d48; }            /* 야간 N2: 크림슨 */
-    .pill-weekend { background: #ccfbf1; color: #115e59; border-left-color: #0d9488; }       /* 주말/특수: 청록 */
-    .pill-leave { background: #dcfce7; color: #166534; border-left-color: #16a34a; }         /* 연차/휴가: 초록 */
-    .pill-half { background: #ffedd5; color: #9a3412; border-left-color: #ea580c; }          /* 반차: 오렌지 */
-    .pill-blood { background: #e0f2fe; color: #075985; border-left-color: #0284c7; }         /* 병동채혈: 하늘 */
-    .pill-early { background: #e0e7ff; color: #3730a3; border-left-color: #4f46e5; }         /* 조기출근: 인디고 */
-    .pill-ot { background: #fef9c3; color: #713f12; border-left-color: #eab308; }            /* 연장근무: 골드 */
+    .pill-dept { background: #fef3c7; color: #92400e; border-left-color: #d97706; }
+    .pill-part { background: #fce7f3; color: #9d174d; border-left-color: #db2777; }
+    .pill-n1 { background: #ede9fe; color: #5b21b6; border-left-color: #7c3aed; }
+    .pill-n2 { background: #ffe4e6; color: #9f1239; border-left-color: #e11d48; }
+    .pill-weekend { background: #ccfbf1; color: #115e59; border-left-color: #0d9488; }
+    .pill-leave { background: #dcfce7; color: #166534; border-left-color: #16a34a; }
+    .pill-half { background: #ffedd5; color: #9a3412; border-left-color: #ea580c; }
+    .pill-blood { background: #e0f2fe; color: #075985; border-left-color: #0284c7; }
+    .pill-early { background: #e0e7ff; color: #3730a3; border-left-color: #4f46e5; }
+    .pill-ot { background: #fef9c3; color: #713f12; border-left-color: #eab308; }
 
     .legend-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--muted); align-items: center; }
 
@@ -198,34 +222,68 @@
     /* 팀 공지 */
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 11px; font-size: 13px; white-space: pre-wrap; line-height: 1.5; min-height: 64px; }
 
-    /* 우측 하단 개인 3중 타이머 */
-    .timer-list { display: flex; flex-direction: column; gap: 10px; }
-    .timer-slot {
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #f8fafc;
-      display: flex; flex-direction: column; gap: 7px; transition: all 0.2s;
+    /* 우측 하단 엑셀 시트형 3중 타이머 */
+    .timer-sheet-wrap {
+      border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #e2e8f0;
     }
-    .timer-slot.running { border-color: #60a5fa; background: #eff6ff; }
-    .timer-slot.ringing {
-      border: 2px solid #dc2626; background: #fef2f2;
+    .timer-sheet-panel {
+      background: #ffffff; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+      border-bottom: 1px solid #cbd5e1; transition: background 0.2s;
+    }
+    .timer-sheet-panel.running { background: #f0f7ff; }
+    .timer-sheet-panel.ringing {
+      background: #fef2f2;
       animation: timerShake 0.45s infinite, timerGlow 0.8s infinite alternate;
     }
     @keyframes timerShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
     }
     @keyframes timerGlow {
-      from { box-shadow: 0 0 6px rgba(220,38,38,0.4); }
-      to { box-shadow: 0 0 22px rgba(220,38,38,0.85); }
+      from { box-shadow: inset 0 0 6px rgba(220,38,38,0.35); }
+      to { box-shadow: inset 0 0 20px rgba(220,38,38,0.8); }
     }
     .timer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .timer-label-input { font-weight: 700; font-size: 12px !important; padding: 4px 7px !important; width: 130px !important; }
-    .timer-display { font-family: Consolas, monospace; font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: 1px; }
-    .timer-slot.running .timer-display { color: var(--primary); }
-    .timer-slot.ringing .timer-display { color: var(--danger); }
-    .timer-inputs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .timer-num { width: 52px !important; padding: 4px 6px !important; text-align: center; font-size: 12px !important; }
-    .timer-sound-sel { width: auto !important; flex: 1; min-width: 110px; padding: 4px 6px !important; font-size: 12px !important; }
+    .timer-label-input { font-weight: 700; font-size: 13px !important; padding: 5px 8px !important; width: 145px !important; }
+    .timer-display { font-family: Consolas, monospace; font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: 1px; }
+    .timer-sheet-panel.running .timer-display { color: var(--primary); }
+    .timer-sheet-panel.ringing .timer-display { color: var(--danger); }
+    .timer-inputs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .timer-num { width: 54px !important; padding: 5px 6px !important; text-align: center; font-size: 12px !important; }
+    .timer-sound-sel { width: auto !important; flex: 1; min-width: 115px; padding: 5px 6px !important; font-size: 12px !important; }
+
+    /* 엑셀 하단 워크시트 탭 바 */
+    .excel-tabs {
+      display: flex; align-items: flex-start; gap: 3px; padding: 0 8px 6px; background: #e2e8f0;
+    }
+    .excel-tab {
+      flex: 1; padding: 6px 8px; font-size: 11px; font-weight: 700; color: #475569;
+      background: #cbd5e1; border: 1px solid #94a3b8; border-top: none;
+      border-radius: 0 0 8px 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s;
+    }
+    .excel-tab:hover { background: #f1f5f9; color: #0f172a; }
+    .excel-tab.active {
+      background: #ffffff; color: #1d4ed8; font-weight: 800;
+      border-color: #cbd5e1; margin-top: -1px; padding-top: 7px;
+      box-shadow: 0 2px 4px rgba(15,23,42,0.08);
+    }
+    .excel-tab.tab-running { color: #1d4ed8; }
+    .excel-tab.tab-ringing {
+      background: #dc2626 !important; color: #ffffff !important; border-color: #991b1b !important;
+      animation: tabPulse 0.7s infinite alternate;
+    }
+    @keyframes tabPulse {
+      from { opacity: 0.65; }
+      to { opacity: 1; }
+    }
+    .tab-time-badge {
+      font-family: Consolas, monospace; font-size: 10px; padding: 1px 4px;
+      border-radius: 4px; background: #dbeafe; color: #1e40af;
+    }
+    .excel-tab.tab-ringing .tab-time-badge { background: #fff; color: #dc2626; }
 
     /* 타이머 종료 전체 화면 이펙트 오버레이 */
     .timer-fx-overlay {
@@ -394,11 +452,12 @@
       <!-- 좌측 메인 컬럼 (상단: 업무 진행현황 / 하단 고정: 우리 파트 주간 근무) -->
       <div class="col-stack col-left">
 
-        <!-- 1. 오늘 업무 체크리스트 & 1차(10분)/2차(20분) 대상별 알람 -->
+        <!-- 1. 오늘 업무 체크리스트 & 1차(10분)/2차(20분) 다중 체크박스 알람 -->
         <section class="card">
           <div class="card-head">
             <h2>✅ 오늘 업무 진행현황 <span id="today-label" class="badge"></span></h2>
             <div class="row-flex">
+              <button id="btn-toggle-task-form" class="btn-primary btn-sm">➕ 입력</button>
               <button id="btn-load-templates" class="btn-outline btn-sm">📋 고정 업무 불러오기</button>
             </div>
           </div>
@@ -411,20 +470,28 @@
             <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
           </div>
 
-          <div class="row-flex" style="margin-bottom:12px;">
-            <input type="text" id="task-title" placeholder="업무 내용 입력 (예: 장비 일일 QC 확인)" style="flex:2; min-width:180px;">
-            <input type="time" id="task-deadline" value="15:00" style="width:120px;">
-            <select id="task-primary" title="1차 알람 대상 (10분 초과 시)" style="width:140px;">
-              <option value="">1차 담당자(전체)</option>
-            </select>
-            <select id="task-secondary" title="2차 알람 대상 (20분 초과 시 담당자+책임자)" style="width:140px;">
-              <option value="">2차 책임자(없음)</option>
-            </select>
-            <button id="btn-add-task" class="btn-primary">추가</button>
+          <!-- 접이식 업무 입력 패널 ('➕ 입력' 클릭 시 표시) -->
+          <div id="task-input-panel" class="collapsible-form hidden">
+            <div class="row-flex">
+              <input type="text" id="task-title" placeholder="업무 내용 입력 (예: 장비 일일 QC 확인)" style="flex:1; min-width:200px;">
+              <input type="time" id="task-deadline" value="15:00" style="width:125px;">
+            </div>
+            <div class="chk-section">
+              <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500; color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
+              <div id="task-primary-checks" class="chk-grid"></div>
+            </div>
+            <div class="chk-section">
+              <div class="chk-section-title t2">🔴 2차 관리자(책임자) 선택 <span style="font-weight:500; color:var(--muted);">— 20분 초과 시 1차+2차 모두 알람</span></div>
+              <div id="task-secondary-checks" class="chk-grid"></div>
+            </div>
+            <div class="row-flex" style="justify-content:flex-end;">
+              <button id="btn-cancel-task-form" class="btn-secondary btn-sm">취소</button>
+              <button id="btn-add-task" class="btn-primary btn-sm">저장</button>
+            </div>
           </div>
 
           <ul id="task-list" class="list"></ul>
-          <div class="hint">※ <b>1차 알람(10분 초과)</b>: 담당자에게 알람 &nbsp;|&nbsp; <b>2차 알람(20분 초과)</b>: 담당자 + 책임자 모두에게 강력 알람</div>
+          <div class="hint">※ <b>1차 알람(10분 초과)</b>: 1차 체크 인원에게 알람 &nbsp;|&nbsp; <b>2차 알람(20분 초과)</b>: 1차 + 2차 체크 인원 모두에게 강력 알람</div>
         </section>
 
         <!-- 2. 우리 파트 주간 근무·일정 (좌측 하단 고정) -->
@@ -476,7 +543,7 @@
 
       </div>
 
-      <!-- 우측 사이드 컬럼 (상단: NAS + 공지 / 하단 고정: 개인 3중 타이머) -->
+      <!-- 우측 사이드 컬럼 (상단: NAS + 공지 / 하단 고정: 엑셀 시트형 개인 타이머) -->
       <div class="col-stack col-right">
 
         <div class="col-stack">
@@ -508,14 +575,17 @@
           </section>
         </div>
 
-        <!-- 5. 우측 하단 개인 PC별 3중 타이머 -->
+        <!-- 5. 우측 하단 엑셀 시트형 개인 3중 타이머 -->
         <section class="card stick-bottom">
-          <div class="card-head">
-            <h2>⏱️ 개인 멀티 타이머 (3개 동시)</h2>
-            <span class="badge ok">이 PC 개별 저장</span>
+          <div class="card-head" style="margin-bottom:10px; padding-bottom:8px;">
+            <h2>⏱️ 개인 멀티 타이머</h2>
+            <span class="badge ok">이 PC 개별 저장 · 3개 동시</span>
           </div>
-          <div id="timer-list" class="timer-list"></div>
-          <div class="hint">※ 타이머 시간·알람음은 이 PC에만 저장됩니다. 종료 시 알람음과 화면 점멸 이펙트가 동시에 작동합니다.</div>
+          <div class="timer-sheet-wrap">
+            <div id="timer-active-panel" class="timer-sheet-panel"></div>
+            <div id="timer-excel-tabs" class="excel-tabs"></div>
+          </div>
+          <div class="hint">※ 하단 시트 탭을 눌러 3개 타이머를 전환합니다. 다른 시트를 보고 있어도 동시 작동하며, 이 PC에만 저장됩니다.</div>
         </section>
 
       </div>
@@ -571,19 +641,36 @@
         </section>
       </div>
 
-      <!-- 관리자 3: 매일 반복 고정 업무 템플릿 -->
+      <!-- 관리자 3: 매일 반복 고정 업무 템플릿 (접이식 입력창 + 체크박스 다중 선택) -->
       <section class="card">
         <div class="card-head">
           <h2>📋 일일 고정 업무 템플릿 관리</h2>
-          <span class="hint" style="margin:0;">대시보드에서 [고정 업무 불러오기] 클릭 시 일괄 생성됩니다.</span>
+          <div class="row-flex">
+            <span class="hint" style="margin:0;">대시보드에서 [고정 업무 불러오기] 클릭 시 일괄 생성됩니다.</span>
+            <button id="btn-toggle-tpl-form" class="btn-primary btn-sm">➕ 입력</button>
+          </div>
         </div>
-        <div class="row-flex" style="margin-bottom:12px;">
-          <input type="text" id="tpl-title" placeholder="매일 반복할 업무명 (예: 오전 CVR 미조치 건 확인)" style="flex:1;">
-          <input type="time" id="tpl-deadline" value="10:00" style="width:120px;">
-          <select id="tpl-primary" style="width:140px;"><option value="">1차 담당자(전체)</option></select>
-          <select id="tpl-secondary" style="width:140px;"><option value="">2차 책임자(없음)</option></select>
-          <button id="btn-add-tpl" class="btn-primary btn-sm">템플릿 추가</button>
+
+        <!-- 접이식 템플릿 입력 패널 ('➕ 입력' 클릭 시 표시) -->
+        <div id="tpl-input-panel" class="collapsible-form hidden">
+          <div class="row-flex">
+            <input type="text" id="tpl-title" placeholder="매일 반복할 업무명 (예: 오전 CVR 미조치 건 확인)" style="flex:1; min-width:200px;">
+            <input type="time" id="tpl-deadline" value="10:00" style="width:125px;">
+          </div>
+          <div class="chk-section">
+            <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500; color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
+            <div id="tpl-primary-checks" class="chk-grid"></div>
+          </div>
+          <div class="chk-section">
+            <div class="chk-section-title t2">🔴 2차 관리자(책임자) 선택 <span style="font-weight:500; color:var(--muted);">— 20분 초과 시 1차+2차 모두 알람</span></div>
+            <div id="tpl-secondary-checks" class="chk-grid"></div>
+          </div>
+          <div class="row-flex" style="justify-content:flex-end;">
+            <button id="btn-cancel-tpl-form" class="btn-secondary btn-sm">취소</button>
+            <button id="btn-add-tpl" class="btn-primary btn-sm">저장</button>
+          </div>
         </div>
+
         <ul id="admin-tpl-list" class="list"></ul>
       </section>
     </div>
@@ -767,19 +854,20 @@
 
     const SESSION_KEY = 'team_cbc_logged_in_user';
     const SB_AUTH_KEY = 'team_cbc_geunmupyo_auth';
-    const TIMER_STORAGE_KEY = 'team_cbc_personal_timers_v1';
+    const TIMER_STORAGE_KEY = 'team_cbc_personal_timers_v2';
+    const TIMER_ACTIVE_TAB_KEY = 'team_cbc_personal_timer_tab';
 
     let currentUser = null;
     let audioCtx = null;
     let supabaseCfg = null;
-    let allUsersCache = [];            // Firestore users 전체
-    let registeredStaffMap = new Map(); // Supabase staff_id -> { id, name, part }
+    let allUsersCache = [];
+    let registeredStaffMap = new Map();
     let registeredNamesList = [];
-    let overtimesCache = [];           // Firestore overtimes 전체 (조출 + 수동연장)
-    let boardEventsCache = [];         // Firestore board_events 전체 (대시보드 자체 일정)
-    let currentWeekBundle = null;      // 현재 주간 Supabase 데이터
-    let currentWeekDays = [];          // 현재 주간 월~일 메타
-    let currentMonthBundle = null;     // 현재 월간 Supabase 데이터
+    let overtimesCache = [];
+    let boardEventsCache = [];
+    let currentWeekBundle = null;
+    let currentWeekDays = [];
+    let currentMonthBundle = null;
     let weekOffset = 0;
     let todayTasksCache = [];
     const localAlerted1 = new Set();
@@ -789,8 +877,8 @@
     let activeDetailBundle = null;
     let editingOtId = null;
     let editingEvId = null;
-    let otMinutes = 90; // 기본 1시간 30분
-    let parsedEarlyRows = []; // 엑셀 미리보기 파싱 결과
+    let otMinutes = 90;
+    let parsedEarlyRows = [];
 
     let unsubTasks = null, unsubNas = null, unsubNotice = null, unsubUsers = null, unsubTpls = null, unsubOvertimes = null, unsubBoardEvents = null;
     let clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
@@ -1049,7 +1137,134 @@
       }
     }
 
-    /* ================= 실시간 시계 & 1차(10분)/2차(20분) 초과 알람 ================= */
+    /* ================= 체크박스 다중 선택 UI 헬퍼 (1차 / 2차 관리자) ================= */
+    function getNonAdminStaff() {
+      return allUsersCache.filter(u => u.name !== '관리자' && u.id !== 'admin');
+    }
+
+    function renderCheckboxGroup(containerId, tier, includeAllOption) {
+      const box = $(containerId);
+      if (!box) return;
+
+      // 기존 선택 유지
+      const prevChecked = new Set(Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value));
+      const staff = getNonAdminStaff();
+      box.innerHTML = '';
+
+      if (staff.length === 0) {
+        box.innerHTML = '<span class="hint" style="margin:0;">등록된 직원이 없습니다. [관리자 설정]에서 직원을 먼저 추가하세요.</span>';
+        return;
+      }
+
+      const checkedCls = tier === 1 ? 'checked-t1' : 'checked-t2';
+
+      if (includeAllOption) {
+        const lbl = document.createElement('label');
+        lbl.className = `chk-pill all-pill ${prevChecked.has('ALL') ? checkedCls : ''}`;
+        lbl.innerHTML = `<input type="checkbox" value="ALL" ${prevChecked.has('ALL') ? 'checked' : ''}> <span>전체</span>`;
+        const allCb = lbl.querySelector('input');
+        allCb.onchange = () => {
+          const isAll = allCb.checked;
+          lbl.classList.toggle(checkedCls, isAll);
+          box.querySelectorAll('input[data-staff="1"]').forEach(cb => {
+            cb.checked = isAll;
+            cb.closest('.chk-pill').classList.toggle(checkedCls, isAll);
+          });
+        };
+        box.appendChild(lbl);
+      }
+
+      staff.forEach(u => {
+        const isChk = prevChecked.has(String(u.id)) || (includeAllOption && prevChecked.has('ALL'));
+        const lbl = document.createElement('label');
+        lbl.className = `chk-pill ${isChk ? checkedCls : ''}`;
+        lbl.innerHTML = `<input type="checkbox" data-staff="1" value="${u.id}" data-name="${u.name}" ${isChk ? 'checked' : ''}> <span>${u.name}</span>`;
+        const cb = lbl.querySelector('input');
+        cb.onchange = () => {
+          lbl.classList.toggle(checkedCls, cb.checked);
+          if (includeAllOption) {
+            const allStaffCbs = Array.from(box.querySelectorAll('input[data-staff="1"]'));
+            const everyChecked = allStaffCbs.length > 0 && allStaffCbs.every(x => x.checked);
+            const allCb = box.querySelector('input[value="ALL"]');
+            if (allCb) {
+              allCb.checked = everyChecked;
+              allCb.closest('.chk-pill').classList.toggle(checkedCls, everyChecked);
+            }
+          }
+        };
+        box.appendChild(lbl);
+      });
+    }
+
+    function readCheckboxSelection(containerId) {
+      const box = $(containerId);
+      if (!box) return { all: false, ids: [], names: [] };
+      const allCb = box.querySelector('input[value="ALL"]');
+      const all = !!(allCb && allCb.checked);
+      const checkedStaff = Array.from(box.querySelectorAll('input[data-staff="1"]:checked'));
+      const ids = checkedStaff.map(cb => String(cb.value));
+      const names = checkedStaff.map(cb => cb.getAttribute('data-name') || getUserNameById(cb.value));
+      return { all, ids, names };
+    }
+
+    function clearCheckboxSelection(containerId) {
+      const box = $(containerId);
+      if (!box) return;
+      box.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.chk-pill')?.classList.remove('checked-t1', 'checked-t2');
+      });
+    }
+
+    function populateUserControls() {
+      renderCheckboxGroup('task-primary-checks', 1, false);
+      renderCheckboxGroup('task-secondary-checks', 2, true);
+      renderCheckboxGroup('tpl-primary-checks', 1, false);
+      renderCheckboxGroup('tpl-secondary-checks', 2, true);
+
+      const staffOnly = getNonAdminStaff();
+      const otSel = $('ot-staff-select');
+      if (otSel) {
+        const prev = otSel.value;
+        otSel.innerHTML = staffOnly.length
+          ? staffOnly.map(u => `<option value="${u.id}" data-name="${u.name}">${u.name} (${u.id})</option>`).join('')
+          : '<option value="">등록된 직원 없음</option>';
+        if (prev) otSel.value = prev;
+      }
+    }
+
+    // 기존 단일(primaryId/secondaryId) 및 신규 다중(primaryIds/secondaryIds/secondaryAll) 호환 추출
+    function normalizeTaskTargets(item) {
+      const pIds = Array.isArray(item.primaryIds)
+        ? item.primaryIds.map(String)
+        : (item.primaryId ? [String(item.primaryId)] : []);
+      const pNames = Array.isArray(item.primaryNames) && item.primaryNames.length
+        ? item.primaryNames
+        : (pIds.length ? pIds.map(getUserNameById) : []);
+
+      const sAll = !!item.secondaryAll;
+      const sIds = Array.isArray(item.secondaryIds)
+        ? item.secondaryIds.map(String)
+        : (item.secondaryId ? [String(item.secondaryId)] : []);
+      const sNames = Array.isArray(item.secondaryNames) && item.secondaryNames.length
+        ? item.secondaryNames
+        : (sIds.length ? sIds.map(getUserNameById) : []);
+
+      return { pIds, pNames, sAll, sIds, sNames };
+    }
+
+    function getUserNameById(uid) {
+      if (!uid) return '';
+      const found = allUsersCache.find(u => String(u.id) === String(uid));
+      return found ? found.name : uid;
+    }
+    function getUserIdByName(name) {
+      if (!name) return '';
+      const found = allUsersCache.find(u => (u.name || '').trim() === name.trim());
+      return found ? found.id : '';
+    }
+
+    /* ================= 실시간 시계 & 1차(10분)/2차(20분) 다중 대상 알람 ================= */
     function startTimers() {
       clearInterval(clockTimer);
       clearInterval(overdueTimer);
@@ -1069,39 +1284,38 @@
       return Math.floor((now - target) / 60000);
     }
 
-    function isUserTarget(targetId) {
-      if (!currentUser) return false;
-      if (!targetId) return true;
-      return String(targetId) === String(currentUser.id);
-    }
-
     async function checkOverdueTasks() {
       let overdue1Count = 0;
       let overdue2Count = 0;
       const alert1List = [];
       const alert2List = [];
+      const myId = String(currentUser?.id || '');
 
       for (const t of todayTasksCache) {
         if (t.completed) continue;
         const diff = getOverdueMinutes(t.deadline);
+        const { pIds, pNames, sAll, sIds, sNames } = normalizeTaskTargets(t);
+
+        const inPrimary = pIds.length === 0 || pIds.includes(myId);
+        const inSecondary = sAll || sIds.includes(myId);
 
         if (diff >= 20) {
           overdue2Count++;
-          const shouldReceive2 = !t.primaryId && !t.secondaryId
-            ? true
-            : (t.primaryId && String(t.primaryId) === String(currentUser?.id)) ||
-              (t.secondaryId && String(t.secondaryId) === String(currentUser?.id));
-
+          const shouldReceive2 = inPrimary || inSecondary;
           if (shouldReceive2 && !localAlerted2.has(t.id)) {
             localAlerted2.add(t.id);
             localAlerted1.add(t.id);
-            alert2List.push({ ...t, diff });
+            alert2List.push({
+              ...t, diff,
+              pLabel: pNames.length ? pNames.join(',') : '전체',
+              sLabel: sAll ? '전체' : (sNames.length ? sNames.join(',') : '없음')
+            });
           }
         } else if (diff >= 10) {
           overdue1Count++;
-          if (isUserTarget(t.primaryId) && !localAlerted1.has(t.id)) {
+          if (inPrimary && !localAlerted1.has(t.id)) {
             localAlerted1.add(t.id);
-            alert1List.push({ ...t, diff });
+            alert1List.push({ ...t, diff, pLabel: pNames.length ? pNames.join(',') : '전체' });
           }
         }
       }
@@ -1114,55 +1328,16 @@
 
       if (alert2List.length > 0) {
         playBeep(2);
-        const titles = alert2List.map(x => `[${x.deadline}] ${x.title} (담당:${x.primaryName || '전체'} / 책임:${x.secondaryName || '없음'})`).join('\n');
+        const titles = alert2List.map(x => `[${x.deadline}] ${x.title} (1차:${x.pLabel} / 2차:${x.sLabel})`).join('\n');
         sendDesktopNoti('🚨 [2차 알람] 업무 마감 20분 초과!', titles);
       } else if (alert1List.length > 0) {
         playBeep(1);
-        const titles = alert1List.map(x => `[${x.deadline}] ${x.title} (담당:${x.primaryName || '전체'})`).join('\n');
+        const titles = alert1List.map(x => `[${x.deadline}] ${x.title} (1차:${x.pLabel})`).join('\n');
         sendDesktopNoti('⚠️ [1차 알람] 업무 마감 10분 초과', titles);
       }
     }
 
     /* ================= 1. 오늘 업무 체크리스트 ================= */
-    function populateUserDropdowns() {
-      const staffOnly = allUsersCache.filter(u => u.name !== '관리자');
-      const makeOptions = (placeholder) =>
-        `<option value="">${placeholder}</option>` +
-        staffOnly.map(u => `<option value="${u.id}">${u.name} (${u.id})</option>`).join('');
-
-      const keepVal = (el, html) => {
-        if (!el) return;
-        const prev = el.value;
-        el.innerHTML = html;
-        if (prev) el.value = prev;
-      };
-
-      keepVal($('task-primary'), makeOptions('1차 담당자(전체)'));
-      keepVal($('task-secondary'), makeOptions('2차 책임자(없음)'));
-      keepVal($('tpl-primary'), makeOptions('1차 담당자(전체)'));
-      keepVal($('tpl-secondary'), makeOptions('2차 책임자(없음)'));
-
-      const otSel = $('ot-staff-select');
-      if (otSel) {
-        const prev = otSel.value;
-        otSel.innerHTML = staffOnly.length
-          ? staffOnly.map(u => `<option value="${u.id}" data-name="${u.name}">${u.name} (${u.id})</option>`).join('')
-          : '<option value="">등록된 직원 없음</option>';
-        if (prev) otSel.value = prev;
-      }
-    }
-
-    function getUserNameById(uid) {
-      if (!uid) return '';
-      const found = allUsersCache.find(u => String(u.id) === String(uid));
-      return found ? found.name : uid;
-    }
-    function getUserIdByName(name) {
-      if (!name) return '';
-      const found = allUsersCache.find(u => (u.name || '').trim() === name.trim());
-      return found ? found.id : '';
-    }
-
     function subscribeTodayTasks() {
       if (unsubTasks) unsubTasks();
       const today = getTodayLocal();
@@ -1188,7 +1363,7 @@
       $('progress-fill').style.width = `${pct}%`;
 
       if (total === 0) {
-        list.innerHTML = '<li class="hint" style="padding:10px 0;">오늘 등록된 업무가 없습니다. 업무를 추가하거나 [고정 업무 불러오기]를 눌러주세요.</li>';
+        list.innerHTML = '<li class="hint" style="padding:10px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>';
         return;
       }
 
@@ -1196,6 +1371,7 @@
         const diff = getOverdueMinutes(item.deadline);
         const isOver2 = !item.completed && diff >= 20;
         const isOver1 = !item.completed && diff >= 10 && diff < 20;
+        const { pNames, sAll, sNames } = normalizeTaskTargets(item);
 
         const li = document.createElement('li');
         li.className = `task-item ${item.completed ? 'done' : ''} ${isOver2 ? 'overdue-2' : isOver1 ? 'overdue-1' : ''}`;
@@ -1216,15 +1392,15 @@
         timeBadge.className = 'task-time';
         timeBadge.textContent = item.deadline || '--:--';
 
-        const pName = item.primaryName || getUserNameById(item.primaryId) || '전체';
-        const sName = item.secondaryName || getUserNameById(item.secondaryId) || '';
+        const pText = pNames.length ? pNames.join(', ') : '전체';
+        const sText = sAll ? '전체' : (sNames.length ? sNames.join(', ') : '');
 
         const info = document.createElement('div');
         info.innerHTML = `
           <div class="task-title">${item.title}</div>
           <div class="task-meta">
-            <span class="target-chip t1">1차(담당): ${pName}</span>
-            ${sName ? `<span class="target-chip t2">2차(책임): ${sName}</span>` : ''}
+            <span class="target-chip t1">1차: ${pText}</span>
+            ${sText ? `<span class="target-chip t2">2차: ${sText}</span>` : ''}
             <span>${item.completed && item.completedBy ? `완료: ${item.completedBy} (${item.completedAt || ''})` : `등록: ${item.ownerName || '시스템'}`}</span>
           </div>
         `;
@@ -1258,23 +1434,31 @@
     async function addTask() {
       const title = $('task-title').value.trim();
       const deadline = $('task-deadline').value;
-      const primaryId = $('task-primary').value;
-      const secondaryId = $('task-secondary').value;
-      if (!title) return;
+      if (!title) { showToast('⚠️ 업무 내용을 입력하세요.'); return; }
+
+      const pSel = readCheckboxSelection('task-primary-checks');
+      const sSel = readCheckboxSelection('task-secondary-checks');
+
       await addDoc(collection(db, 'tasks'), {
         date: getTodayLocal(),
         title,
         deadline,
-        primaryId: primaryId || '',
-        primaryName: getUserNameById(primaryId) || '전체',
-        secondaryId: secondaryId || '',
-        secondaryName: getUserNameById(secondaryId) || '',
+        primaryIds: pSel.ids,
+        primaryNames: pSel.names,
+        secondaryAll: sSel.all,
+        secondaryIds: sSel.ids,
+        secondaryNames: sSel.names,
         completed: false,
         ownerId: currentUser.id,
         ownerName: currentUser.name,
         createdAt: serverTimestamp()
       });
+
       $('task-title').value = '';
+      clearCheckboxSelection('task-primary-checks');
+      clearCheckboxSelection('task-secondary-checks');
+      $('task-input-panel').classList.add('hidden');
+      showToast('✅ 오늘 업무가 등록되었습니다.');
     }
 
     async function loadDailyTemplates() {
@@ -1288,14 +1472,16 @@
       for (const d of snap.docs) {
         const tpl = d.data();
         if (existingTitles.has(`${tpl.deadline}|${tpl.title}`)) continue;
+        const { pIds, pNames, sAll, sIds, sNames } = normalizeTaskTargets(tpl);
         await addDoc(collection(db, 'tasks'), {
           date: getTodayLocal(),
           title: tpl.title,
           deadline: tpl.deadline,
-          primaryId: tpl.primaryId || '',
-          primaryName: tpl.primaryName || getUserNameById(tpl.primaryId) || '전체',
-          secondaryId: tpl.secondaryId || '',
-          secondaryName: tpl.secondaryName || getUserNameById(tpl.secondaryId) || '',
+          primaryIds: pIds,
+          primaryNames: pNames,
+          secondaryAll: sAll,
+          secondaryIds: sIds,
+          secondaryNames: sNames,
           completed: false,
           ownerId: 'template',
           ownerName: '고정업무',
@@ -1306,8 +1492,9 @@
       showToast(added > 0 ? `✅ 고정 업무 ${added}건을 불러왔습니다.` : '이미 모든 고정 업무가 오늘 목록에 있습니다.');
     }
 
-    /* ================= 2. 우측 하단 개인 PC별 3중 타이머 ================= */
+    /* ================= 2. 우측 하단 엑셀 시트형 개인 3중 타이머 (PC 개별 저장) ================= */
     let personalTimers = [];
+    let activeTimerIdx = 0;
 
     function loadPersonalTimersState() {
       const defaults = [
@@ -1326,6 +1513,7 @@
 
     function savePersonalTimersState() {
       localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(personalTimers));
+      localStorage.setItem(TIMER_ACTIVE_TAB_KEY, String(activeTimerIdx));
     }
 
     function formatTimerClock(totalSec) {
@@ -1339,6 +1527,7 @@
 
     function triggerTimerFx(timer) {
       timer.ringing = true;
+      activeTimerIdx = timer.id; // 종료된 시트로 자동 전환
       $('timer-fx-overlay').classList.remove('hidden');
       $('timer-fx-text').textContent = `⏰ [${timer.label}] 타이머 시간이 종료되었습니다!`;
       $('timer-fx-banner').classList.remove('hidden');
@@ -1351,7 +1540,7 @@
         if (!anyRinging) { stopTimerFx(); return; }
         playNamedSound(anyRinging.sound);
       }, 3200);
-      renderPersonalTimers();
+      renderExcelTimerUI();
     }
 
     function stopTimerFx() {
@@ -1359,12 +1548,15 @@
       personalTimers.forEach(t => { t.ringing = false; });
       $('timer-fx-overlay').classList.add('hidden');
       $('timer-fx-banner').classList.add('hidden');
-      renderPersonalTimers();
+      renderExcelTimerUI();
     }
 
     function initPersonalTimers() {
       personalTimers = loadPersonalTimersState();
-      renderPersonalTimers();
+      const savedTab = parseInt(localStorage.getItem(TIMER_ACTIVE_TAB_KEY) || '0', 10);
+      activeTimerIdx = (savedTab >= 0 && savedTab < 3) ? savedTab : 0;
+      renderExcelTimerUI();
+
       clearInterval(personalTimerTick);
       personalTimerTick = setInterval(() => {
         let changed = false;
@@ -1380,8 +1572,12 @@
               triggerTimerFx(t);
             } else if (left !== t.remaining) {
               t.remaining = left;
-              const disp = document.getElementById(`timer-disp-${t.id}`);
-              if (disp) disp.textContent = formatTimerClock(t.remaining);
+              if (t.id === activeTimerIdx) {
+                const disp = $('active-timer-display');
+                if (disp) disp.textContent = formatTimerClock(t.remaining);
+              }
+              const tabTime = document.getElementById(`tab-time-${t.id}`);
+              if (tabTime) tabTime.textContent = formatTimerClock(t.remaining);
             }
           }
         });
@@ -1389,84 +1585,107 @@
       }, 250);
     }
 
-    function renderPersonalTimers() {
-      const container = $('timer-list');
-      if (!container) return;
-      container.innerHTML = '';
+    function renderExcelTimerUI() {
+      const panel = $('timer-active-panel');
+      const tabsBar = $('timer-excel-tabs');
+      if (!panel || !tabsBar) return;
 
-      personalTimers.forEach(t => {
-        const slot = document.createElement('div');
-        slot.className = `timer-slot ${t.running ? 'running' : ''} ${t.ringing ? 'ringing' : ''}`;
+      const t = personalTimers[activeTimerIdx] || personalTimers[0];
+      panel.className = `timer-sheet-panel ${t.running ? 'running' : ''} ${t.ringing ? 'ringing' : ''}`;
 
-        const soundOptsHtml = SOUND_OPTIONS.map(s =>
-          `<option value="${s.id}" ${t.sound === s.id ? 'selected' : ''}>${s.label}</option>`
-        ).join('');
+      const soundOptsHtml = SOUND_OPTIONS.map(s =>
+        `<option value="${s.id}" ${t.sound === s.id ? 'selected' : ''}>${s.label}</option>`
+      ).join('');
 
-        slot.innerHTML = `
-          <div class="timer-top">
-            <input type="text" class="timer-label-input" id="timer-lbl-${t.id}" value="${t.label}">
-            <span class="timer-display" id="timer-disp-${t.id}">${formatTimerClock(t.remaining)}</span>
-          </div>
-          <div class="timer-inputs">
-            <input type="number" min="0" max="999" class="timer-num" id="timer-min-${t.id}" value="${t.min}" ${t.running ? 'disabled' : ''}>
-            <span style="font-size:11px; color:var(--muted);">분</span>
-            <input type="number" min="0" max="59" class="timer-num" id="timer-sec-${t.id}" value="${t.sec}" ${t.running ? 'disabled' : ''}>
-            <span style="font-size:11px; color:var(--muted);">초</span>
-            <select class="timer-sound-sel" id="timer-snd-${t.id}">${soundOptsHtml}</select>
-            <button type="button" class="btn-secondary btn-xs" id="timer-prev-${t.id}" title="알람음 미리듣기">🔊</button>
-          </div>
-          <div class="row-flex" style="justify-content:flex-end;">
-            ${t.ringing ? `<button type="button" class="btn-danger btn-xs" id="timer-stopfx-${t.id}">알람 끄기</button>` : ''}
-            <button type="button" class="${t.running ? 'btn-warn' : 'btn-primary'} btn-xs" id="timer-toggle-${t.id}">${t.running ? '⏸ 일시정지' : '▶ 시작'}</button>
-            <button type="button" class="btn-secondary btn-xs" id="timer-reset-${t.id}">↺ 초기화</button>
-          </div>
-        `;
-        container.appendChild(slot);
+      panel.innerHTML = `
+        <div class="timer-top">
+          <input type="text" class="timer-label-input" id="active-timer-lbl" value="${t.label}">
+          <span class="timer-display" id="active-timer-display">${formatTimerClock(t.remaining)}</span>
+        </div>
+        <div class="timer-inputs">
+          <input type="number" min="0" max="999" class="timer-num" id="active-timer-min" value="${t.min}" ${t.running ? 'disabled' : ''}>
+          <span style="font-size:12px; color:var(--muted);">분</span>
+          <input type="number" min="0" max="59" class="timer-num" id="active-timer-sec" value="${t.sec}" ${t.running ? 'disabled' : ''}>
+          <span style="font-size:12px; color:var(--muted);">초</span>
+          <select class="timer-sound-sel" id="active-timer-snd">${soundOptsHtml}</select>
+          <button type="button" class="btn-secondary btn-xs" id="active-timer-prev" title="알람음 미리듣기">🔊</button>
+        </div>
+        <div class="row-flex" style="justify-content:flex-end;">
+          ${t.ringing ? `<button type="button" class="btn-danger btn-sm" id="active-timer-stopfx">알람 끄기</button>` : ''}
+          <button type="button" class="${t.running ? 'btn-warn' : 'btn-primary'} btn-sm" id="active-timer-toggle">${t.running ? '⏸ 일시정지' : '▶ 시작'}</button>
+          <button type="button" class="btn-secondary btn-sm" id="active-timer-reset">↺ 초기화</button>
+        </div>
+      `;
 
-        document.getElementById(`timer-lbl-${t.id}`).onchange = (e) => {
-          t.label = e.target.value.trim() || `타이머 ${t.id + 1}`;
-          savePersonalTimersState();
-        };
-        const syncInputTime = () => {
-          t.min = Math.max(0, parseInt(document.getElementById(`timer-min-${t.id}`).value || '0', 10));
-          t.sec = Math.max(0, Math.min(59, parseInt(document.getElementById(`timer-sec-${t.id}`).value || '0', 10)));
-          t.remaining = t.min * 60 + t.sec;
-          document.getElementById(`timer-disp-${t.id}`).textContent = formatTimerClock(t.remaining);
-          savePersonalTimersState();
-        };
-        document.getElementById(`timer-min-${t.id}`).onchange = syncInputTime;
-        document.getElementById(`timer-sec-${t.id}`).onchange = syncInputTime;
-        document.getElementById(`timer-snd-${t.id}`).onchange = (e) => {
-          t.sound = e.target.value;
-          savePersonalTimersState();
-        };
-        document.getElementById(`timer-prev-${t.id}`).onclick = () => playNamedSound(t.sound);
-        document.getElementById(`timer-toggle-${t.id}`).onclick = () => {
-          unlockAudio();
-          if (t.ringing) stopTimerFx();
-          if (t.running) {
-            t.running = false;
-            t.endTime = null;
-          } else {
-            if (t.remaining <= 0) t.remaining = t.min * 60 + t.sec;
-            if (t.remaining <= 0) { showToast('⚠️ 타이머 시간을 1초 이상 설정하세요.'); return; }
-            t.running = true;
-            t.endTime = Date.now() + t.remaining * 1000;
-          }
-          savePersonalTimersState();
-          renderPersonalTimers();
-        };
-        document.getElementById(`timer-reset-${t.id}`).onclick = () => {
+      $('active-timer-lbl').onchange = (e) => {
+        t.label = e.target.value.trim() || `타이머 ${t.id + 1}`;
+        savePersonalTimersState();
+        renderExcelTimerTabs();
+      };
+      const syncInputTime = () => {
+        t.min = Math.max(0, parseInt($('active-timer-min').value || '0', 10));
+        t.sec = Math.max(0, Math.min(59, parseInt($('active-timer-sec').value || '0', 10)));
+        t.remaining = t.min * 60 + t.sec;
+        $('active-timer-display').textContent = formatTimerClock(t.remaining);
+        savePersonalTimersState();
+      };
+      $('active-timer-min').onchange = syncInputTime;
+      $('active-timer-sec').onchange = syncInputTime;
+      $('active-timer-snd').onchange = (e) => {
+        t.sound = e.target.value;
+        savePersonalTimersState();
+      };
+      $('active-timer-prev').onclick = () => playNamedSound(t.sound);
+      $('active-timer-toggle').onclick = () => {
+        unlockAudio();
+        if (t.ringing) stopTimerFx();
+        if (t.running) {
           t.running = false;
-          t.ringing = false;
           t.endTime = null;
-          t.remaining = t.min * 60 + t.sec;
+        } else {
+          if (t.remaining <= 0) t.remaining = t.min * 60 + t.sec;
+          if (t.remaining <= 0) { showToast('⚠️ 타이머 시간을 1초 이상 설정하세요.'); return; }
+          t.running = true;
+          t.endTime = Date.now() + t.remaining * 1000;
+        }
+        savePersonalTimersState();
+        renderExcelTimerUI();
+      };
+      $('active-timer-reset').onclick = () => {
+        t.running = false;
+        t.ringing = false;
+        t.endTime = null;
+        t.remaining = t.min * 60 + t.sec;
+        savePersonalTimersState();
+        if (!personalTimers.some(x => x.ringing)) stopTimerFx();
+        else renderExcelTimerUI();
+      };
+      const stopBtn = $('active-timer-stopfx');
+      if (stopBtn) stopBtn.onclick = stopTimerFx;
+
+      renderExcelTimerTabs();
+    }
+
+    function renderExcelTimerTabs() {
+      const tabsBar = $('timer-excel-tabs');
+      if (!tabsBar) return;
+      tabsBar.innerHTML = '';
+      personalTimers.forEach(item => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `excel-tab ${item.id === activeTimerIdx ? 'active' : ''} ${item.running ? 'tab-running' : ''} ${item.ringing ? 'tab-ringing' : ''}`;
+        const badgeHtml = item.ringing
+          ? `<span class="tab-time-badge">🔔 종료</span>`
+          : item.running
+            ? `<span class="tab-time-badge" id="tab-time-${item.id}">${formatTimerClock(item.remaining)}</span>`
+            : '';
+        tab.innerHTML = `<span>${item.label}</span>${badgeHtml}`;
+        tab.onclick = () => {
+          activeTimerIdx = item.id;
           savePersonalTimersState();
-          if (!personalTimers.some(x => x.ringing)) stopTimerFx();
-          else renderPersonalTimers();
+          renderExcelTimerUI();
         };
-        const stopBtn = document.getElementById(`timer-stopfx-${t.id}`);
-        if (stopBtn) stopBtn.onclick = stopTimerFx;
+        tabsBar.appendChild(tab);
       });
     }
 
@@ -1761,7 +1980,7 @@
         $('badge-sb').textContent = '근무표 로그인 필요';
         $('badge-sb').className = 'badge warn';
         currentWeekBundle = null;
-        renderWeekGridUI(); // 미연동 상태에서도 조출·연장·자체일정은 표시 및 수정 가능
+        renderWeekGridUI();
         return;
       }
 
@@ -1790,7 +2009,7 @@
       }
     }
 
-    /* ================= 5. 주 52시간 Check 계산 엔진 (조출+연장 포함) ================= */
+    /* ================= 5. 주 52시간 Check 계산 엔진 ================= */
     function getShiftHoursByCode(code, isWeekendOrHoliday) {
       const c = (code || '').toUpperCase().trim();
       if (!c || c.includes('채혈')) return 0;
@@ -1811,10 +2030,9 @@
       const weekStart = currentWeekDays[0].dateStr;
       const weekEnd = currentWeekDays[6].dateStr;
 
-      // Supabase 연동 시 등록 매칭 인원, 미연동 시 Firestore 등록 인원 사용
       const staffEntries = registeredStaffMap.size > 0
         ? Array.from(registeredStaffMap.values()).sort((a, b) => a.name.localeCompare(b.name))
-        : allUsersCache.filter(u => u.name !== '관리자').map(u => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name));
+        : getNonAdminStaff().map(u => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name));
 
       if (staffEntries.length === 0) {
         $('c52-body').innerHTML = '<div class="hint">조회 대상 직원이 없습니다. [관리자 설정]에서 직원 계정을 등록해 주세요.</div>';
@@ -1872,7 +2090,6 @@
           });
         });
 
-        // 조기출근 + 수동 연장근무 합산
         const myOts = overtimesCache.filter(o =>
           o.date >= weekStart && o.date <= weekEnd && (o.staffName === st.name)
         );
@@ -1964,7 +2181,6 @@
       const info = filterDayItems(dateStr, activeDetailBundle);
       const blocks = [];
 
-      // 1) 과 / 파트 일정 (대시보드 자체 일정은 수정/삭제 버튼 표시)
       const evHtml = info.dayEvents.length
         ? info.dayEvents.map(ev => {
             const cls = ev.scope === 'dept' ? 'pill-dept' : 'pill-part';
@@ -1990,7 +2206,6 @@
         : '<div class="hint" style="margin-top:2px;">등록된 과/파트 일정이 없습니다.</div>';
       blocks.push(`<div><strong>📌 과 / 파트 일정 (날짜칸 표시)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">${evHtml}</div></div>`);
 
-      // 2) 야간 / 주말 / 휴가 / 채혈 (근무표 연동 데이터)
       if (info.n1Shifts.length || info.n2Shifts.length) {
         const list = [...info.n1Shifts.map(s => `<span class="pill pill-n1">🌙 ${s.type} ${s.name}</span>`), ...info.n2Shifts.map(s => `<span class="pill pill-n2">🌙 ${s.type} ${s.name}</span>`)].join('');
         blocks.push(`<div><strong>🌙 야간 근무</strong><div class="row-flex" style="margin-top:5px;">${list}</div></div>`);
@@ -2007,7 +2222,6 @@
         blocks.push(`<div><strong>🩸 병동채혈</strong><div class="row-flex" style="margin-top:5px;"><span class="pill pill-blood">${info.bloodShifts.map(s => s.name).join(', ')}</span></div></div>`);
       }
 
-      // 3) 조기출근 / 연장근무 (수정 · 삭제 가능)
       const otHtml = info.dayOvertimes.length
         ? info.dayOvertimes.map(ot => {
             const early = isEarlyRecord(ot);
@@ -2030,7 +2244,6 @@
 
       $('dd-content').innerHTML = blocks.join('<hr style="border:none; border-top:1px solid #e2e8f0; margin:2px 0;">');
 
-      // 일정 수정·삭제 이벤트
       $('dd-content').querySelectorAll('[data-edit-ev]').forEach(btn => {
         btn.onclick = () => {
           const ev = boardEventsCache.find(x => x.id === btn.getAttribute('data-edit-ev'));
@@ -2049,13 +2262,12 @@
         btn.onclick = () => deleteDoc(doc(db, 'board_events', btn.getAttribute('data-del-ev')));
       });
 
-      // 조출·연장근무 수정·삭제 이벤트
       $('dd-content').querySelectorAll('[data-edit-ot]').forEach(btn => {
         btn.onclick = () => {
           const ot = overtimesCache.find(x => x.id === btn.getAttribute('data-edit-ot'));
           if (!ot) return;
           resetEvForm();
-          populateUserDropdowns();
+          populateUserControls();
           editingOtId = ot.id;
           $('ot-form-title').textContent = '✏️ 조기출근 / 연장근무 수정';
           $('btn-save-ot').textContent = '수정 저장';
@@ -2152,22 +2364,17 @@
       const ws = wb.Sheets[sheetName];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-      // 1) 'YYYY년 M월' 블록 헤더 위치 자동 탐색
       const blocks = [];
       for (let r = 0; r < Math.min(rows.length, 10); r++) {
         const row = rows[r] || [];
         for (let c = 0; c < row.length; c++) {
           const val = String(row[c] ?? '').trim();
           const m = val.match(/(\d{4})\s*년\s*(\d{1,2})\s*월/);
-          if (m) {
-            blocks.push({ headerRow: r, col: c, year: parseInt(m[1], 10), month: parseInt(m[2], 10) });
-          }
+          if (m) blocks.push({ headerRow: r, col: c, year: parseInt(m[1], 10), month: parseInt(m[2], 10) });
         }
       }
 
-      if (blocks.length === 0) {
-        throw new Error('시트에서 "YYYY년 M월" 형식의 월별 블록 헤더를 찾지 못했습니다.');
-      }
+      if (blocks.length === 0) throw new Error('시트에서 "YYYY년 M월" 형식의 월별 블록 헤더를 찾지 못했습니다.');
 
       const records = [];
       const seenKeys = new Set();
@@ -2178,10 +2385,8 @@
           const dateRaw = String(row[blk.col] ?? '').trim();
           const workerRaw = String(row[blk.col + 2] ?? '').trim();
 
-          if (!dateRaw) continue;
-          if (dateRaw === '일자' || dateRaw === '날짜') continue;
+          if (!dateRaw || dateRaw === '일자' || dateRaw === '날짜') continue;
 
-          // 날짜 파싱 ('11월 30일' 또는 'YYYY-MM-DD')
           let isoDate = null;
           const dm = dateRaw.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일$/);
           if (dm) {
@@ -2194,14 +2399,10 @@
           } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
             isoDate = dateRaw;
           } else {
-            // 날짜 형식이 아니면 하단 요약행(예: 김명완 13)으로 간주하고 해당 블록 종료
             continue;
           }
 
-          // 휴무/주말/공휴일 제외
-          if (!workerRaw || workerRaw === '-' || workerRaw.includes('공휴일') || workerRaw.includes('휴일')) {
-            continue;
-          }
+          if (!workerRaw || workerRaw === '-' || workerRaw.includes('공휴일') || workerRaw.includes('휴일')) continue;
 
           const key = `${isoDate}|${workerRaw}`;
           if (seenKeys.has(key)) continue;
@@ -2285,7 +2486,6 @@
         const minDate = parsedEarlyRows[0].date;
         const maxDate = parsedEarlyRows[parsedEarlyRows.length - 1].date;
 
-        // 1) 기존 조기출근 데이터 삭제 (덮어쓰기 체크 시, 수동 연장근무는 유지)
         if (overwrite) {
           const toDelete = overtimesCache.filter(o =>
             o.source === 'early_shift_upload' && o.date >= minDate && o.date <= maxDate
@@ -2297,21 +2497,16 @@
           }
         }
 
-        // 2) 새 조기출근 데이터 일괄 저장
         for (let i = 0; i < parsedEarlyRows.length; i += 400) {
           const batch = writeBatch(db);
           parsedEarlyRows.slice(i, i + 400).forEach(item => {
             const newRef = doc(collection(db, 'overtimes'));
-            batch.set(newRef, {
-              ...item,
-              createdBy: currentUser.name,
-              createdAt: serverTimestamp()
-            });
+            batch.set(newRef, { ...item, createdBy: currentUser.name, createdAt: serverTimestamp() });
           });
           await batch.commit();
         }
 
-        showToast(`✅ 조기출근 ${parsedEarlyRows.length}건(+${parsedEarlyRows.length}시간)이 캘린더와 52시간 Check에 반영되었습니다!`, 4500);
+        showToast(`✅ 조기출근 ${parsedEarlyRows.length}건(+${parsedEarlyRows.length}시간)이 반영되었습니다!`, 4500);
         $('early-upload-modal').classList.add('hidden');
         $('early-file-input').value = '';
         $('early-preview-area').classList.add('hidden');
@@ -2485,7 +2680,7 @@
       $('notice-view').classList.remove('hidden');
     }
 
-    /* ================= 전체 사용자 구독 (드롭다운 + 관리자 목록) ================= */
+    /* ================= 전체 사용자 구독 & 관리자 템플릿 ================= */
     function subscribeUsersAll() {
       if (unsubUsers) unsubUsers();
       unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
@@ -2493,7 +2688,7 @@
         snap.forEach(d => users.push({ id: d.id, ...d.data() }));
         users.sort((a, b) => (a.role === 'admin' ? -1 : 1) || (a.name || '').localeCompare(b.name || ''));
         allUsersCache = users;
-        populateUserDropdowns();
+        populateUserControls();
 
         const list = $('user-list');
         if (!list) return;
@@ -2557,14 +2752,17 @@
         snap.forEach(d => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => (a.deadline || '').localeCompare(b.deadline || ''));
         items.forEach(t => {
+          const { pNames, sAll, sNames } = normalizeTaskTargets(t);
+          const pText = pNames.length ? pNames.join(', ') : '전체';
+          const sText = sAll ? '전체' : (sNames.length ? sNames.join(', ') : '');
           const li = document.createElement('li');
           li.className = 'task-item';
           li.innerHTML = `
             <div class="row-flex">
               <span class="task-time">${t.deadline}</span>
               <span class="task-title">${t.title}</span>
-              <span class="target-chip t1">1차:${t.primaryName || '전체'}</span>
-              ${t.secondaryName ? `<span class="target-chip t2">2차:${t.secondaryName}</span>` : ''}
+              <span class="target-chip t1">1차: ${pText}</span>
+              ${sText ? `<span class="target-chip t2">2차: ${sText}</span>` : ''}
             </div>
           `;
           const del = document.createElement('button');
@@ -2580,19 +2778,27 @@
     async function addTemplate() {
       const title = $('tpl-title').value.trim();
       const deadline = $('tpl-deadline').value;
-      const primaryId = $('tpl-primary').value;
-      const secondaryId = $('tpl-secondary').value;
-      if (!title) return;
+      if (!title) { showToast('⚠️ 템플릿 업무명을 입력하세요.'); return; }
+
+      const pSel = readCheckboxSelection('tpl-primary-checks');
+      const sSel = readCheckboxSelection('tpl-secondary-checks');
+
       await addDoc(collection(db, 'task_templates'), {
         title,
         deadline,
-        primaryId: primaryId || '',
-        primaryName: getUserNameById(primaryId) || '전체',
-        secondaryId: secondaryId || '',
-        secondaryName: getUserNameById(secondaryId) || '',
+        primaryIds: pSel.ids,
+        primaryNames: pSel.names,
+        secondaryAll: sSel.all,
+        secondaryIds: sSel.ids,
+        secondaryNames: sSel.names,
         createdAt: serverTimestamp()
       });
+
       $('tpl-title').value = '';
+      clearCheckboxSelection('tpl-primary-checks');
+      clearCheckboxSelection('tpl-secondary-checks');
+      $('tpl-input-panel').classList.add('hidden');
+      showToast('✅ 일일 고정 업무 템플릿이 추가되었습니다.');
     }
 
     /* ================= 이벤트 연결 ================= */
@@ -2602,10 +2808,40 @@
     $('btn-toggle-admin').onclick = () => showMainView('admin');
     $('btn-back-board').onclick = () => { showMainView('dashboard'); loadWeekSchedule(true); };
 
+    // 메인 오늘 업무 접이식 입력창 토글
+    $('btn-toggle-task-form').onclick = () => {
+      const panel = $('task-input-panel');
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      if (willOpen) { populateUserControls(); $('task-title').focus(); }
+    };
+    $('btn-cancel-task-form').onclick = () => {
+      $('task-input-panel').classList.add('hidden');
+      $('task-title').value = '';
+      clearCheckboxSelection('task-primary-checks');
+      clearCheckboxSelection('task-secondary-checks');
+    };
     $('btn-add-task').onclick = addTask;
     $('task-title').onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
     $('btn-load-templates').onclick = loadDailyTemplates;
 
+    // 관리자 일일 고정 업무 템플릿 접이식 입력창 토글
+    $('btn-toggle-tpl-form').onclick = () => {
+      const panel = $('tpl-input-panel');
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      if (willOpen) { populateUserControls(); $('tpl-title').focus(); }
+    };
+    $('btn-cancel-tpl-form').onclick = () => {
+      $('tpl-input-panel').classList.add('hidden');
+      $('tpl-title').value = '';
+      clearCheckboxSelection('tpl-primary-checks');
+      clearCheckboxSelection('tpl-secondary-checks');
+    };
+    $('btn-add-tpl').onclick = addTemplate;
+    $('tpl-title').onkeydown = (e) => { if (e.key === 'Enter') addTemplate(); };
+
+    // 주간 근무 & 52시간 Check & 조출 업로드
     $('btn-sb-connect').onclick = connectGeunmupyo;
     $('sb-emp-pw').onkeydown = (e) => { if (e.key === 'Enter') connectGeunmupyo(); };
     $('btn-sb-disconnect').onclick = () => {
@@ -2621,7 +2857,6 @@
     $('btn-check-52h').onclick = open52HourCheckModal;
     $('c52-close').onclick = () => $('check52-modal').classList.add('hidden');
 
-    // 조출 엑셀 업로드 모달 이벤트
     $('btn-open-early-upload').onclick = () => {
       $('early-file-input').value = '';
       $('early-preview-area').classList.add('hidden');
@@ -2650,7 +2885,7 @@
       resetEvForm();
       resetOtForm();
       if (wasHidden) {
-        populateUserDropdowns();
+        populateUserControls();
         $('ot-add-box').classList.remove('hidden');
       }
     };
@@ -2680,7 +2915,6 @@
 
     $('btn-add-nas').onclick = addNasLink;
     $('btn-create-user').onclick = createUser;
-    $('btn-add-tpl').onclick = addTemplate;
 
     $('btn-edit-notice').onclick = () => { $('notice-view').classList.add('hidden'); $('notice-edit').classList.remove('hidden'); };
     $('btn-cancel-notice').onclick = () => { $('notice-edit').classList.add('hidden'); $('notice-view').classList.remove('hidden'); };
