@@ -8,11 +8,11 @@
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --primary:#2563eb; --primary-h:#1d4ed8; --success:#16a34a; --danger:#dc2626; --warn:#d97706; }
     * { box-sizing:border-box; font-family:'Malgun Gothic',-apple-system,BlinkMacSystemFont,sans-serif; }
-    body { background:var(--bg); color:var(--text); margin:0; padding:12px; min-height:100vh; width:100%; }
+    body { background:var(--bg); color:var(--text); margin:0; padding:10px; min-height:100vh; width:100%; }
     .hidden { display:none !important; }
 
     /* 로그인 */
-    .login-wrap { display:flex; justify-content:center; align-items:center; min-height:calc(100vh - 24px); }
+    .login-wrap { display:flex; justify-content:center; align-items:center; min-height:calc(100vh - 20px); }
     .login-box { background:var(--card); width:100%; max-width:400px; padding:28px; border-radius:14px; box-shadow:0 10px 25px rgba(15,23,42,.08); }
     .login-box h1 { margin:0 0 6px; font-size:20px; }
     .login-sub { font-size:13px; color:var(--muted); margin-bottom:20px; }
@@ -20,34 +20,48 @@
     .keep-login input { width:16px; height:16px; cursor:pointer; }
 
     /* 레이아웃 */
-    .app-wrap { width:100%; min-height:calc(100vh - 24px); display:flex; flex-direction:column; gap:14px; }
-    .topbar { background:var(--card); border-radius:12px; padding:12px 18px; box-shadow:0 2px 8px rgba(15,23,42,.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-    .brand-title { font-size:18px; font-weight:800; color:#1e3a8a; }
-    .clock { font-size:14px; font-weight:700; color:var(--primary); background:#eff6ff; padding:4px 10px; border-radius:8px; }
-    .top-actions, .badges, .row-flex { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .badges { gap:6px; }
-    .badge { font-size:11px; padding:3px 9px; border-radius:999px; font-weight:700; background:#e2e8f0; color:#475569; }
+    .app-wrap { width:100%; min-height:calc(100vh - 20px); display:flex; flex-direction:column; gap:12px; }
+    .topbar { background:var(--card); border-radius:12px; padding:10px 16px; box-shadow:0 2px 8px rgba(15,23,42,.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .brand { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .brand-title { font-size:17px; font-weight:800; color:#1e3a8a; }
+    .clock { font-size:13px; font-weight:700; color:var(--primary); background:#eff6ff; padding:4px 9px; border-radius:8px; }
+    .top-actions, .badges, .row-flex { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .badge { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; background:#e2e8f0; color:#475569; }
     .badge.ok { background:#dcfce7; color:#166534; }
     .badge.warn { background:#fef9c3; color:#854d0e; }
     .badge.err { background:#fee2e2; color:#991b1b; }
     .badge.admin { background:#dbeafe; color:#1d4ed8; }
+    .badge.priv { background:#f3e8ff; color:#6b21a8; }
 
-    .dashboard-wrap { display:flex; flex-direction:column; gap:14px; flex:1; width:100%; }
-    .top-grid { display:grid; grid-template-columns:1.65fr 1fr; gap:14px; align-items:start; width:100%; }
-    @media (max-width:1100px) { .top-grid { grid-template-columns:1fr; } }
-    .col-stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+    .dashboard-wrap { display:flex; flex-direction:column; gap:12px; flex:1; width:100%; }
+    .top-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:12px; align-items:start; width:100%; }
+    .bottom-grid { display:grid; grid-template-columns:minmax(0,1fr) 265px; gap:12px; align-items:stretch; width:100%; }
+    @media (max-width:1100px) { .top-grid, .bottom-grid { grid-template-columns:1fr; } }
+    .col-stack { display:flex; flex-direction:column; gap:12px; min-width:0; }
 
-    .card { background:var(--card); border-radius:12px; padding:16px 18px; box-shadow:0 2px 8px rgba(15,23,42,.05); width:100%; }
-    .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border); }
-    .card-head h2 { margin:0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .card { background:var(--card); border-radius:12px; padding:14px 16px; box-shadow:0 2px 8px rgba(15,23,42,.05); width:100%; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .card-head h2 { margin:0; font-size:15px; font-weight:800; display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+
+    /* 월간 업무 진행현황 (기본 1줄 요약 바) */
+    .monthly-card { padding:0; overflow:hidden; border:1px solid #bfdbfe; }
+    .monthly-bar {
+      padding:11px 16px; background:linear-gradient(90deg,#eff6ff,#f8fafc);
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      cursor:pointer; user-select:none; transition:background .15s;
+    }
+    .monthly-bar:hover { background:#dbeafe; }
+    .monthly-status-txt { font-size:13px; font-weight:800; color:#b45309; background:#fef3c7; padding:3px 10px; border-radius:999px; }
+    .monthly-status-txt.all-done { color:#166534; background:#dcfce7; }
+    .monthly-body { padding:12px 16px 14px; border-top:1px solid #e2e8f0; background:#fff; }
+    .done-by-badge { font-size:11px; font-weight:800; background:#dcfce7; color:#166534; padding:2px 7px; border-radius:6px; }
 
     /* 폼 & 버튼 */
-    .form-row { margin-bottom:12px; }
+    .form-row { margin-bottom:10px; }
     label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
-    input[type="text"],input[type="password"],input[type="time"],input[type="number"],select,textarea { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:13px; background:#fff; }
+    input[type="text"],input[type="password"],input[type="time"],input[type="date"],input[type="number"],select,textarea { width:100%; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; font-size:13px; background:#fff; }
     input:focus,select:focus,textarea:focus { outline:none; border-color:var(--primary); }
-    button { padding:7px 12px; border:none; border-radius:7px; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    button { padding:6px 11px; border:none; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
     .btn-primary { background:var(--primary); color:#fff; } .btn-primary:hover { background:var(--primary-h); }
     .btn-success { background:var(--success); color:#fff; }
     .btn-warn { background:#f59e0b; color:#fff; } .btn-warn:hover { background:#d97706; }
@@ -55,88 +69,88 @@
     .btn-secondary { background:#e2e8f0; color:#1e293b; } .btn-secondary:hover { background:#cbd5e1; }
     .btn-danger { background:var(--danger); color:#fff; }
     .btn-outline { background:#fff; color:var(--primary); border:1px solid #bfdbfe; }
-    .btn-sm { padding:5px 9px; font-size:12px; } .btn-xs { padding:3px 7px; font-size:11px; }
+    .btn-sm { padding:5px 9px; font-size:12px; } .btn-xs { padding:3px 6px; font-size:11px; }
     .btn-full { width:100%; padding:11px; font-size:14px; }
 
     /* 접이식 입력창 & 체크박스 */
-    .collapsible-form { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }
-    .chk-section { background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
-    .chk-section-title { font-size:12px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+    .collapsible-form { background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; }
+    .chk-section { background:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 9px; }
+    .chk-section-title { font-size:11px; font-weight:800; margin-bottom:5px; display:flex; align-items:center; gap:6px; }
     .chk-section-title.t1 { color:#9a3412; } .chk-section-title.t2 { color:#991b1b; }
-    .chk-grid { display:flex; flex-wrap:wrap; gap:6px; }
-    .chk-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; font-size:12px; font-weight:700; color:#334155; cursor:pointer; user-select:none; margin:0; }
+    .chk-grid { display:flex; flex-wrap:wrap; gap:5px; }
+    .chk-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; font-size:12px; font-weight:700; color:#334155; cursor:pointer; user-select:none; margin:0; }
     .chk-pill:hover { border-color:var(--primary); background:#eff6ff; }
-    .chk-pill input { width:14px; height:14px; margin:0; cursor:pointer; }
+    .chk-pill input { width:13px; height:13px; margin:0; cursor:pointer; }
     .chk-pill.all-pill { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
     .chk-pill.checked-t1 { background:#ffedd5; border-color:#fb923c; color:#9a3412; }
     .chk-pill.checked-t2 { background:#fee2e2; border-color:#f87171; color:#991b1b; }
 
     /* 업무 리스트 */
-    .progress-wrap { margin-bottom:12px; }
-    .progress-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:5px; font-weight:700; }
-    .progress-bar { width:100%; height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+    .progress-wrap { margin-bottom:10px; }
+    .progress-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:700; }
+    .progress-bar { width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
     .progress-fill { height:100%; background:var(--primary); width:0%; transition:width .25s ease; }
-    .list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
-    .task-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; }
-    .task-item.done { opacity:.6; background:#f1f5f9; } .task-item.done .task-title { text-decoration:line-through; }
+    .list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:7px; }
+    .task-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; }
+    .task-item.done { opacity:.65; background:#f1f5f9; } .task-item.done .task-title { text-decoration:line-through; }
     .task-item.overdue-1 { border-color:#fb923c; background:#fff7ed; animation:pulseWarn 2s infinite; }
     .task-item.overdue-2 { border-color:#dc2626; background:#fef2f2; border-width:2px; animation:pulseDanger 1.1s infinite; }
     @keyframes pulseWarn { 0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.22)} 50%{box-shadow:0 0 0 4px rgba(234,88,12,.12)} }
     @keyframes pulseDanger { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.38)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,.16)} }
-    .task-left { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
-    .task-left input[type="checkbox"] { width:18px; height:18px; cursor:pointer; flex-shrink:0; }
-    .task-time { font-family:Consolas,monospace; font-size:12px; font-weight:800; padding:3px 7px; border-radius:6px; background:#e2e8f0; color:#334155; flex-shrink:0; }
+    .task-left { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+    .task-left input[type="checkbox"] { width:17px; height:17px; cursor:pointer; flex-shrink:0; }
+    .task-time { font-family:Consolas,monospace; font-size:11px; font-weight:800; padding:2px 6px; border-radius:5px; background:#e2e8f0; color:#334155; flex-shrink:0; }
     .task-item.overdue-1 .task-time { background:#ea580c; color:#fff; }
     .task-item.overdue-2 .task-time { background:#dc2626; color:#fff; }
-    .task-title { font-size:14px; font-weight:700; word-break:break-word; }
-    .task-meta { font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+    .task-title { font-size:13px; font-weight:700; word-break:break-word; }
+    .task-meta { font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; align-items:center; }
     .target-chip { background:#e2e8f0; color:#334155; padding:1px 6px; border-radius:4px; font-weight:700; }
     .target-chip.t1 { background:#ffedd5; color:#9a3412; } .target-chip.t2 { background:#fee2e2; color:#991b1b; }
-    .overdue-tag { font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .overdue-tag { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap; }
     .overdue-tag.lvl1 { color:#c2410c; background:#ffedd5; } .overdue-tag.lvl2 { color:#fff; background:#dc2626; }
 
-    /* 하단 전체폭 주간 근무·일정 표(Table) */
-    .sb-auth-box { background:#f8fafc; border:1px dashed #94a3b8; border-radius:9px; padding:12px; margin-bottom:12px; }
-    .sb-auth-title { font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:8px; }
+    /* 하단 좌측: 축소 최적화 주간 근무·일정 표 */
+    .sb-auth-box { background:#f8fafc; border:1px dashed #94a3b8; border-radius:9px; padding:10px; margin-bottom:10px; }
+    .sb-auth-title { font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:6px; }
     .week-table-wrap { width:100%; overflow-x:auto; }
-    .week-tbl { width:100%; min-width:920px; border-collapse:collapse; table-layout:fixed; border:1px solid #cbd5e1; }
-    .week-tbl th, .week-tbl td { border:1px solid #cbd5e1; padding:6px 7px; vertical-align:top; }
-    .week-tbl col.col-cat { width:96px; }
-    .week-tbl thead th { background:#f8fafc; text-align:left; padding:8px; cursor:pointer; }
+    .week-tbl { width:100%; min-width:680px; border-collapse:collapse; table-layout:fixed; border:1px solid #cbd5e1; }
+    .week-tbl th, .week-tbl td { border:1px solid #cbd5e1; padding:4px 5px; vertical-align:top; }
+    .week-tbl col.col-cat { width:78px; }
+    .week-tbl thead th { background:#f8fafc; text-align:left; padding:6px 5px; cursor:pointer; }
     .week-tbl thead th:hover { background:#eff6ff; }
-    .week-tbl thead th.th-cat { background:#f1f5f9; text-align:center; vertical-align:middle; font-size:12px; font-weight:800; color:#334155; cursor:default; }
+    .week-tbl thead th.th-cat { background:#f1f5f9; text-align:center; vertical-align:middle; font-size:11px; font-weight:800; color:#334155; cursor:default; }
     .week-tbl thead th.today-col { background:#dbeafe; box-shadow:inset 0 3px 0 #2563eb; }
-    .th-date-line { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
-    .th-date-txt { font-size:13px; font-weight:800; white-space:nowrap; }
+    .th-date-line { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
+    .th-date-txt { font-size:12px; font-weight:800; white-space:nowrap; }
     .th-date-txt.sun { color:#dc2626; } .th-date-txt.sat { color:#2563eb; }
 
-    .week-tbl tbody th.row-label { background:#f8fafc; text-align:center; vertical-align:middle; font-size:12px; font-weight:800; color:#334155; padding:7px 4px; }
+    .week-tbl tbody th.row-label { background:#f8fafc; text-align:center; vertical-align:middle; font-size:11px; font-weight:800; color:#334155; padding:5px 3px; }
     .week-tbl tbody th.rl-early { background:#eef2ff; color:#3730a3; }
     .week-tbl tbody th.rl-ot { background:#fefce8; color:#854d0e; }
     .week-tbl tbody th.rl-night { background:#f5f3ff; color:#5b21b6; }
     .week-tbl tbody th.rl-weekend { background:#f0fdfa; color:#115e59; }
     .week-tbl tbody th.rl-leave { background:#f0fdf4; color:#166534; }
     .week-tbl tbody th.rl-blood { background:#f0f9ff; color:#075985; }
-    .week-tbl tbody td.day-cell { cursor:pointer; background:#fff; min-height:34px; }
+    .week-tbl tbody td.day-cell { cursor:pointer; background:#fff; min-height:28px; }
     .week-tbl tbody td.day-cell:hover { background:#f0f9ff; }
     .week-tbl tbody td.day-cell.today-col { background:#f8fbff; }
-    .cell-pills { display:flex; flex-wrap:wrap; gap:4px; align-items:center; min-height:22px; }
-    .cell-empty { color:#cbd5e1; font-size:11px; user-select:none; }
+    .cell-pills { display:flex; flex-wrap:wrap; gap:3px; align-items:center; min-height:20px; }
+    .cell-empty { color:#cbd5e1; font-size:10px; user-select:none; }
 
     /* 야간(N) 2일 연속 막대 바 */
     .week-tbl tbody td.night-span-cell { padding:0; background:#fff; position:relative; }
     .night-grid-bg { position:absolute; inset:0; display:grid; grid-template-columns:repeat(7,1fr); pointer-events:none; z-index:0; }
     .night-grid-bg > div { border-right:1px solid #cbd5e1; } .night-grid-bg > div:last-child { border-right:none; }
     .night-grid-bg > div.today-col { background:#f8fbff; }
-    .night-tracks-layer { position:relative; z-index:1; display:grid; grid-template-columns:repeat(7,1fr); row-gap:4px; padding:6px 0; min-height:36px; align-items:center; }
-    .night-bar { margin:0 5px; padding:4px 10px; background:linear-gradient(90deg,#6d28d9,#9333ea); color:#fff; font-size:12px; font-weight:800; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 5px rgba(109,40,217,.25); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .night-tracks-layer { position:relative; z-index:1; display:grid; grid-template-columns:repeat(7,1fr); row-gap:3px; padding:5px 0; min-height:30px; align-items:center; }
+    .night-bar { margin:0 4px; padding:3px 7px; background:linear-gradient(90deg,#6d28d9,#9333ea); color:#fff; font-size:11px; font-weight:800; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; box-shadow:0 1px 4px rgba(109,40,217,.25); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .night-bar:hover { filter:brightness(1.08); }
     .night-bar.cont-left { margin-left:0; border-top-left-radius:0; border-bottom-left-radius:0; background:linear-gradient(90deg,#9333ea,#a855f7); }
     .night-bar.cont-right { margin-right:0; border-top-right-radius:0; border-bottom-right-radius:0; }
-    .night-empty-row { grid-column:1/8; text-align:center; color:#94a3b8; font-size:11px; padding:4px 0; }
+    .night-empty-row { grid-column:1/8; text-align:center; color:#94a3b8; font-size:11px; padding:3px 0; }
 
     /* 배지 색상 */
-    .pill { display:inline-block; padding:2px 6px; border-radius:5px; font-size:11px; font-weight:700; line-height:1.35; border-left:3px solid transparent; word-break:break-word; }
+    .pill { display:inline-block; padding:2px 5px; border-radius:4px; font-size:10.5px; font-weight:700; line-height:1.3; border-left:3px solid transparent; word-break:break-word; }
     .pill-dept { background:#fef3c7; color:#92400e; border-left-color:#d97706; }
     .pill-part { background:#fce7f3; color:#9d174d; border-left-color:#db2777; }
     .pill-night { background:#ede9fe; color:#5b21b6; border-left-color:#7c3aed; }
@@ -146,43 +160,46 @@
     .pill-blood { background:#e0f2fe; color:#075985; border-left-color:#0284c7; }
     .pill-early { background:#e0e7ff; color:#3730a3; border-left-color:#4f46e5; }
     .pill-ot { background:#fef9c3; color:#713f12; border-left-color:#eab308; }
-    .legend-bar { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; font-size:11px; color:var(--muted); align-items:center; }
+    .legend-bar { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; font-size:11px; color:var(--muted); align-items:center; }
 
     /* NAS & 공지 */
-    .nas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:8px; }
-    .nas-tile { display:flex; flex-direction:column; gap:4px; padding:9px 10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; color:var(--text); text-decoration:none; cursor:pointer; }
+    .nas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:7px; }
+    .nas-tile { display:flex; flex-direction:column; gap:3px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; color:var(--text); text-decoration:none; cursor:pointer; }
     .nas-tile:hover { border-color:var(--primary); background:#eff6ff; }
     .nas-tile.smb-tile { border-style:dashed; border-color:#94a3b8; }
     .nas-top { display:flex; justify-content:space-between; align-items:center; gap:4px; }
     .nas-cat { font-size:10px; font-weight:800; color:var(--primary); }
-    .nas-type { font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; background:#e2e8f0; color:#475569; }
+    .nas-type { font-size:10px; font-weight:700; padding:1px 5px; border-radius:999px; background:#e2e8f0; color:#475569; }
     .nas-type.web { background:#dbeafe; color:#1d4ed8; } .nas-type.smb { background:#fef3c7; color:#92400e; }
-    .nas-name { font-size:13px; font-weight:700; word-break:break-word; }
-    .nas-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .notice-box { background:#fffbeb; border:1px solid #fde68a; border-radius:9px; padding:10px 12px; font-size:13px; white-space:pre-wrap; line-height:1.5; min-height:54px; }
+    .nas-name { font-size:12px; font-weight:700; word-break:break-word; }
+    .nas-sub { font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .notice-box { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:9px 11px; font-size:12.5px; white-space:pre-wrap; line-height:1.45; min-height:48px; }
 
-    /* 엑셀 시트형 개인 3중 타이머 */
-    .timer-sheet-wrap { border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#e2e8f0; }
-    .timer-sheet-panel { background:#fff; padding:11px 13px; display:flex; flex-direction:column; gap:8px; border-bottom:1px solid #cbd5e1; }
+    /* 하단 우측: 50% 축소 초컴팩트 엑셀 시트형 타이머 */
+    .timer-card-compact { padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; }
+    .timer-card-compact .card-head { margin-bottom:7px; padding-bottom:6px; }
+    .timer-card-compact .card-head h2 { font-size:13px; }
+    .timer-sheet-wrap { border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#e2e8f0; }
+    .timer-sheet-panel { background:#fff; padding:8px 9px; display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #cbd5e1; }
     .timer-sheet-panel.running { background:#f0f7ff; }
     .timer-sheet-panel.ringing { background:#fef2f2; animation:timerShake .45s infinite,timerGlow .8s infinite alternate; }
-    @keyframes timerShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)} }
-    @keyframes timerGlow { from{box-shadow:inset 0 0 6px rgba(220,38,38,.35)} to{box-shadow:inset 0 0 20px rgba(220,38,38,.8)} }
-    .timer-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .timer-label-input { font-weight:700; font-size:13px !important; padding:5px 8px !important; width:140px !important; }
-    .timer-display { font-family:Consolas,monospace; font-size:25px; font-weight:800; color:#0f172a; }
+    @keyframes timerShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 75%{transform:translateX(2px)} }
+    @keyframes timerGlow { from{box-shadow:inset 0 0 5px rgba(220,38,38,.35)} to{box-shadow:inset 0 0 14px rgba(220,38,38,.8)} }
+    .timer-top { display:flex; justify-content:space-between; align-items:center; gap:5px; }
+    .timer-label-input { font-weight:700; font-size:11px !important; padding:3px 6px !important; width:92px !important; }
+    .timer-display { font-family:Consolas,monospace; font-size:19px; font-weight:800; color:#0f172a; }
     .timer-sheet-panel.running .timer-display { color:var(--primary); }
     .timer-sheet-panel.ringing .timer-display { color:var(--danger); }
-    .timer-inputs { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
-    .timer-num { width:52px !important; padding:4px 6px !important; text-align:center; font-size:12px !important; }
-    .timer-sound-sel { width:auto !important; flex:1; min-width:110px; padding:4px 6px !important; font-size:12px !important; }
-    .excel-tabs { display:flex; align-items:flex-start; gap:3px; padding:0 8px 6px; background:#e2e8f0; }
-    .excel-tab { flex:1; padding:6px 8px; font-size:11px; font-weight:700; color:#475569; background:#cbd5e1; border:1px solid #94a3b8; border-top:none; border-radius:0 0 8px 8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .excel-tab.active { background:#fff; color:#1d4ed8; font-weight:800; border-color:#cbd5e1; margin-top:-1px; padding-top:7px; box-shadow:0 2px 4px rgba(15,23,42,.08); }
+    .timer-inputs { display:flex; align-items:center; gap:3px; flex-wrap:wrap; }
+    .timer-num { width:40px !important; padding:3px 4px !important; text-align:center; font-size:11px !important; }
+    .timer-sound-sel { width:auto !important; flex:1; min-width:85px; padding:3px 4px !important; font-size:11px !important; }
+    .excel-tabs { display:flex; align-items:flex-start; gap:2px; padding:0 5px 4px; background:#e2e8f0; }
+    .excel-tab { flex:1; padding:4px 3px; font-size:10px; font-weight:700; color:#475569; background:#cbd5e1; border:1px solid #94a3b8; border-top:none; border-radius:0 0 6px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .excel-tab.active { background:#fff; color:#1d4ed8; font-weight:800; border-color:#cbd5e1; margin-top:-1px; padding-top:5px; }
     .excel-tab.tab-running { color:#1d4ed8; }
     .excel-tab.tab-ringing { background:#dc2626 !important; color:#fff !important; border-color:#991b1b !important; animation:tabPulse .7s infinite alternate; }
     @keyframes tabPulse { from{opacity:.65} to{opacity:1} }
-    .tab-time-badge { font-family:Consolas,monospace; font-size:10px; padding:1px 4px; border-radius:4px; background:#dbeafe; color:#1e40af; }
+    .tab-time-badge { font-family:Consolas,monospace; font-size:9px; padding:0 3px; border-radius:3px; background:#dbeafe; color:#1e40af; }
     .excel-tab.tab-ringing .tab-time-badge { background:#fff; color:#dc2626; }
 
     .timer-fx-overlay { position:fixed; inset:0; pointer-events:none; z-index:1800; box-shadow:inset 0 0 0 12px rgba(220,38,38,.85),inset 0 0 80px rgba(239,68,68,.45); animation:screenFlash .65s infinite alternate; }
@@ -190,7 +207,7 @@
     .timer-fx-banner { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#dc2626,#ea580c); color:#fff; padding:14px 22px; border-radius:12px; z-index:1900; box-shadow:0 16px 40px rgba(220,38,38,.45); display:flex; align-items:center; gap:14px; font-size:15px; font-weight:800; }
 
     /* 관리자 & 모달 */
-    .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%; }
+    .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
     @media (max-width:900px) { .admin-grid { grid-template-columns:1fr; } }
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.6); display:flex; justify-content:center; align-items:center; padding:12px; z-index:999; }
     .modal { background:#fff; border-radius:14px; width:98vw; height:95vh; display:flex; flex-direction:column; overflow:hidden; padding:16px 20px; box-shadow:0 20px 50px rgba(0,0,0,.28); }
@@ -199,7 +216,7 @@
     .cal-scroll-area { flex:1; overflow-y:auto; padding-right:4px; }
     .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:6px; }
     .cal-dow { text-align:center; font-size:13px; font-weight:800; color:var(--muted); padding:6px 0; background:#f8fafc; border-radius:6px; }
-    .cal-cell { border:1px solid var(--border); border-radius:8px; min-height:115px; padding:7px; font-size:12px; cursor:pointer; background:#fff; display:flex; flex-direction:column; gap:4px; }
+    .cal-cell { border:1px solid var(--border); border-radius:8px; min-height:110px; padding:7px; font-size:12px; cursor:pointer; background:#fff; display:flex; flex-direction:column; gap:4px; }
     .cal-cell:hover { border-color:var(--primary); background:#f8fafc; }
     .cal-cell.today { border:2px solid var(--primary); background:#eff6ff; }
     .cal-cell.empty { background:#f8fafc; cursor:default; border-color:transparent; }
@@ -216,7 +233,7 @@
     .tbl-52 tr.row-warn { background:#fffbeb; } .tbl-52 tr.row-over { background:#fef2f2; font-weight:700; }
     .upload-zone { border:2px dashed #94a3b8; border-radius:10px; padding:18px; text-align:center; background:#f8fafc; margin-bottom:12px; }
     .err-msg { color:var(--danger); font-size:12px; margin-top:8px; min-height:16px; font-weight:700; }
-    .hint { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+    .hint { font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45; }
     .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 10px 25px rgba(0,0,0,.25); z-index:2000; max-width:90vw; text-align:center; line-height:1.5; opacity:0; pointer-events:none; transition:opacity .2s ease; }
     .toast.show { opacity:1; }
   </style>
@@ -265,140 +282,227 @@
       </div>
     </header>
 
-    <!-- [뷰 A] 메인 대시보드 (상단 2단 + 하단 전체폭 주간 일정표) -->
+    <!-- [뷰 A] 메인 대시보드 -->
     <div id="view-dashboard" class="dashboard-wrap">
+
+      <!-- 상단 2단 영역 -->
       <div class="top-grid">
-        <!-- 좌측: 오늘 업무 진행현황 -->
-        <section class="card">
-          <div class="card-head">
-            <h2>✅ 오늘 업무 진행현황 <span id="today-label" class="badge"></span></h2>
-            <div class="row-flex">
-              <button id="btn-toggle-task-form" class="btn-primary btn-sm">➕ 입력</button>
-              <button id="btn-load-templates" class="btn-outline btn-sm">📋 고정 업무 불러오기</button>
-            </div>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-meta"><span id="progress-text">완료 0 / 0</span><span id="overdue-summary" style="color:var(--danger);"></span></div>
-            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
-          </div>
 
-          <div id="task-input-panel" class="collapsible-form hidden">
-            <div class="row-flex">
-              <input type="text" id="task-title" placeholder="업무 내용 입력 (예: 장비 일일 QC 확인)" style="flex:1;min-width:200px;">
-              <input type="time" id="task-deadline" value="15:00" style="width:125px;">
-            </div>
-            <div class="chk-section">
-              <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
-              <div id="task-primary-checks" class="chk-grid"></div>
-            </div>
-            <div class="chk-section">
-              <div class="chk-section-title t2">🔴 2차 관리자(책임자) 선택 <span style="font-weight:500;color:var(--muted);">— 20분 초과 시 1차+2차 모두 알람</span></div>
-              <div id="task-secondary-checks" class="chk-grid"></div>
-            </div>
-            <div class="row-flex" style="justify-content:flex-end;">
-              <button id="btn-cancel-task-form" class="btn-secondary btn-sm">취소</button>
-              <button id="btn-add-task" class="btn-primary btn-sm">저장</button>
-            </div>
-          </div>
+        <!-- 좌측 컬럼: 월간 업무 진행현황(기본 접힘) + 오늘 업무 진행현황 -->
+        <div class="col-stack">
 
-          <ul id="task-list" class="list"></ul>
-          <div class="hint">※ <b>1차 알람(10분 초과)</b>: 1차 체크 인원 알람 | <b>2차 알람(20분 초과)</b>: 1차 + 2차 체크 인원 모두 강력 알람</div>
-        </section>
+          <!-- 3~5. 월간 업무 진행현황 (클릭 시 펼침, 기본은 미진행 건수만 표시) -->
+          <section class="card monthly-card">
+            <div id="monthly-header-toggle" class="monthly-bar" title="클릭하여 월간 업무 목록 열기/닫기">
+              <div class="row-flex">
+                <strong style="font-size:14px;color:#1e3a8a;">📆 월간 업무 진행현황</strong>
+                <span id="monthly-month-badge" class="badge admin"></span>
+              </div>
+              <div class="row-flex">
+                <span id="monthly-status-msg" class="monthly-status-txt">진행되지 않은 업무 0건이 있습니다.</span>
+                <span id="monthly-chevron" style="font-size:12px;font-weight:800;color:#475569;">▼ 펼치기</span>
+              </div>
+            </div>
 
-        <!-- 우측: NAS + 공지 + 엑셀 시트형 개인 타이머 -->
+            <div id="monthly-body" class="monthly-body hidden">
+              <div class="row-flex" style="justify-content:space-between;margin-bottom:10px;">
+                <div class="row-flex">
+                  <button id="monthly-prev" class="btn-secondary btn-xs">◀ 이전달</button>
+                  <strong id="monthly-month-label" style="font-size:13px;min-width:80px;text-align:center;"></strong>
+                  <button id="monthly-next" class="btn-secondary btn-xs">다음달 ▶</button>
+                </div>
+                <button id="btn-toggle-monthly-form" class="btn-primary btn-xs">➕ 입력</button>
+              </div>
+
+              <!-- 월간 업무 접이식 입력창 (1차 관리자만) -->
+              <div id="monthly-input-panel" class="collapsible-form hidden">
+                <div class="row-flex">
+                  <input type="text" id="monthly-title" placeholder="월간 업무 내용 입력 (예: 월말 시약 재고 점검)" style="flex:1;min-width:180px;">
+                  <input type="date" id="monthly-due" style="width:140px;" title="목표 마감일 (선택)">
+                </div>
+                <div class="chk-section">
+                  <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 미선택 시 전체</span></div>
+                  <div id="monthly-primary-checks" class="chk-grid"></div>
+                </div>
+                <div class="row-flex" style="justify-content:flex-end;">
+                  <button id="btn-cancel-monthly-form" class="btn-secondary btn-xs">취소</button>
+                  <button id="btn-add-monthly" class="btn-primary btn-xs">저장</button>
+                </div>
+              </div>
+
+              <ul id="monthly-task-list" class="list"></ul>
+              <div class="hint">※ 체크박스를 눌러 완료하면 <b>업무를 진행한 사람의 이름</b>이 자동으로 기록됩니다.</div>
+            </div>
+          </section>
+
+          <!-- 오늘 업무 진행현황 (팀 공유) -->
+          <section class="card">
+            <div class="card-head">
+              <h2>✅ 오늘 업무 진행현황 <span id="today-label" class="badge"></span></h2>
+              <div class="row-flex">
+                <button id="btn-toggle-task-form" class="btn-primary btn-sm">➕ 입력</button>
+                <button id="btn-load-templates" class="btn-outline btn-sm">📋 고정 업무 불러오기</button>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta"><span id="progress-text">완료 0 / 0</span><span id="overdue-summary" style="color:var(--danger);"></span></div>
+              <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            </div>
+
+            <div id="task-input-panel" class="collapsible-form hidden">
+              <div class="row-flex">
+                <input type="text" id="task-title" placeholder="업무 내용 입력 (예: 장비 일일 QC 확인)" style="flex:1;min-width:180px;">
+                <input type="time" id="task-deadline" value="15:00" style="width:120px;">
+              </div>
+              <div class="chk-section">
+                <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
+                <div id="task-primary-checks" class="chk-grid"></div>
+              </div>
+              <div class="chk-section">
+                <div class="chk-section-title t2">🔴 2차 관리자(책임자) 선택 <span style="font-weight:500;color:var(--muted);">— 20분 초과 시 1차+2차 모두 알람</span></div>
+                <div id="task-secondary-checks" class="chk-grid"></div>
+              </div>
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button id="btn-cancel-task-form" class="btn-secondary btn-sm">취소</button>
+                <button id="btn-add-task" class="btn-primary btn-sm">저장</button>
+              </div>
+            </div>
+
+            <ul id="task-list" class="list"></ul>
+            <div class="hint">※ <b>1차 알람(10분 초과)</b>: 1차 체크 인원 | <b>2차 알람(20분 초과)</b>: 1차 + 2차 체크 인원 모두 알람</div>
+          </section>
+
+        </div>
+
+        <!-- 우측 컬럼: NAS + 공지 + 개인 업무 진행현황(기존 타이머 자리, 비공유) -->
         <div class="col-stack">
           <section class="card">
             <div class="card-head"><h2>📁 병원 NAS 서류 바로가기</h2><span class="badge">웹 IP · 공유폴더</span></div>
             <div id="nas-grid" class="nas-grid"></div>
             <div id="nas-empty" class="hint hidden">등록된 NAS 서류가 없습니다. [관리자 설정]에서 추가하세요.</div>
-            <div class="hint">※ <b>웹 IP</b>는 새 탭 열기, <b>공유폴더(\\IP\...)</b>는 클릭 시 경로 자동 복사</div>
           </section>
 
           <section class="card">
-            <div class="card-head"><h2>📌 팀 공지 · 인계 메모</h2><button id="btn-edit-notice" class="btn-secondary btn-sm">수정</button></div>
+            <div class="card-head"><h2>📌 팀 공지 · 인계 메모</h2><button id="btn-edit-notice" class="btn-secondary btn-xs">수정</button></div>
             <div id="notice-view" class="notice-box">등록된 공지가 없습니다.</div>
             <div id="notice-edit" class="hidden">
               <textarea id="notice-input" rows="3" placeholder="공지나 인계 사항을 입력하세요."></textarea>
-              <div class="row-flex" style="margin-top:8px;justify-content:flex-end;">
-                <button id="btn-cancel-notice" class="btn-secondary btn-sm">취소</button>
-                <button id="btn-save-notice" class="btn-primary btn-sm">저장</button>
+              <div class="row-flex" style="margin-top:6px;justify-content:flex-end;">
+                <button id="btn-cancel-notice" class="btn-secondary btn-xs">취소</button>
+                <button id="btn-save-notice" class="btn-primary btn-xs">저장</button>
               </div>
             </div>
           </section>
 
+          <!-- 2. 개인 업무 진행 체크박스 (기존 타이머 자리, 이 PC 비공유, 1차 체크자 전용) -->
           <section class="card">
-            <div class="card-head" style="margin-bottom:10px;padding-bottom:8px;">
-              <h2>⏱️ 개인 멀티 타이머</h2><span class="badge ok">이 PC 개별 저장 · 3개 동시</span>
+            <div class="card-head">
+              <h2>📝 개인 업무 진행현황 <span class="badge priv">🔒 비공유 · 이 PC 전용</span></h2>
+              <button id="btn-toggle-ptask-form" class="btn-primary btn-xs">➕ 입력</button>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta"><span id="ptask-progress-text">완료 0 / 0</span><span id="ptask-overdue-summary" style="color:var(--danger);"></span></div>
+              <div class="progress-bar"><div id="ptask-progress-fill" class="progress-fill" style="background:#7c3aed;"></div></div>
+            </div>
+
+            <div id="ptask-input-panel" class="collapsible-form hidden">
+              <div class="row-flex">
+                <input type="text" id="ptask-title" placeholder="개인 할 일 입력 (나만 보임)" style="flex:1;min-width:140px;">
+                <input type="time" id="ptask-deadline" value="15:00" style="width:112px;">
+              </div>
+              <div class="row-flex" style="justify-content:space-between;">
+                <span class="target-chip t1" id="ptask-owner-chip">1차 체크자: 본인</span>
+                <div class="row-flex">
+                  <button id="btn-cancel-ptask-form" class="btn-secondary btn-xs">취소</button>
+                  <button id="btn-add-ptask" class="btn-primary btn-xs">저장</button>
+                </div>
+              </div>
+            </div>
+
+            <ul id="ptask-list" class="list"></ul>
+            <div class="hint">※ 이 PC에만 저장되어 다른 팀원과 공유되지 않습니다. 지정 시간 <b>10분 초과 시 1차 알람</b>이 울립니다.</div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- 1. 하단 2단 영역: 좌측(축소된 주간 근무·일정 표) + 우측(50% 축소된 멀티 타이머) -->
+      <div class="bottom-grid">
+        <section class="card" id="week-schedule-card">
+          <div class="card-head">
+            <h2>
+              🗓️ 우리 파트 주간 근무·일정
+              <button id="btn-check-52h" class="btn-warn btn-xs">⏱️ 52시간 check</button>
+              <button id="btn-open-early-upload" class="btn-indigo btn-xs">📤 조출 업로드</button>
+              <span id="week-range-label" class="badge"></span>
+            </h2>
+            <div class="row-flex">
+              <button id="btn-prev-week" class="btn-secondary btn-xs">◀ 이전주</button>
+              <button id="btn-this-week" class="btn-outline btn-xs">이번주</button>
+              <button id="btn-next-week" class="btn-secondary btn-xs">다음주 ▶</button>
+              <button id="btn-reload-week" class="btn-success btn-xs">새로고침</button>
+              <button id="btn-sb-disconnect" class="btn-secondary btn-xs hidden">연동해제</button>
+            </div>
+          </div>
+
+          <div id="sb-auth-box" class="sb-auth-box">
+            <div class="sb-auth-title">🔗 근무표(geunmupyo) 최초 1회 연동 (읽기 전용)</div>
+            <div class="row-flex">
+              <input type="text" id="sb-emp-no" placeholder="사번" style="width:110px;">
+              <input type="password" id="sb-emp-pw" placeholder="geunmupyo 비밀번호" style="flex:1;min-width:130px;">
+              <button id="btn-sb-connect" class="btn-primary btn-xs">연동하기</button>
+            </div>
+            <div id="sb-auth-err" class="err-msg" style="margin-top:4px;"></div>
+          </div>
+
+          <div id="week-table-wrap" class="week-table-wrap"></div>
+
+          <div class="legend-bar">
+            <span class="pill pill-dept">과 일정</span>
+            <span class="pill pill-part">파트 일정</span>
+            <span class="pill pill-early">조출(+1h)</span>
+            <span class="pill pill-ot">연장</span>
+            <span class="pill pill-night">야간(N·2일)</span>
+            <span class="pill pill-weekend">주말</span>
+            <span class="pill pill-leave">휴가</span>
+            <span class="pill pill-half">반차</span>
+            <span class="pill pill-blood">채혈</span>
+            <span id="part-staff-count" style="margin-left:auto;font-weight:700;color:#334155;"></span>
+          </div>
+        </section>
+
+        <!-- 50% 축소된 초컴팩트 엑셀 시트형 멀티 타이머 -->
+        <section class="card timer-card-compact">
+          <div>
+            <div class="card-head">
+              <h2>⏱️ 멀티 타이머</h2>
+              <span class="badge ok" style="font-size:10px;">PC개별</span>
             </div>
             <div class="timer-sheet-wrap">
               <div id="timer-active-panel" class="timer-sheet-panel"></div>
               <div id="timer-excel-tabs" class="excel-tabs"></div>
             </div>
-            <div class="hint">※ 하단 시트 탭으로 3개 타이머를 전환합니다. 이 PC에만 저장되며 종료 시 알람음·화면 점멸이 동시 작동합니다.</div>
-          </section>
-        </div>
+          </div>
+          <div class="hint" style="font-size:10.5px;margin-top:6px;">※ 하단 시트 탭으로 3개 동시 관리 (이 PC 전용)</div>
+        </section>
       </div>
 
-      <!-- 하단 전체 폭(100%): 우리 파트 주간 근무·일정 표 -->
-      <section class="card" id="week-schedule-card">
-        <div class="card-head">
-          <h2>
-            🗓️ 우리 파트 주간 근무·일정
-            <button id="btn-check-52h" class="btn-warn btn-sm">⏱️ 52시간 check</button>
-            <button id="btn-open-early-upload" class="btn-indigo btn-sm">📤 조출 업로드</button>
-            <span id="week-range-label" class="badge"></span>
-          </h2>
-          <div class="row-flex">
-            <button id="btn-prev-week" class="btn-secondary btn-sm">◀ 이전주</button>
-            <button id="btn-this-week" class="btn-outline btn-sm">이번주</button>
-            <button id="btn-next-week" class="btn-secondary btn-sm">다음주 ▶</button>
-            <button id="btn-reload-week" class="btn-success btn-sm">새로고침</button>
-            <button id="btn-sb-disconnect" class="btn-secondary btn-sm hidden">연동해제</button>
-          </div>
-        </div>
-
-        <div id="sb-auth-box" class="sb-auth-box">
-          <div class="sb-auth-title">🔗 근무표(geunmupyo) 최초 1회 연동 — 사번과 근무표 비밀번호를 입력하세요 (읽기 전용)</div>
-          <div class="row-flex">
-            <input type="text" id="sb-emp-no" placeholder="사번 (예: 09653)" style="width:130px;">
-            <input type="password" id="sb-emp-pw" placeholder="geunmupyo 비밀번호" style="flex:1;min-width:150px;">
-            <button id="btn-sb-connect" class="btn-primary btn-sm">연동하기</button>
-          </div>
-          <div id="sb-auth-err" class="err-msg" style="margin-top:5px;"></div>
-          <div class="hint">※ 등록된 파트원 명단만 조회하며, 대시보드에서 입력한 내용은 Supabase로 전송되지 않습니다.</div>
-        </div>
-
-        <div id="week-table-wrap" class="week-table-wrap"></div>
-
-        <div class="legend-bar">
-          <span class="pill pill-dept">과 일정(날짜 옆)</span>
-          <span class="pill pill-part">파트 일정(날짜 옆)</span>
-          <span class="pill pill-early">조출(+1h)</span>
-          <span class="pill pill-ot">연장근무</span>
-          <span class="pill pill-night">야간(N · 2일 연속)</span>
-          <span class="pill pill-weekend">주말/특수</span>
-          <span class="pill pill-leave">연차/휴가</span>
-          <span class="pill pill-half">반차</span>
-          <span class="pill pill-blood">병동채혈</span>
-          <span id="part-staff-count" style="margin-left:auto;font-weight:700;color:#334155;"></span>
-        </div>
-      </section>
     </div>
 
     <!-- [뷰 B] 관리자 설정 -->
-    <div id="view-admin" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="card" style="padding:12px 18px;display:flex;justify-content:space-between;align-items:center;">
+    <div id="view-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
         <strong>⚙️ 관리자 설정 (계정 발급 · NAS 서류 · 고정 업무 템플릿)</strong>
         <button id="btn-back-board" class="btn-primary btn-sm">← 대시보드로 돌아가기</button>
       </div>
       <div class="admin-grid">
         <section class="card">
           <div class="card-head"><h2>👥 직원 계정 발급 및 관리 (근무표 조회 대상)</h2></div>
-          <div class="row-flex" style="margin-bottom:10px;">
-            <input type="text" id="new-user-id" placeholder="사번" style="flex:1;min-width:85px;">
-            <input type="text" id="new-user-name" placeholder="이름(실명)" style="flex:1;min-width:95px;">
-            <input type="text" id="new-user-pw" placeholder="비밀번호" style="flex:1;min-width:85px;">
-            <select id="new-user-role" style="width:100px;"><option value="user">일반 직원</option><option value="admin">관리자</option></select>
+          <div class="row-flex" style="margin-bottom:8px;">
+            <input type="text" id="new-user-id" placeholder="사번" style="flex:1;min-width:80px;">
+            <input type="text" id="new-user-name" placeholder="이름(실명)" style="flex:1;min-width:90px;">
+            <input type="text" id="new-user-pw" placeholder="비밀번호" style="flex:1;min-width:80px;">
+            <select id="new-user-role" style="width:95px;"><option value="user">일반 직원</option><option value="admin">관리자</option></select>
             <button id="btn-create-user" class="btn-primary btn-sm">발급</button>
           </div>
           <div id="admin-user-msg" class="hint" style="margin-bottom:8px;">※ 등록된 직원 이름과 일치하는 인원만 주간/월간 근무표·52시간 체크에 조회됩니다.</div>
@@ -408,7 +512,7 @@
         <section class="card">
           <div class="card-head"><h2>📁 병원 NAS 바로가기 관리</h2></div>
           <div class="row-flex" style="margin-bottom:8px;">
-            <input type="text" id="nas-cat" placeholder="분류 (QC, 채혈)" style="width:120px;">
+            <input type="text" id="nas-cat" placeholder="분류 (QC, 채혈)" style="width:115px;">
             <input type="text" id="nas-title" placeholder="서류/폴더 이름" style="flex:1;">
           </div>
           <div class="row-flex" style="margin-bottom:8px;">
@@ -430,7 +534,7 @@
         <div id="tpl-input-panel" class="collapsible-form hidden">
           <div class="row-flex">
             <input type="text" id="tpl-title" placeholder="매일 반복할 업무명 (예: 오전 CVR 미조치 건 확인)" style="flex:1;min-width:200px;">
-            <input type="time" id="tpl-deadline" value="10:00" style="width:125px;">
+            <input type="time" id="tpl-deadline" value="10:00" style="width:120px;">
           </div>
           <div class="chk-section">
             <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
@@ -595,17 +699,19 @@
 
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
-    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [];
+    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], monthlyTasksCache = [], personalTasksCache = [];
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+    let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
     let activeDetailDate = null, activeDetailBundle = null, editingOtId = null, editingEvId = null;
     let otMinutes = 90, parsedEarlyRows = [];
-    const localAlerted1 = new Set(), localAlerted2 = new Set();
-    let unsubs = [], clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
+    const localAlerted1 = new Set(), localAlerted2 = new Set(), localPersonalAlerted = new Set();
+    let unsubs = [], unsubMonthly = null, clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
 
     const $ = (id) => document.getElementById(id);
     const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const getTodayLocal = () => formatDate(new Date());
+    const getMonthKey = (y, m) => `${y}-${String(m+1).padStart(2,'0')}`;
     const addDays = (s, delta) => { const [y,m,d] = s.split('-').map(Number); return formatDate(new Date(y, m-1, d+delta)); };
     const formatMinutesKor = (mins) => { const h = Math.floor(mins/60), m = mins%60; return h && m ? `${h}시간 ${m}분` : h ? `${h}시간` : `${m}분`; };
     const formatHoursShort = (mins) => { const h = mins/60; return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1)}h`; };
@@ -623,9 +729,9 @@
 
     /* ================= 오디오 & 6종 알람음 ================= */
     const SOUND_OPTIONS = [
-      { id:'chime', label:'🔔 맑은 차임벨' }, { id:'beep', label:'📟 디지털 비프음' },
-      { id:'siren', label:'🚨 긴급 사이렌' }, { id:'melody', label:'🎵 부드러운 멜로디' },
-      { id:'bell', label:'🏫 학교 종소리' }, { id:'pulse', label:'⚡ 이중 펄스 알림' }
+      { id:'chime', label:'🔔 차임벨' }, { id:'beep', label:'📟 비프음' },
+      { id:'siren', label:'🚨 사이렌' }, { id:'melody', label:'🎵 멜로디' },
+      { id:'bell', label:'🏫 학교종' }, { id:'pulse', label:'⚡ 펄스음' }
     ];
     function unlockAudio() {
       try {
@@ -694,16 +800,20 @@
       currentUser = user; updateNotiBadge();
       $('login-view').classList.add('hidden'); $('app-view').classList.remove('hidden');
       $('user-label').textContent = `👤 ${user.name} (${user.role==='admin'?'관리자':'직원'})`;
+      $('ptask-owner-chip').textContent = `1차 체크자: ${user.name}`;
       if (/^\d+$/.test(user.id) && !$('sb-emp-no').value) $('sb-emp-no').value = user.id;
       $('btn-toggle-admin').classList.toggle('hidden', user.role !== 'admin');
       showMainView('dashboard');
+      loadPersonalTasks();
       startTimers(); initPersonalTimers();
-      subscribeAll(); initSupabaseAndLoadWeek();
+      subscribeAll(); subscribeMonthlyTasks();
+      initSupabaseAndLoadWeek();
     }
 
     function handleLogout() {
       localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); currentUser = null;
       unsubs.forEach(fn => fn && fn()); unsubs = [];
+      if (unsubMonthly) { unsubMonthly(); unsubMonthly = null; }
       clearInterval(clockTimer); clearInterval(overdueTimer); clearInterval(personalTimerTick); stopTimerFx();
       $('login-pw').value = ''; $('app-view').classList.add('hidden'); $('login-view').classList.remove('hidden');
     }
@@ -714,7 +824,7 @@
       $('view-admin').classList.toggle('hidden', !isAdm);
     }
 
-    /* ================= 1차/2차 체크박스 UI & 업무 알람 ================= */
+    /* ================= 체크박스 다중 선택 UI 헬퍼 ================= */
     const getNonAdminStaff = () => allUsersCache.filter(u => u.name !== '관리자' && u.id !== 'admin');
     const getUserNameById = (uid) => { const f = allUsersCache.find(u => String(u.id) === String(uid)); return f ? f.name : (uid || ''); };
     const getUserIdByName = (name) => { const f = allUsersCache.find(u => (u.name||'').trim() === (name||'').trim()); return f ? f.id : ''; };
@@ -766,8 +876,11 @@
       $(id)?.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; cb.closest('.chk-pill')?.classList.remove('checked-t1','checked-t2'); });
     }
     function populateUserControls() {
-      renderCheckboxGroup('task-primary-checks', 1, false); renderCheckboxGroup('task-secondary-checks', 2, true);
-      renderCheckboxGroup('tpl-primary-checks', 1, false); renderCheckboxGroup('tpl-secondary-checks', 2, true);
+      renderCheckboxGroup('monthly-primary-checks', 1, false);
+      renderCheckboxGroup('task-primary-checks', 1, false);
+      renderCheckboxGroup('task-secondary-checks', 2, true);
+      renderCheckboxGroup('tpl-primary-checks', 1, false);
+      renderCheckboxGroup('tpl-secondary-checks', 2, true);
       const sel = $('ot-staff-select'), staff = getNonAdminStaff();
       if (sel) {
         const prev = sel.value;
@@ -784,6 +897,137 @@
       return { pIds, pNames, sAll, sIds, sNames };
     }
 
+    /* ================= 3~5. 월간 업무 진행현황 (Firestore monthly_tasks) ================= */
+    function subscribeMonthlyTasks() {
+      if (unsubMonthly) unsubMonthly();
+      const mk = getMonthKey(mTaskYear, mTaskMonth);
+      $('monthly-month-badge').textContent = `${mTaskYear}년 ${mTaskMonth+1}월`;
+      $('monthly-month-label').textContent = `${mTaskYear}년 ${mTaskMonth+1}월`;
+      unsubMonthly = onSnapshot(query(collection(db,'monthly_tasks'), where('month','==',mk)), snap => {
+        monthlyTasksCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+        renderMonthlyTasks();
+      });
+    }
+
+    function renderMonthlyTasks() {
+      const pending = monthlyTasksCache.filter(t => !t.completed).length;
+      const statusEl = $('monthly-status-msg');
+      if (pending > 0) {
+        statusEl.textContent = `진행되지 않은 업무 ${pending}건이 있습니다.`;
+        statusEl.classList.remove('all-done');
+      } else {
+        statusEl.textContent = monthlyTasksCache.length ? '모든 월간 업무가 완료되었습니다.' : '진행되지 않은 업무 0건이 있습니다.';
+        statusEl.classList.add('all-done');
+      }
+
+      const ul = $('monthly-task-list'); ul.innerHTML = '';
+      if (!monthlyTasksCache.length) {
+        ul.innerHTML = '<li class="hint" style="padding:6px 0;">이번 달 등록된 월간 업무가 없습니다. [➕ 입력]으로 추가하세요.</li>';
+        return;
+      }
+      monthlyTasksCache.forEach(item => {
+        const { pNames } = normalizeTaskTargets(item);
+        const li = document.createElement('li');
+        li.className = `task-item ${item.completed?'done':''}`;
+        const left = document.createElement('div'); left.className = 'task-left';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
+        cb.onchange = () => {
+          const now = new Date();
+          const stamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          updateDoc(doc(db,'monthly_tasks',item.id), {
+            completed: cb.checked,
+            completedBy: cb.checked ? currentUser.name : '',
+            completedAt: cb.checked ? stamp : ''
+          });
+        };
+        const info = document.createElement('div');
+        info.innerHTML = `
+          <div class="task-title">${item.title}</div>
+          <div class="task-meta">
+            ${item.dueDate ? `<span class="task-time">~${item.dueDate.slice(5)}</span>` : ''}
+            <span class="target-chip t1">1차: ${pNames.join(', ') || '전체'}</span>
+            ${item.completed && item.completedBy ? `<span class="done-by-badge">✅ 진행자: ${item.completedBy} (${item.completedAt||''})</span>` : ''}
+          </div>`;
+        left.append(cb, info);
+
+        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
+        del.onclick = () => deleteDoc(doc(db,'monthly_tasks',item.id));
+        li.append(left, del); ul.appendChild(li);
+      });
+    }
+
+    async function addMonthlyTask() {
+      const title = $('monthly-title').value.trim(), dueDate = $('monthly-due').value;
+      if (!title) { showToast('⚠️ 월간 업무 내용을 입력하세요.'); return; }
+      const p = readCheckboxSelection('monthly-primary-checks');
+      await addDoc(collection(db,'monthly_tasks'), {
+        month: getMonthKey(mTaskYear, mTaskMonth), title, dueDate: dueDate || '',
+        primaryIds: p.ids, primaryNames: p.names,
+        completed: false, completedBy: '', completedAt: '',
+        ownerName: currentUser.name, createdAt: serverTimestamp()
+      });
+      $('monthly-title').value = ''; $('monthly-due').value = '';
+      clearCheckboxSelection('monthly-primary-checks');
+      $('monthly-input-panel').classList.add('hidden');
+      showToast('✅ 월간 업무가 등록되었습니다.');
+    }
+
+    /* ================= 2. 개인 업무 진행현황 (이 PC localStorage 전용, 비공유) ================= */
+    const getPersonalTaskKey = () => `team_cbc_personal_tasks_${currentUser?.id || 'guest'}`;
+
+    function loadPersonalTasks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getPersonalTaskKey()) || '[]');
+        const today = getTodayLocal();
+        personalTasksCache = Array.isArray(raw) ? raw.filter(t => t.date === today) : [];
+      } catch { personalTasksCache = []; }
+      personalTasksCache.sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
+      renderPersonalTasks();
+    }
+    function savePersonalTasks() {
+      localStorage.setItem(getPersonalTaskKey(), JSON.stringify(personalTasksCache));
+      renderPersonalTasks();
+    }
+    function renderPersonalTasks() {
+      const ul = $('ptask-list'); if (!ul) return; ul.innerHTML = '';
+      const total = personalTasksCache.length, done = personalTasksCache.filter(t => t.completed).length;
+      $('ptask-progress-text').textContent = `완료 ${done} / ${total} (${total?Math.round(done/total*100):0}%)`;
+      $('ptask-progress-fill').style.width = `${total?Math.round(done/total*100):0}%`;
+      if (!total) { ul.innerHTML = '<li class="hint" style="padding:6px 0;">오늘 등록된 개인 업무가 없습니다. [➕ 입력]으로 추가하세요.</li>'; return; }
+
+      personalTasksCache.forEach(item => {
+        const diff = getOverdueMinutes(item.deadline), isO1 = !item.completed && diff >= 10;
+        const li = document.createElement('li');
+        li.className = `task-item ${item.completed?'done':''} ${isO1?'overdue-1':''}`;
+        const left = document.createElement('div'); left.className = 'task-left';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
+        cb.onchange = () => {
+          item.completed = cb.checked;
+          item.completedAt = cb.checked ? new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'}) : '';
+          savePersonalTasks();
+        };
+        const tb = document.createElement('span'); tb.className = 'task-time'; tb.textContent = item.deadline || '--:--';
+        const info = document.createElement('div');
+        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${currentUser?.name||'본인'}</span>${item.completed&&item.completedAt?`<span>완료 (${item.completedAt})</span>`:''}</div>`;
+        left.append(cb, tb, info);
+
+        const right = document.createElement('div'); right.className = 'row-flex';
+        if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">+${diff}분</span>`;
+        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
+        del.onclick = () => { personalTasksCache = personalTasksCache.filter(x => x.id !== item.id); savePersonalTasks(); };
+        right.appendChild(del); li.append(left, right); ul.appendChild(li);
+      });
+    }
+    function addPersonalTask() {
+      const title = $('ptask-title').value.trim(), deadline = $('ptask-deadline').value;
+      if (!title) { showToast('⚠️ 개인 업무 내용을 입력하세요.'); return; }
+      personalTasksCache.push({ id: `pt_${Date.now()}`, date: getTodayLocal(), title, deadline, completed: false, completedAt: '' });
+      personalTasksCache.sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
+      $('ptask-title').value = ''; $('ptask-input-panel').classList.add('hidden');
+      savePersonalTasks(); showToast('✅ 개인 업무가 이 PC에 저장되었습니다.');
+    }
+
+    /* ================= 실시간 시계 & 초과 알람 (팀 1·2차 + 개인 1차) ================= */
     function startTimers() {
       clearInterval(clockTimer); clearInterval(overdueTimer);
       const tick = () => { $('live-clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour12:false }); };
@@ -796,7 +1040,7 @@
       return Math.floor((now - new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0)) / 60000);
     }
     function checkOverdueTasks() {
-      let c1 = 0, c2 = 0; const a1 = [], a2 = [], myId = String(currentUser?.id || '');
+      let c1 = 0, c2 = 0, p1 = 0; const a1 = [], a2 = [], pa1 = [], myId = String(currentUser?.id || '');
       for (const t of todayTasksCache) {
         if (t.completed) continue;
         const diff = getOverdueMinutes(t.deadline);
@@ -810,10 +1054,20 @@
           if (inP && !localAlerted1.has(t.id)) { localAlerted1.add(t.id); a1.push(`[${t.deadline}] ${t.title} (1차:${pNames.join(',')||'전체'})`); }
         }
       }
-      renderTaskList();
+      for (const pt of personalTasksCache) {
+        if (pt.completed) continue;
+        const diff = getOverdueMinutes(pt.deadline);
+        if (diff >= 10) {
+          p1++;
+          if (!localPersonalAlerted.has(pt.id)) { localPersonalAlerted.add(pt.id); pa1.push(`[${pt.deadline}] ${pt.title}`); }
+        }
+      }
+      renderTaskList(); renderPersonalTasks();
       $('overdue-summary').textContent = [c1?`⚠️ 1차 초과 ${c1}건`:'', c2?`🚨 2차 초과 ${c2}건`:''].filter(Boolean).join(' / ');
-      if (a2.length) { playBeep(2); sendDesktopNoti('🚨 [2차 알람] 업무 마감 20분 초과!', a2.join('\n')); }
-      else if (a1.length) { playBeep(1); sendDesktopNoti('⚠️ [1차 알람] 업무 마감 10분 초과', a1.join('\n')); }
+      $('ptask-overdue-summary').textContent = p1 ? `⚠️ 1차 초과 ${p1}건` : '';
+      if (a2.length) { playBeep(2); sendDesktopNoti('🚨 [2차 알람] 팀 업무 마감 20분 초과!', a2.join('\n')); }
+      else if (a1.length) { playBeep(1); sendDesktopNoti('⚠️ [1차 알람] 팀 업무 마감 10분 초과', a1.join('\n')); }
+      if (pa1.length) { playBeep(1); sendDesktopNoti('📝 [개인 1차 알람] 마감 10분 초과', pa1.join('\n')); }
     }
 
     function renderTaskList() {
@@ -821,7 +1075,7 @@
       const total = todayTasksCache.length, done = todayTasksCache.filter(t => t.completed).length;
       $('progress-text').textContent = `완료 ${done} / ${total} (${total?Math.round(done/total*100):0}%)`;
       $('progress-fill').style.width = `${total?Math.round(done/total*100):0}%`;
-      if (!total) { list.innerHTML = '<li class="hint" style="padding:10px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>'; return; }
+      if (!total) { list.innerHTML = '<li class="hint" style="padding:8px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>'; return; }
 
       todayTasksCache.forEach(item => {
         const diff = getOverdueMinutes(item.deadline), isO2 = !item.completed && diff >= 20, isO1 = !item.completed && diff >= 10 && diff < 20;
@@ -838,9 +1092,9 @@
         left.append(cb, tb, info);
 
         const right = document.createElement('div'); right.className = 'row-flex';
-        if (isO2) right.innerHTML = `<span class="overdue-tag lvl2">🚨 2차 초과 (+${diff}분)</span>`;
-        else if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">⚠️ 1차 초과 (+${diff}분)</span>`;
-        const del = document.createElement('button'); del.className = 'btn-secondary btn-sm'; del.textContent = '삭제';
+        if (isO2) right.innerHTML = `<span class="overdue-tag lvl2">🚨 2차 (+${diff}분)</span>`;
+        else if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">⚠️ 1차 (+${diff}분)</span>`;
+        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
         del.onclick = () => deleteDoc(doc(db,'tasks',item.id));
         right.appendChild(del); li.append(left, right); list.appendChild(li);
       });
@@ -877,13 +1131,13 @@
       showToast(added ? `✅ 고정 업무 ${added}건을 불러왔습니다.` : '이미 모든 고정 업무가 오늘 목록에 있습니다.');
     }
 
-    /* ================= 엑셀 시트형 개인 3중 타이머 (PC 독립) ================= */
+    /* ================= 1. 50% 축소 엑셀 시트형 개인 3중 타이머 ================= */
     let personalTimers = [], activeTimerIdx = 0;
     function loadPersonalTimersState() {
       const def = [
-        { id:0, label:'타이머 1', min:10, sec:0, sound:'chime', remaining:600, running:false, endTime:null, ringing:false },
-        { id:1, label:'타이머 2', min:30, sec:0, sound:'melody', remaining:1800, running:false, endTime:null, ringing:false },
-        { id:2, label:'타이머 3', min:60, sec:0, sound:'bell', remaining:3600, running:false, endTime:null, ringing:false }
+        { id:0, label:'타이머1', min:10, sec:0, sound:'chime', remaining:600, running:false, endTime:null, ringing:false },
+        { id:1, label:'타이머2', min:30, sec:0, sound:'melody', remaining:1800, running:false, endTime:null, ringing:false },
+        { id:2, label:'타이머3', min:60, sec:0, sound:'bell', remaining:3600, running:false, endTime:null, ringing:false }
       ];
       try {
         const s = JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY) || 'null');
@@ -945,18 +1199,18 @@
           <span class="timer-display" id="active-timer-display">${formatTimerClock(t.remaining)}</span>
         </div>
         <div class="timer-inputs">
-          <input type="number" min="0" max="999" class="timer-num" id="active-timer-min" value="${t.min}" ${t.running?'disabled':''}><span style="font-size:12px;color:var(--muted);">분</span>
-          <input type="number" min="0" max="59" class="timer-num" id="active-timer-sec" value="${t.sec}" ${t.running?'disabled':''}><span style="font-size:12px;color:var(--muted);">초</span>
+          <input type="number" min="0" max="999" class="timer-num" id="active-timer-min" value="${t.min}" ${t.running?'disabled':''}><span style="font-size:10px;color:var(--muted);">분</span>
+          <input type="number" min="0" max="59" class="timer-num" id="active-timer-sec" value="${t.sec}" ${t.running?'disabled':''}><span style="font-size:10px;color:var(--muted);">초</span>
           <select class="timer-sound-sel" id="active-timer-snd">${SOUND_OPTIONS.map(s=>`<option value="${s.id}" ${t.sound===s.id?'selected':''}>${s.label}</option>`).join('')}</select>
           <button type="button" class="btn-secondary btn-xs" id="active-timer-prev" title="미리듣기">🔊</button>
         </div>
-        <div class="row-flex" style="justify-content:flex-end;">
-          ${t.ringing?'<button type="button" class="btn-danger btn-sm" id="active-timer-stopfx">알람 끄기</button>':''}
-          <button type="button" class="${t.running?'btn-warn':'btn-primary'} btn-sm" id="active-timer-toggle">${t.running?'⏸ 일시정지':'▶ 시작'}</button>
-          <button type="button" class="btn-secondary btn-sm" id="active-timer-reset">↺ 초기화</button>
+        <div class="row-flex" style="justify-content:flex-end;gap:4px;">
+          ${t.ringing?'<button type="button" class="btn-danger btn-xs" id="active-timer-stopfx">끄기</button>':''}
+          <button type="button" class="${t.running?'btn-warn':'btn-primary'} btn-xs" id="active-timer-toggle">${t.running?'⏸ 정지':'▶ 시작'}</button>
+          <button type="button" class="btn-secondary btn-xs" id="active-timer-reset">↺</button>
         </div>`;
 
-      $('active-timer-lbl').onchange = (e) => { t.label = e.target.value.trim() || `타이머 ${t.id+1}`; savePersonalTimersState(); renderExcelTimerTabs(); };
+      $('active-timer-lbl').onchange = (e) => { t.label = e.target.value.trim() || `타이머${t.id+1}`; savePersonalTimersState(); renderExcelTimerTabs(); };
       const syncT = () => {
         t.min = Math.max(0, parseInt($('active-timer-min').value||'0',10));
         t.sec = Math.max(0, Math.min(59, parseInt($('active-timer-sec').value||'0',10)));
@@ -988,7 +1242,7 @@
       personalTimers.forEach(item => {
         const tab = document.createElement('button'); tab.type = 'button';
         tab.className = `excel-tab ${item.id===activeTimerIdx?'active':''} ${item.running?'tab-running':''} ${item.ringing?'tab-ringing':''}`;
-        const badge = item.ringing ? '<span class="tab-time-badge">🔔 종료</span>' : item.running ? `<span class="tab-time-badge" id="tab-time-${item.id}">${formatTimerClock(item.remaining)}</span>` : '';
+        const badge = item.ringing ? '<span class="tab-time-badge">종료</span>' : item.running ? `<span class="tab-time-badge" id="tab-time-${item.id}">${formatTimerClock(item.remaining)}</span>` : '';
         tab.innerHTML = `<span>${item.label}</span>${badge}`;
         tab.onclick = () => { activeTimerIdx = item.id; savePersonalTimersState(); renderExcelTimerUI(); };
         bar.appendChild(tab);
@@ -1039,7 +1293,7 @@
       const sbRows = await sbFetch('staff?select=id,name,part,active&active=eq.true');
       registeredStaffMap.clear(); registeredNamesList = [];
       sbRows.forEach(s => { const n = (s.name||'').trim(); if (nameSet.has(n)) { registeredStaffMap.set(s.id, s); registeredNamesList.push(n); } });
-      const txt = `등록 인원 ${registeredStaffMap.size}명 조회 중 (${registeredNamesList.join(', ')||'없음'})`;
+      const txt = `등록 인원 ${registeredStaffMap.size}명 (${registeredNamesList.join(', ')||'없음'})`;
       $('part-staff-count').textContent = txt; if ($('cal-staff-info')) $('cal-staff-info').textContent = txt;
     }
 
@@ -1085,7 +1339,7 @@
         if (sh.work_date === prevStr) spans.push({ startIdx:0, endIdx:0, contLeft:true, contRight:false, name, dateStr:weekDays[0].dateStr, label:`◀ N ${name} (오프)` });
         else if (idxMap.has(sh.work_date)) {
           const i = idxMap.get(sh.work_date);
-          if (i <= 5) spans.push({ startIdx:i, endIdx:i+1, contLeft:false, contRight:false, name, dateStr:sh.work_date, label:`🌙 N ${name} (야간 → 오프)` });
+          if (i <= 5) spans.push({ startIdx:i, endIdx:i+1, contLeft:false, contRight:false, name, dateStr:sh.work_date, label:`🌙 N ${name} (야간→오프)` });
           else spans.push({ startIdx:6, endIdx:6, contLeft:false, contRight:true, name, dateStr:sh.work_date, label:`🌙 N ${name} ▶` });
         }
       });
@@ -1120,7 +1374,7 @@
         <th class="${d.isToday?'today-col':''}" data-open-date="${d.dateStr}" title="클릭하여 상세 보기 및 수정">
           <div class="th-date-line">
             <span class="th-date-txt ${d.dow==='일'?'sun':d.dow==='토'?'sat':''}">${d.label}(${d.dow})</span>
-            ${d.isToday?'<span class="badge admin" style="padding:1px 6px;">오늘</span>':''}
+            ${d.isToday?'<span class="badge admin" style="padding:0 5px;font-size:10px;">오늘</span>':''}
             ${renderDateEventsInlineHTML(infos[i].dayEvents, false)}
           </div>
         </th>`).join('');
@@ -1128,11 +1382,11 @@
       const mkRow = (lbl, cls, fn) => `<tr><th class="row-label ${cls}">${lbl}</th>${currentWeekDays.map((d,i)=>`<td class="day-cell ${d.isToday?'today-col':''}" data-open-date="${d.dateStr}"><div class="cell-pills">${fn(infos[i])||'<span class="cell-empty">-</span>'}</div></td>`).join('')}</tr>`;
 
       const rowEarly = mkRow('🌅 조출', 'rl-early', info => info.earlyOts.map(o=>`<span class="pill pill-early">${o.staffName} +${formatHoursShort(o.minutes)}</span>`).join(''));
-      const rowOt = mkRow('⏰ 연장근무', 'rl-ot', info => info.manualOts.map(o=>`<span class="pill pill-ot">${o.staffName} +${formatHoursShort(o.minutes)}</span>`).join(''));
+      const rowOt = mkRow('⏰ 연장', 'rl-ot', info => info.manualOts.map(o=>`<span class="pill pill-ot">${o.staffName} +${formatHoursShort(o.minutes)}</span>`).join(''));
       const rowNight = `<tr><th class="row-label rl-night">🌙 야간(N)</th><td colspan="7" class="night-span-cell"><div class="night-grid-bg">${currentWeekDays.map(d=>`<div class="${d.isToday?'today-col':''}"></div>`).join('')}</div><div class="night-tracks-layer">${nSpans.length ? nSpans.map(sp=>`<div class="night-bar ${sp.contLeft?'cont-left':''} ${sp.contRight?'cont-right':''}" style="grid-column:${sp.startIdx+1}/${sp.endIdx+2};grid-row:${sp.track+1};" data-open-date="${sp.dateStr}">${sp.label}</div>`).join('') : '<div class="night-empty-row">해당 주 야간(N) 근무 없음</div>'}</div></td></tr>`;
-      const rowWknd = mkRow('📅 주말/특수', 'rl-weekend', info => info.weekendShifts.map(s=>`<span class="pill pill-weekend">${s.type} ${s.name}</span>`).join(''));
-      const rowLeave = mkRow('🏖️ 휴가/반차', 'rl-leave', info => info.dayLeaves.map(l=>`<span class="pill ${l.kind.includes('반차')?'pill-half':'pill-leave'}">${l.name}(${l.kind})</span>`).join(''));
-      const rowBlood = mkRow('🩸 병동채혈', 'rl-blood', info => info.bloodShifts.map(s=>`<span class="pill pill-blood">${s.name}</span>`).join(''));
+      const rowWknd = mkRow('📅 주말', 'rl-weekend', info => info.weekendShifts.map(s=>`<span class="pill pill-weekend">${s.type} ${s.name}</span>`).join(''));
+      const rowLeave = mkRow('🏖️ 휴가', 'rl-leave', info => info.dayLeaves.map(l=>`<span class="pill ${l.kind.includes('반차')?'pill-half':'pill-leave'}">${l.name}(${l.kind})</span>`).join(''));
+      const rowBlood = mkRow('🩸 채혈', 'rl-blood', info => info.bloodShifts.map(s=>`<span class="pill pill-blood">${s.name}</span>`).join(''));
 
       wrap.innerHTML = `<table class="week-tbl"><colgroup><col class="col-cat"><col><col><col><col><col><col><col></colgroup><thead><tr><th class="th-cat">구분</th>${header}</tr></thead><tbody>${rowEarly}${rowOt}${rowNight}${rowWknd}${rowLeave}${rowBlood}</tbody></table>`;
       wrap.querySelectorAll('[data-open-date]').forEach(el => { el.onclick = () => openDayDetailModal(el.getAttribute('data-open-date'), currentWeekBundle); });
@@ -1397,7 +1651,7 @@
       renderMonthlyGridCells();
     }
 
-    /* ================= Firestore 실시간 구독 (통합) ================= */
+    /* ================= Firestore 실시간 구독 ================= */
     function refreshCalendars() {
       if (currentWeekDays.length) renderWeekTableUI();
       if (!$('cal-modal').classList.contains('hidden')) renderMonthlyGridCells();
@@ -1434,7 +1688,7 @@
           }
           const li = document.createElement('li'); li.className='task-item';
           li.innerHTML = `<div style="min-width:0;"><div class="task-title"><span class="nas-type ${isSmb?'smb':'web'}">${isSmb?'공유폴더':'웹 IP'}</span> [${link.category||'공통'}] ${link.title}</div><div class="task-meta">${val}</div></div>`;
-          const del = document.createElement('button'); del.className='btn-danger btn-sm'; del.textContent='삭제'; del.onclick = () => deleteDoc(doc(db,'nas_links',link.id));
+          const del = document.createElement('button'); del.className='btn-danger btn-xs'; del.textContent='삭제'; del.onclick = () => deleteDoc(doc(db,'nas_links',link.id));
           li.appendChild(del); $('admin-nas-list').appendChild(li);
         });
       }));
@@ -1447,9 +1701,9 @@
           const li = document.createElement('li'); li.className='task-item';
           li.innerHTML = `<div class="row-flex"><span class="badge ${u.role==='admin'?'admin':''}">${u.role==='admin'?'관리자':'직원'}</span><strong>${u.name||u.id}</strong><span class="task-meta">ID:${u.id} / PW:${u.password}</span></div>`;
           const r = document.createElement('div'); r.className='row-flex';
-          const pb = document.createElement('button'); pb.className='btn-secondary btn-sm'; pb.textContent='비번변경';
+          const pb = document.createElement('button'); pb.className='btn-secondary btn-xs'; pb.textContent='비번변경';
           pb.onclick = async () => { const np = prompt(`[${u.name}] 새 비밀번호:`, u.password); if (np?.trim()) await updateDoc(doc(db,'users',u.id), { password:np.trim() }); };
-          const dbn = document.createElement('button'); dbn.className='btn-danger btn-sm'; dbn.textContent='삭제'; dbn.disabled = u.id === currentUser?.id;
+          const dbn = document.createElement('button'); dbn.className='btn-danger btn-xs'; dbn.textContent='삭제'; dbn.disabled = u.id === currentUser?.id;
           dbn.onclick = async () => { if (confirm(`[${u.name}] 계정을 삭제하시겠습니까?`)) await deleteDoc(doc(db,'users',u.id)); };
           r.append(pb, dbn); li.appendChild(r); ul.appendChild(li);
         });
@@ -1463,7 +1717,7 @@
             const sTxt = sAll ? '전체' : sNames.join(', ');
             const li = document.createElement('li'); li.className='task-item';
             li.innerHTML = `<div class="row-flex"><span class="task-time">${t.deadline}</span><span class="task-title">${t.title}</span><span class="target-chip t1">1차:${pNames.join(', ')||'전체'}</span>${sTxt?`<span class="target-chip t2">2차:${sTxt}</span>`:''}</div>`;
-            const del = document.createElement('button'); del.className='btn-danger btn-sm'; del.textContent='삭제'; del.onclick = () => deleteDoc(doc(db,'task_templates',t.id));
+            const del = document.createElement('button'); del.className='btn-danger btn-xs'; del.textContent='삭제'; del.onclick = () => deleteDoc(doc(db,'task_templates',t.id));
             li.appendChild(del); ul.appendChild(li);
           });
         }));
@@ -1500,15 +1754,36 @@
     $('btn-toggle-admin').onclick = () => showMainView('admin');
     $('btn-back-board').onclick = () => { showMainView('dashboard'); loadWeekSchedule(true); };
 
+    // 월간 업무 진행현황 토글 & 입력
+    $('monthly-header-toggle').onclick = () => {
+      const body = $('monthly-body'), open = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      $('monthly-chevron').textContent = open ? '▲ 접기' : '▼ 펼치기';
+    };
+    $('monthly-prev').onclick = () => { mTaskMonth--; if (mTaskMonth < 0) { mTaskMonth=11; mTaskYear--; } subscribeMonthlyTasks(); };
+    $('monthly-next').onclick = () => { mTaskMonth++; if (mTaskMonth > 11) { mTaskMonth=0; mTaskYear++; } subscribeMonthlyTasks(); };
+    $('btn-toggle-monthly-form').onclick = () => { const p = $('monthly-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('monthly-title').focus(); } };
+    $('btn-cancel-monthly-form').onclick = () => { $('monthly-input-panel').classList.add('hidden'); $('monthly-title').value=''; $('monthly-due').value=''; clearCheckboxSelection('monthly-primary-checks'); };
+    $('btn-add-monthly').onclick = addMonthlyTask;
+    $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTask(); };
+
+    // 오늘 업무 진행현황
     $('btn-toggle-task-form').onclick = () => { const p = $('task-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('task-title').focus(); } };
     $('btn-cancel-task-form').onclick = () => { $('task-input-panel').classList.add('hidden'); $('task-title').value=''; clearCheckboxSelection('task-primary-checks'); clearCheckboxSelection('task-secondary-checks'); };
     $('btn-add-task').onclick = addTask; $('task-title').onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
     $('btn-load-templates').onclick = loadDailyTemplates;
 
+    // 개인 업무 진행현황 (비공유)
+    $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) $('ptask-title').focus(); };
+    $('btn-cancel-ptask-form').onclick = () => { $('ptask-input-panel').classList.add('hidden'); $('ptask-title').value=''; };
+    $('btn-add-ptask').onclick = addPersonalTask; $('ptask-title').onkeydown = (e) => { if (e.key === 'Enter') addPersonalTask(); };
+
+    // 관리자 템플릿
     $('btn-toggle-tpl-form').onclick = () => { const p = $('tpl-input-panel'), open = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (open) { populateUserControls(); $('tpl-title').focus(); } };
     $('btn-cancel-tpl-form').onclick = () => { $('tpl-input-panel').classList.add('hidden'); $('tpl-title').value=''; clearCheckboxSelection('tpl-primary-checks'); clearCheckboxSelection('tpl-secondary-checks'); };
     $('btn-add-tpl').onclick = addTemplate; $('tpl-title').onkeydown = (e) => { if (e.key === 'Enter') addTemplate(); };
 
+    // 주간 근무 & 52시간 Check & 조출
     $('btn-sb-connect').onclick = connectGeunmupyo; $('sb-emp-pw').onkeydown = (e) => { if (e.key === 'Enter') connectGeunmupyo(); };
     $('btn-sb-disconnect').onclick = () => { if (confirm('근무표 연동을 해제하시겠습니까?')) { clearSbAuth(); loadWeekSchedule(true); } };
     $('btn-prev-week').onclick = () => { weekOffset--; loadWeekSchedule(false); };
@@ -1523,6 +1798,7 @@
     $('early-file-input').onchange = handleEarlyFileSelect;
     $('btn-commit-early').onclick = commitEarlyShiftUpload;
 
+    // 날짜 상세 팝업
     $('btn-toggle-ev-form').onclick = () => { const h = $('ev-edit-box').classList.contains('hidden'); resetOtForm(); resetEvForm(); if (h) { $('ev-edit-box').classList.remove('hidden'); $('ev-memo-input').focus(); } };
     $('btn-cancel-ev').onclick = resetEvForm; $('btn-save-ev').onclick = saveBoardEvent;
     $('btn-toggle-ot-form').onclick = () => { const h = $('ot-add-box').classList.contains('hidden'); resetEvForm(); resetOtForm(); if (h) { populateUserControls(); $('ot-add-box').classList.remove('hidden'); } };
