@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Team-CBC | 업무 대시보드</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Team-CBC">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -157,6 +163,9 @@
     .target-chip.t1 { background:#ffedd5; color:#9a3412; } .target-chip.t2 { background:#fee2e2; color:#991b1b; }
     .overdue-tag { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap; }
     .overdue-tag.lvl1 { color:#c2410c; background:#ffedd5; } .overdue-tag.lvl2 { color:#fff; background:#dc2626; }
+    .task-expand-bar { margin-top:7px; width:100%; padding:6px 10px; border-radius:8px; border:1px dashed var(--border-strong); background:var(--surface); color:var(--primary); font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .task-expand-bar:hover { background:var(--primary-soft); border-color:var(--primary); }
+    .task-divider { font-size:11px; font-weight:800; color:var(--muted); padding:6px 4px 2px; border-top:1px dashed var(--border-strong); margin-top:4px; display:flex; align-items:center; gap:5px; }
 
     /* 하단 고정: 15% 축소된 주간 근무·일정 표 */
     .week-card-compact { padding:9px 12px !important; }
@@ -417,6 +426,7 @@
             <div class="card-head">
               <h2>✅ 오늘 업무 진행현황 <span id="today-label" class="badge"></span></h2>
               <div class="row-flex">
+                <button id="btn-toggle-task-expand" class="btn-secondary btn-sm">▼ 펼치기</button>
                 <button id="btn-toggle-task-form" class="btn-primary btn-sm">➕ 입력</button>
                 <button id="btn-load-templates" class="btn-outline btn-sm">📋 고정 업무 불러오기</button>
               </div>
@@ -446,7 +456,8 @@
             </div>
 
             <ul id="task-list" class="list"></ul>
-            <div class="hint">※ <b>1차 알람(10분 초과)</b>: 1차 체크 인원 | <b>2차 알람(20분 초과)</b>: 1차 + 2차 체크 인원 모두 알람</div>
+            <button type="button" id="task-expand-bar" class="task-expand-bar hidden"></button>
+            <div class="hint">※ 기본 화면에서는 마감 임박 2건만 표시됩니다. <b>1차 알람(10분 초과)</b> / <b>2차 알람(20분 초과)</b></div>
           </section>
         </div>
 
@@ -832,8 +843,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
-
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, getDocs, collection, addDoc, updateDoc, deleteDoc,
@@ -860,7 +870,7 @@
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
     let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
-    let personalTasksVisible = false;
+    let personalTasksVisible = false, todayTasksExpanded = false;
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
@@ -1367,11 +1377,41 @@
 
     function renderTaskList() {
       const list = $('task-list'); list.innerHTML = '';
-      const total = todayTasksCache.length, done = todayTasksCache.filter(t => t.completed).length;
+      const expandBtn = $('btn-toggle-task-expand');
+      const expandBar = $('task-expand-bar');
+      const total = todayTasksCache.length;
+      const incomplete = todayTasksCache
+        .filter(t => !t.completed)
+        .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const completed = todayTasksCache
+        .filter(t => t.completed)
+        .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const done = completed.length;
+
       $('progress-text').textContent = `완료 ${done} / ${total} (${total?Math.round(done/total*100):0}%)`;
       $('progress-fill').style.width = `${total?Math.round(done/total*100):0}%`;
-      if (!total) { list.innerHTML = '<li class="hint" style="padding:8px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>'; return; }
-      todayTasksCache.forEach(item => {
+
+      const hiddenIncomplete = Math.max(0, incomplete.length - 2);
+      const hiddenTotal = hiddenIncomplete + done;
+
+      if (expandBtn) {
+        if (!total) {
+          expandBtn.classList.add('hidden');
+        } else {
+          expandBtn.classList.remove('hidden');
+          expandBtn.textContent = todayTasksExpanded
+            ? '▲ 접기'
+            : (hiddenTotal > 0 ? `▼ 펼치기 (+${hiddenTotal})` : '▼ 펼치기');
+        }
+      }
+
+      if (!total) {
+        if (expandBar) expandBar.classList.add('hidden');
+        list.innerHTML = '<li class="hint" style="padding:8px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>';
+        return;
+      }
+
+      const createTaskLi = (item) => {
         const diff = getOverdueMinutes(item.deadline), isO2 = !item.completed && diff >= 20, isO1 = !item.completed && diff >= 10 && diff < 20;
         const { pNames, sAll, sNames } = normalizeTaskTargets(item);
         const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''} ${isO2?'overdue-2':isO1?'overdue-1':''}`;
@@ -1389,8 +1429,45 @@
         else if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">⚠️ 1차 (+${diff}분)</span>`;
         const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
         del.onclick = () => deleteDoc(doc(db,'tasks',item.id));
-        right.appendChild(del); li.append(left, right); list.appendChild(li);
-      });
+        right.appendChild(del); li.append(left, right);
+        return li;
+      };
+
+      if (!todayTasksExpanded) {
+        // 기본 화면: 미완료 중 마감 임박 2건만 표시, 완료 항목 숨김
+        const visibleItems = incomplete.slice(0, 2);
+        if (!visibleItems.length) {
+          list.innerHTML = `<li class="hint" style="padding:8px 0;">🎉 모든 예정 업무가 완료되었습니다! (완료 ${done}건 — 펼치기를 눌러 확인하세요)</li>`;
+        } else {
+          visibleItems.forEach(item => list.appendChild(createTaskLi(item)));
+        }
+
+        if (expandBar) {
+          if (hiddenTotal > 0) {
+            const parts = [];
+            if (hiddenIncomplete > 0) parts.push(`미완료 ${hiddenIncomplete}건`);
+            if (done > 0) parts.push(`완료 ${done}건`);
+            expandBar.textContent = `▼ 전체 보기 (${parts.join(' · ')} 숨겨짐)`;
+            expandBar.classList.remove('hidden');
+          } else {
+            expandBar.classList.add('hidden');
+          }
+        }
+      } else {
+        // 펼치기 상태: 미완료 스케줄 상단 -> 완료 스케줄 하단
+        incomplete.forEach(item => list.appendChild(createTaskLi(item)));
+        if (completed.length > 0) {
+          const divLi = document.createElement('li');
+          divLi.className = 'task-divider';
+          divLi.textContent = `✅ 완료된 업무 (${completed.length}건)`;
+          list.appendChild(divLi);
+          completed.forEach(item => list.appendChild(createTaskLi(item)));
+        }
+        if (expandBar) {
+          expandBar.textContent = '▲ 접기 (마감 임박 2건만 보기)';
+          expandBar.classList.remove('hidden');
+        }
+      }
     }
 
     async function addTask() {
@@ -2195,6 +2272,9 @@
     $('btn-add-monthly').onclick = addMonthlyTaskFromBoard;
     $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTaskFromBoard(); };
 
+    const toggleTodayTasksExpand = () => { todayTasksExpanded = !todayTasksExpanded; renderTaskList(); };
+    $('btn-toggle-task-expand').onclick = toggleTodayTasksExpand;
+    $('task-expand-bar').onclick = toggleTodayTasksExpand;
     $('btn-toggle-task-form').onclick = () => { const p = $('task-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) { populateUserControls(); $('task-title').focus(); } };
     $('btn-cancel-task-form').onclick = () => { $('task-input-panel').classList.add('hidden'); $('task-title').value=''; clearCheckboxSelection('task-primary-checks'); clearCheckboxSelection('task-secondary-checks'); };
     $('btn-add-task').onclick = addTask; $('task-title').onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
@@ -2260,6 +2340,9 @@
     $('cal-prev').onclick = () => { calMonth--; if (calMonth < 0) { calMonth=11; calYear--; } renderMonthlyCalendar(); };
     $('cal-next').onclick = () => { calMonth++; if (calMonth > 11) { calMonth=0; calYear++; } renderMonthlyCalendar(); };
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
     const saved = loadSavedSession();
     if (saved) enterApp(saved);
   </script>
