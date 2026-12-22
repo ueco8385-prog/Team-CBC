@@ -162,10 +162,10 @@
     .target-chip { background:var(--surface-2); color:var(--text); padding:1px 6px; border-radius:4px; font-weight:700; }
     .target-chip.t1 { background:#ffedd5; color:#9a3412; } .target-chip.t2 { background:#fee2e2; color:#991b1b; }
     .overdue-tag { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap; }
-    .overdue-tag.lvl1 { color:#c2410c; background:#ffedd5; } .overdue-tag.lvl2 { color:#fff; background:#dc2626; }
     .task-expand-bar { margin-top:7px; width:100%; padding:6px 10px; border-radius:8px; border:1px dashed var(--border-strong); background:var(--surface); color:var(--primary); font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
     .task-expand-bar:hover { background:var(--primary-soft); border-color:var(--primary); }
     .task-divider { font-size:11px; font-weight:800; color:var(--muted); padding:6px 4px 2px; border-top:1px dashed var(--border-strong); margin-top:4px; display:flex; align-items:center; gap:5px; }
+    .overdue-tag.lvl1 { color:#c2410c; background:#ffedd5; } .overdue-tag.lvl2 { color:#fff; background:#dc2626; }
 
     /* 하단 고정: 15% 축소된 주간 근무·일정 표 */
     .week-card-compact { padding:9px 12px !important; }
@@ -236,6 +236,27 @@
     .nas-sub { font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .notice-box { background:#fffbeb; color:#451a03; border:1px solid #fde68a; border-radius:9px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; line-height:1.45; min-height:44px; }
     [data-theme="dark"] .notice-box { background:#2a2210; color:#fef3c7; border-color:#78350f; }
+    .notice-meta-line { font-size:10.5px; color:var(--muted); margin-top:5px; text-align:right; }
+    .tnotice-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:6px; }
+    .tnotice-item { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:9px; border:1.5px solid transparent; transition:background .2s,border-color .2s; }
+    .tnotice-item.unacked { background:#fce7f3; border-color:#f472b6; color:#831843; }
+    .tnotice-item.acked { background:#dcfce7; border-color:#4ade80; color:#14532d; }
+    [data-theme="dark"] .tnotice-item.unacked { background:#4a1530; border-color:#db2777; color:#fce7f3; }
+    [data-theme="dark"] .tnotice-item.acked { background:#113821; border-color:#22c55e; color:#dcfce7; }
+    .tnotice-text { font-size:12.5px; font-weight:700; white-space:pre-wrap; word-break:break-word; line-height:1.4; }
+    .tnotice-meta { font-size:10.5px; opacity:.82; margin-top:3px; display:flex; flex-wrap:wrap; gap:6px; }
+    .tnotice-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+    .btn-ack { background:#ec4899; color:#fff; } .btn-ack:hover { background:#db2777; }
+    .btn-acked { background:#16a34a; color:#fff; }
+    .timer-presets { display:flex; gap:3px; }
+    .timer-preset-btn { flex:1; padding:2.5px 2px !important; font-size:10px !important; border-radius:5px !important; background:var(--surface-2); color:var(--text); font-weight:800; }
+    .timer-preset-btn:hover { background:var(--primary-soft); color:var(--primary); }
+    .user-pw-btn { cursor:pointer; padding:3px 8px; border-radius:8px; border:1px solid transparent; transition:background .15s,border-color .15s; }
+    .user-pw-btn:hover { background:var(--primary-soft); border-color:var(--primary); color:var(--primary); }
+    .ack-list-box { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .ack-chip { padding:4px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .ack-chip.ok { background:#dcfce7; color:#166534; }
+    .ack-chip.no { background:#fee2e2; color:#991b1b; }
 
     /* 하단 우측: 15% 축소된 4중 멀티 타이머 (1·2·3번 개인 / 4번 공유) */
     .timer-card-compact { padding:9px 10px !important; display:flex; flex-direction:column; justify-content:space-between; }
@@ -354,7 +375,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <span id="user-label" style="font-size:12.5px;font-weight:700;"></span>
+        <span id="user-label" class="user-pw-btn" style="font-size:12.5px;font-weight:700;" title="클릭하여 내 비밀번호 변경"></span>
         <button id="btn-open-theme" class="btn-outline btn-sm">🎨 화면 설정</button>
         <button id="btn-open-cal" class="btn-outline btn-sm">📅 월간 캘린더</button>
         <button id="btn-test-alarm" class="btn-secondary btn-sm">🔔 알람 테스트</button>
@@ -426,6 +447,7 @@
             <div class="card-head">
               <h2>✅ 오늘 업무 진행현황 <span id="today-label" class="badge"></span></h2>
               <div class="row-flex">
+                <button id="btn-filter-my-tasks" class="btn-outline btn-sm" title="내가 1차 또는 2차 담당자인 업무만 보기">👤 내 업무만</button>
                 <button id="btn-toggle-task-expand" class="btn-secondary btn-sm">▼ 펼치기</button>
                 <button id="btn-toggle-task-form" class="btn-primary btn-sm">➕ 입력</button>
                 <button id="btn-load-templates" class="btn-outline btn-sm">📋 고정 업무 불러오기</button>
@@ -470,10 +492,36 @@
           </section>
 
           <section class="card">
-            <div class="card-head"><h2>📌 팀 공지 · 인계 메모</h2><button id="btn-edit-notice" class="btn-secondary btn-xs">수정</button></div>
-            <div id="notice-view" class="notice-box">등록된 공지가 없습니다.</div>
+            <div class="card-head">
+              <h2>📢 팀 공지 <span id="team-notice-unread-badge" class="badge err hidden"></span></h2>
+              <button id="btn-toggle-team-notice-form" class="btn-primary btn-xs" title="새 팀 공지 등록">➕</button>
+            </div>
+            <div id="team-notice-form" class="collapsible-form hidden">
+              <textarea id="team-notice-input" rows="2" placeholder="팀 공지 내용을 입력하세요."></textarea>
+              <div class="row-flex" style="justify-content:space-between;">
+                <div class="row-flex">
+                  <span style="font-size:11.5px;font-weight:700;color:var(--muted);">공지기간:</span>
+                  <select id="team-notice-duration" style="width:92px;padding:4px 6px;font-size:12px;">
+                    <option value="1d">1일</option>
+                    <option value="7d" selected>1주</option>
+                    <option value="30d">1달</option>
+                  </select>
+                </div>
+                <div class="row-flex">
+                  <button id="btn-cancel-team-notice" class="btn-secondary btn-xs">취소</button>
+                  <button id="btn-save-team-notice" class="btn-primary btn-xs">등록</button>
+                </div>
+              </div>
+            </div>
+            <ul id="team-notice-list" class="tnotice-list"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>📝 인계 메모</h2><button id="btn-edit-notice" class="btn-secondary btn-xs">수정</button></div>
+            <div id="notice-view" class="notice-box">등록된 인계 메모가 없습니다.</div>
+            <div id="notice-meta" class="notice-meta-line"></div>
             <div id="notice-edit" class="hidden">
-              <textarea id="notice-input" rows="3" placeholder="공지나 인계 사항을 입력하세요."></textarea>
+              <textarea id="notice-input" rows="3" placeholder="인계 사항을 입력하세요."></textarea>
               <div class="row-flex" style="margin-top:6px;justify-content:flex-end;">
                 <button id="btn-cancel-notice" class="btn-secondary btn-xs">취소</button>
                 <button id="btn-save-notice" class="btn-primary btn-xs">저장</button>
@@ -630,21 +678,39 @@
         </section>
       </div>
 
-      <!-- 관리자 3: 일일 고정 업무 템플릿 관리 (수정 기능 포함) -->
+      <!-- 관리자 3: 일일·주간 고정 업무 템플릿 관리 (수정 기능 포함) -->
       <section class="card">
         <div class="card-head">
-          <h2>📋 일일 고정 업무 템플릿 관리</h2>
+          <h2>📋 일일·주간 고정 업무 템플릿 관리</h2>
           <div class="row-flex">
-            <span class="hint" style="margin:0;">대시보드 [고정 업무 불러오기] 클릭 시 일괄 생성됩니다.</span>
+            <span class="hint" style="margin:0;">매일/요일지정 업무는 당일 자동 불러오기, 주 1회(요일무관) 업무는 오늘 업무 상단에 [주간]으로 표시됩니다.</span>
             <button id="btn-toggle-tpl-form" class="btn-primary btn-sm">➕ 입력</button>
           </div>
         </div>
         <div id="tpl-input-panel" class="collapsible-form hidden">
           <div id="tpl-form-mode" style="font-size:12px;font-weight:800;color:var(--primary);">➕ 새 고정 업무 템플릿 등록</div>
           <div class="row-flex">
-            <input type="text" id="tpl-title" placeholder="매일 반복할 업무명 (예: 오전 CVR 미조치 건 확인)" style="flex:1;min-width:200px;">
+            <select id="tpl-repeat-type" style="width:185px;">
+              <option value="daily">매일 (일일 고정)</option>
+              <option value="weekly_days">주간 — 요일 지정</option>
+              <option value="weekly_once">주간 — 주 1회 (요일 무관)</option>
+            </select>
+            <input type="text" id="tpl-title" placeholder="반복할 업무명 (예: 오전 CVR 미조치 건 확인)" style="flex:1;min-width:180px;">
             <input type="time" id="tpl-deadline" value="10:00" style="width:120px;">
           </div>
+          <div id="tpl-weekdays-wrap" class="chk-section hidden">
+            <div class="chk-section-title" style="color:var(--primary);">📅 수행 요일 선택 (복수 선택 가능)</div>
+            <div id="tpl-weekdays-checks" class="chk-grid">
+              <label class="chk-pill"><input type="checkbox" value="1"><span>월</span></label>
+              <label class="chk-pill"><input type="checkbox" value="2"><span>화</span></label>
+              <label class="chk-pill"><input type="checkbox" value="3"><span>수</span></label>
+              <label class="chk-pill"><input type="checkbox" value="4"><span>목</span></label>
+              <label class="chk-pill"><input type="checkbox" value="5"><span>금</span></label>
+              <label class="chk-pill"><input type="checkbox" value="6"><span>토</span></label>
+              <label class="chk-pill"><input type="checkbox" value="0"><span>일</span></label>
+            </div>
+          </div>
+          <div id="tpl-weekly-once-hint" class="hint hidden" style="margin:0;color:var(--accent);font-weight:700;">※ 주 1회(요일 무관) 업무는 해당 주(월~일) 중 언제든 1회 완료하면 주간 완료로 기록되며, 다음 주 월요일에 자동 초기화됩니다.</div>
           <div class="chk-section">
             <div class="chk-section-title t1">🟠 1차 관리자(담당자) 선택 <span style="font-weight:500;color:var(--muted);">— 10분 초과 시 알람 (미선택 시 전체)</span></div>
             <div id="tpl-primary-checks" class="chk-grid"></div>
@@ -842,8 +908,48 @@
     </div>
   </div>
 
+  <!-- 8. 관리자용 팀 공지 확인 조회 모달 -->
+  <div id="notice-ack-modal" class="modal-backdrop hidden" style="z-index:1210;">
+    <div class="modal-md">
+      <div class="card-head" style="margin-bottom:10px;">
+        <h2>🔍 팀 공지 확인 현황 조회</h2>
+        <button id="notice-ack-close" class="btn-danger btn-sm">닫기</button>
+      </div>
+      <div style="overflow-y:auto;flex:1;padding-right:4px;">
+        <div id="notice-ack-content" class="notice-box" style="margin-bottom:12px;"></div>
+        <div style="margin-bottom:12px;">
+          <strong style="font-size:13px;color:#166534;">✅ 확인 완료 (<span id="ack-done-cnt">0</span>명)</strong>
+          <div id="ack-done-list" class="ack-list-box"></div>
+        </div>
+        <div>
+          <strong style="font-size:13px;color:#991b1b;">⏳ 미확인 (<span id="ack-pending-cnt">0</span>명)</strong>
+          <div id="ack-pending-list" class="ack-list-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. 직원 본인 비밀번호 변경 모달 -->
+  <div id="pw-change-modal" class="modal-backdrop hidden" style="z-index:1220;">
+    <div class="modal-md" style="max-width:420px;">
+      <div class="card-head" style="margin-bottom:12px;">
+        <h2>🔑 내 비밀번호 변경</h2>
+        <button id="pw-change-close" class="btn-danger btn-sm">닫기</button>
+      </div>
+      <div class="form-row"><label for="pw-cur">현재 비밀번호</label><input type="password" id="pw-cur" placeholder="현재 비밀번호 입력"></div>
+      <div class="form-row"><label for="pw-new">새 비밀번호</label><input type="password" id="pw-new" placeholder="새 비밀번호 입력"></div>
+      <div class="form-row"><label for="pw-new2">새 비밀번호 확인</label><input type="password" id="pw-new2" placeholder="새 비밀번호 다시 입력"></div>
+      <div id="pw-change-err" class="err-msg"></div>
+      <div class="row-flex" style="justify-content:flex-end;margin-top:10px;">
+        <button id="btn-cancel-pw-change" class="btn-secondary btn-sm">취소</button>
+        <button id="btn-save-pw-change" class="btn-primary btn-sm">변경 저장</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
-<script type="module">
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getFirestore, doc, getDoc, setDoc, getDocs, collection, addDoc, updateDoc, deleteDoc,
@@ -869,8 +975,8 @@
 
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
-    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
-    let personalTasksVisible = false, todayTasksExpanded = false;
+    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], weeklyTaskChecksCache = [], teamNoticesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
+    let personalTasksVisible = false, todayTasksExpanded = false, onlyMyTasks = false, autoLoadCheckedToday = '';
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
@@ -884,6 +990,13 @@
     const $ = (id) => document.getElementById(id);
     const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const getTodayLocal = () => formatDate(new Date());
+    const getCurrentWeekKey = () => {
+      const now = new Date(), dow = now.getDay(), monOff = dow === 0 ? -6 : 1 - dow;
+      return formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + monOff));
+    };
+    const WEEKDAY_NAMES = ['일','월','화','수','목','금','토'];
+    const DURATION_MS = { '1d': 86400000, '7d': 7*86400000, '30d': 30*86400000 };
+    const DURATION_LABELS = { '1d': '1일', '7d': '1주', '30d': '1달' };
     const getMonthKey = (y, m) => `${y}-${String(m+1).padStart(2,'0')}`;
     const addDays = (s, delta) => { const [y,m,d] = s.split('-').map(Number); return formatDate(new Date(y, m-1, d+delta)); };
     const formatMinutesKor = (mins) => { const h = Math.floor(mins/60), m = mins%60; return h && m ? `${h}시간 ${m}분` : h ? `${h}시간` : `${m}분`; };
@@ -1007,7 +1120,7 @@
     function enterApp(user) {
       currentUser = user; updateNotiBadge();
       $('login-view').classList.add('hidden'); $('app-view').classList.remove('hidden');
-      $('user-label').textContent = `👤 ${user.name} (${user.role==='admin'?'관리자':'직원'})`;
+      $('user-label').textContent = `👤 ${user.name} (${user.role==='admin'?'관리자':'직원'}) 🔑`;
       if (/^\d+$/.test(user.id) && !$('sb-emp-no').value) $('sb-emp-no').value = user.id;
       $('btn-toggle-admin').classList.toggle('hidden', user.role !== 'admin');
       initMonthDropdowns(); setPersonalTasksVisibility(false); loadPersonalTasks();
@@ -1258,19 +1371,41 @@
       resetMtplForm();
     }
 
+    function updateTplRepeatUI() {
+      const rt = $('tpl-repeat-type')?.value || 'daily';
+      $('tpl-weekdays-wrap')?.classList.toggle('hidden', rt !== 'weekly_days');
+      $('tpl-weekly-once-hint')?.classList.toggle('hidden', rt !== 'weekly_once');
+      if ($('tpl-deadline')) $('tpl-deadline').disabled = (rt === 'weekly_once');
+    }
+    function setTplWeekdays(days = []) {
+      const set = new Set((days || []).map(Number));
+      $('tpl-weekdays-checks')?.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const on = set.has(Number(cb.value));
+        cb.checked = on; cb.closest('.chk-pill')?.classList.toggle('checked-t1', on);
+      });
+    }
+    function readTplWeekdays() {
+      return Array.from($('tpl-weekdays-checks')?.querySelectorAll('input:checked') || []).map(cb => Number(cb.value));
+    }
     function resetTplForm() {
       editingTplId = null;
       $('tpl-form-mode').textContent = '➕ 새 고정 업무 템플릿 등록'; $('btn-add-tpl').textContent = '저장';
+      $('tpl-repeat-type').value = 'daily';
       $('tpl-title').value = ''; $('tpl-deadline').value = '10:00';
+      setTplWeekdays([]); updateTplRepeatUI();
       clearCheckboxSelection('tpl-primary-checks'); clearCheckboxSelection('tpl-secondary-checks'); $('tpl-input-panel').classList.add('hidden');
     }
     async function saveDailyTemplateFromAdmin() {
-      const title = $('tpl-title').value.trim(), deadline = $('tpl-deadline').value;
+      const repeatType = $('tpl-repeat-type').value || 'daily';
+      const title = $('tpl-title').value.trim();
+      const deadline = repeatType === 'weekly_once' ? '' : $('tpl-deadline').value;
+      const weekdays = repeatType === 'weekly_days' ? readTplWeekdays() : [];
       if (!title) { showToast('⚠️ 업무명을 입력하세요.'); return; }
+      if (repeatType === 'weekly_days' && !weekdays.length) { showToast('⚠️ 요일을 최소 1개 이상 선택하세요.'); return; }
       const p = readCheckboxSelection('tpl-primary-checks'), s = readCheckboxSelection('tpl-secondary-checks');
-      const payload = { title, deadline, primaryIds:p.ids, primaryNames:p.names, secondaryAll:s.all, secondaryIds:s.ids, secondaryNames:s.names, updatedBy:currentUser.name, updatedAt:serverTimestamp() };
-      if (editingTplId) { await updateDoc(doc(db,'task_templates',editingTplId), payload); showToast('✅ 일일 고정 업무 템플릿이 수정되었습니다.'); }
-      else { await addDoc(collection(db,'task_templates'), { ...payload, createdAt:serverTimestamp() }); showToast('✅ 일일 고정 업무 템플릿 추가 완료'); }
+      const payload = { repeatType, weekdays, title, deadline, primaryIds:p.ids, primaryNames:p.names, secondaryAll:s.all, secondaryIds:s.ids, secondaryNames:s.names, updatedBy:currentUser.name, updatedAt:serverTimestamp() };
+      if (editingTplId) { await updateDoc(doc(db,'task_templates',editingTplId), payload); showToast('✅ 고정 업무 템플릿이 수정되었습니다.'); }
+      else { await addDoc(collection(db,'task_templates'), { ...payload, createdAt:serverTimestamp() }); showToast('✅ 고정 업무 템플릿 추가 완료'); }
       resetTplForm();
     }
 
@@ -1375,22 +1510,59 @@
       if (pRem.length) { playNamedSound('chime'); sendDesktopNoti('🔔 [개인 업무 리마인드]', pRem.join(', ')); }
     }
 
+    function getMergedWeeklyOnceTasks() {
+      const wk = getCurrentWeekKey();
+      const chkMap = new Map(weeklyTaskChecksCache.map(c => [c.templateId, c]));
+      return dailyTemplatesCache
+        .filter(tpl => tpl.repeatType === 'weekly_once')
+        .map(tpl => {
+          const rec = chkMap.get(tpl.id);
+          return {
+            id: `wonce_${tpl.id}`, templateId: tpl.id, weekKey: wk, isWeeklyOnce: true,
+            title: tpl.title, deadline: '',
+            primaryIds: tpl.primaryIds || [], primaryNames: tpl.primaryNames || [],
+            secondaryAll: !!tpl.secondaryAll, secondaryIds: tpl.secondaryIds || [], secondaryNames: tpl.secondaryNames || [],
+            completed: !!(rec && rec.completed), completedBy: rec?.completedBy || '', completedAt: rec?.completedAt || '',
+            ownerName: '주간업무'
+          };
+        });
+    }
+
+    function isMyTaskItem(item) {
+      const myId = String(currentUser?.id || '');
+      const { pIds, sAll, sIds } = normalizeTaskTargets(item);
+      return (!pIds.length || pIds.includes(myId) || sAll || sIds.includes(myId));
+    }
+
     function renderTaskList() {
       const list = $('task-list'); list.innerHTML = '';
       const expandBtn = $('btn-toggle-task-expand');
       const expandBar = $('task-expand-bar');
-      const total = todayTasksCache.length;
-      const incomplete = todayTasksCache
-        .filter(t => !t.completed)
-        .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
-      const completed = todayTasksCache
-        .filter(t => t.completed)
-        .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const myBtn = $('btn-filter-my-tasks');
+      if (myBtn) {
+        myBtn.className = onlyMyTasks ? 'btn-primary btn-sm' : 'btn-outline btn-sm';
+        myBtn.textContent = onlyMyTasks ? '👤 내 업무만 (ON)' : '👤 내 업무만';
+      }
+
+      const weeklyOnceAll = getMergedWeeklyOnceTasks();
+      const allCombined = [...weeklyOnceAll, ...todayTasksCache];
+      const filteredCombined = onlyMyTasks ? allCombined.filter(isMyTaskItem) : allCombined;
+
+      const totalAll = allCombined.length;
+      const doneAll = allCombined.filter(t => t.completed).length;
+      $('progress-text').textContent = `완료 ${doneAll} / ${totalAll} (${totalAll?Math.round(doneAll/totalAll*100):0}%)${onlyMyTasks ? ` · 내 업무 ${filteredCombined.length}건` : ''}`;
+      $('progress-fill').style.width = `${totalAll?Math.round(doneAll/totalAll*100):0}%`;
+
+      const incompleteWeekly = filteredCombined.filter(t => !t.completed && t.isWeeklyOnce);
+      const incompleteDaily = filteredCombined.filter(t => !t.completed && !t.isWeeklyOnce).sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const incomplete = [...incompleteWeekly, ...incompleteDaily];
+
+      const completedWeekly = filteredCombined.filter(t => t.completed && t.isWeeklyOnce);
+      const completedDaily = filteredCombined.filter(t => t.completed && !t.isWeeklyOnce).sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const completed = [...completedWeekly, ...completedDaily];
+
+      const total = filteredCombined.length;
       const done = completed.length;
-
-      $('progress-text').textContent = `완료 ${done} / ${total} (${total?Math.round(done/total*100):0}%)`;
-      $('progress-fill').style.width = `${total?Math.round(done/total*100):0}%`;
-
       const hiddenIncomplete = Math.max(0, incomplete.length - 2);
       const hiddenTotal = hiddenIncomplete + done;
 
@@ -1407,34 +1579,53 @@
 
       if (!total) {
         if (expandBar) expandBar.classList.add('hidden');
-        list.innerHTML = '<li class="hint" style="padding:8px 0;">오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.</li>';
+        list.innerHTML = `<li class="hint" style="padding:8px 0;">${onlyMyTasks ? '본인에게 배정된 오늘/주간 업무가 없습니다.' : '오늘 등록된 업무가 없습니다. [➕ 입력] 또는 [📋 고정 업무 불러오기]를 눌러주세요.'}</li>`;
         return;
       }
 
       const createTaskLi = (item) => {
-        const diff = getOverdueMinutes(item.deadline), isO2 = !item.completed && diff >= 20, isO1 = !item.completed && diff >= 10 && diff < 20;
+        const diff = item.isWeeklyOnce ? -999 : getOverdueMinutes(item.deadline);
+        const isO2 = !item.isWeeklyOnce && !item.completed && diff >= 20;
+        const isO1 = !item.isWeeklyOnce && !item.completed && diff >= 10 && diff < 20;
         const { pNames, sAll, sNames } = normalizeTaskTargets(item);
         const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''} ${isO2?'overdue-2':isO1?'overdue-1':''}`;
         const left = document.createElement('div'); left.className = 'task-left';
         const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
-        cb.onchange = () => updateDoc(doc(db,'tasks',item.id), { completed:cb.checked, completedBy:cb.checked?currentUser.name:'', completedAt:cb.checked?new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'}):'' });
+        cb.onchange = async () => {
+          const now = new Date();
+          const timeStamp = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          if (item.isWeeklyOnce) {
+            const fullStamp = `${now.getMonth()+1}/${now.getDate()} ${timeStamp}`;
+            await setDoc(doc(db, 'weekly_task_checks', `${item.weekKey}__${item.templateId}`), {
+              weekKey: item.weekKey, templateId: item.templateId, title: item.title,
+              completed: cb.checked, completedBy: cb.checked ? currentUser.name : '', completedAt: cb.checked ? fullStamp : '', updatedAt: serverTimestamp()
+            });
+          } else {
+            await updateDoc(doc(db,'tasks',item.id), { completed:cb.checked, completedBy:cb.checked?currentUser.name:'', completedAt:cb.checked?timeStamp:'' });
+          }
+        };
         const sText = sAll ? '전체' : sNames.join(', ');
         const info = document.createElement('div');
-        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${pNames.join(', ')||'전체'}</span>${sText?`<span class="target-chip t2">2차: ${sText}</span>`:''}<span>${item.completed&&item.completedBy?`완료: ${item.completedBy} (${item.completedAt||''})`:`등록: ${item.ownerName||'시스템'}`}</span></div>`;
-        const tb = document.createElement('span'); tb.className = 'task-time'; tb.textContent = item.deadline || '--:--';
+        const wkBadge = item.isWeeklyOnce ? '<span class="badge cycle" style="margin-right:4px;">주간</span>' : '';
+        info.innerHTML = `<div class="task-title">${wkBadge}${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${pNames.join(', ')||'전체'}</span>${sText?`<span class="target-chip t2">2차: ${sText}</span>`:''}<span>${item.completed&&item.completedBy?`완료: ${item.completedBy} (${item.completedAt||''})`:`등록: ${item.ownerName||'시스템'}`}</span></div>`;
+        const tb = document.createElement('span'); tb.className = 'task-time'; tb.textContent = item.isWeeklyOnce ? '주 1회' : (item.deadline || '--:--');
         left.append(cb, tb, info);
 
         const right = document.createElement('div'); right.className = 'row-flex';
         if (isO2) right.innerHTML = `<span class="overdue-tag lvl2">🚨 2차 (+${diff}분)</span>`;
         else if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">⚠️ 1차 (+${diff}분)</span>`;
-        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
-        del.onclick = () => deleteDoc(doc(db,'tasks',item.id));
-        right.appendChild(del); li.append(left, right);
+        if (!item.isWeeklyOnce) {
+          const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
+          del.onclick = () => deleteDoc(doc(db,'tasks',item.id));
+          right.appendChild(del);
+        } else {
+          right.innerHTML += '<span class="task-meta">주간템플릿</span>';
+        }
+        li.append(left, right);
         return li;
       };
 
       if (!todayTasksExpanded) {
-        // 기본 화면: 미완료 중 마감 임박 2건만 표시, 완료 항목 숨김
         const visibleItems = incomplete.slice(0, 2);
         if (!visibleItems.length) {
           list.innerHTML = `<li class="hint" style="padding:8px 0;">🎉 모든 예정 업무가 완료되었습니다! (완료 ${done}건 — 펼치기를 눌러 확인하세요)</li>`;
@@ -1454,7 +1645,6 @@
           }
         }
       } else {
-        // 펼치기 상태: 미완료 스케줄 상단 -> 완료 스케줄 하단
         incomplete.forEach(item => list.appendChild(createTaskLi(item)));
         if (completed.length > 0) {
           const divLi = document.createElement('li');
@@ -1483,22 +1673,51 @@
       $('task-input-panel').classList.add('hidden'); showToast('✅ 오늘 업무가 등록되었습니다.');
     }
 
-    async function loadDailyTemplates() {
+    function doesDailyTemplateMatchToday(tpl) {
+      const rt = tpl.repeatType || 'daily';
+      if (rt === 'daily') return true;
+      if (rt === 'weekly_days') {
+        const dow = new Date().getDay();
+        return Array.isArray(tpl.weekdays) && tpl.weekdays.map(Number).includes(dow);
+      }
+      return false;
+    }
+
+    async function loadDailyTemplates(silent = false) {
       const snap = await getDocs(collection(db,'task_templates'));
-      if (snap.empty) { alert('등록된 고정 업무 템플릿이 없습니다. [관리자 설정]에서 추가해 주세요.'); return; }
-      const existing = new Set(todayTasksCache.map(t => `${t.deadline}|${t.title}`));
+      if (snap.empty) { if (!silent) alert('등록된 고정 업무 템플릿이 없습니다. [관리자 설정]에서 추가해 주세요.'); return 0; }
+      const today = getTodayLocal();
+      const existingSnap = await getDocs(query(collection(db,'tasks'), where('date','==',today)));
+      const existing = new Set(existingSnap.docs.map(d => { const t = d.data(); return `${t.deadline||''}|${t.title||''}`; }));
       let added = 0;
       for (const d of snap.docs) {
-        const tpl = d.data(); if (existing.has(`${tpl.deadline}|${tpl.title}`)) continue;
+        const tpl = d.data();
+        if (!doesDailyTemplateMatchToday(tpl)) continue;
+        if (existing.has(`${tpl.deadline||''}|${tpl.title||''}`)) continue;
         const { pIds, pNames, sAll, sIds, sNames } = normalizeTaskTargets(tpl);
         await addDoc(collection(db,'tasks'), {
-          date:getTodayLocal(), title:tpl.title, deadline:tpl.deadline,
+          date:today, title:tpl.title, deadline:tpl.deadline,
           primaryIds:pIds, primaryNames:pNames, secondaryAll:sAll, secondaryIds:sIds, secondaryNames:sNames,
-          completed:false, ownerId:'template', ownerName:'고정업무', createdAt:serverTimestamp()
+          completed:false, ownerId:'template', ownerName:(tpl.repeatType==='weekly_days'?'주간고정':'고정업무'), createdAt:serverTimestamp()
         });
         added++;
       }
-      showToast(added ? `✅ 고정 업무 ${added}건을 불러왔습니다.` : '이미 모든 고정 업무가 오늘 목록에 있습니다.');
+      if (!silent) showToast(added ? `✅ 오늘 해당 고정 업무 ${added}건을 불러왔습니다.` : '이미 오늘 해당하는 모든 고정 업무가 목록에 있습니다.');
+      return added;
+    }
+
+    async function tryAutoLoadTodayTemplates() {
+      const today = getTodayLocal();
+      if (autoLoadCheckedToday === today) return;
+      autoLoadCheckedToday = today;
+      try {
+        const metaRef = doc(db, 'daily_meta', today);
+        const metaSnap = await getDoc(metaRef);
+        if (metaSnap.exists() && metaSnap.data().autoLoaded) return;
+        const added = await loadDailyTemplates(true);
+        await setDoc(metaRef, { autoLoaded: true, loadedBy: currentUser?.name || '', addedCount: added, loadedAt: serverTimestamp() });
+        if (added > 0) showToast(`🌅 오늘 고정 업무 ${added}건이 자동 불러오기 되었습니다.`);
+      } catch (e) { console.warn('autoLoad skip:', e); }
     }
 
     /* ================= 4중 멀티 타이머 (1·2·3번 PC개별 / 4번 전체공유) ================= */
@@ -1624,6 +1843,12 @@
           <select class="timer-sound-sel" id="active-timer-snd">${SOUND_OPTIONS.map(s=>`<option value="${s.id}" ${t.sound===s.id?'selected':''}>${s.label}</option>`).join('')}</select>
           <button type="button" class="btn-secondary btn-xs" id="active-timer-prev" title="미리듣기">🔊</button>
         </div>
+        <div class="timer-presets">
+          <button type="button" class="timer-preset-btn" data-preset-min="1">+1분</button>
+          <button type="button" class="timer-preset-btn" data-preset-min="5">+5분</button>
+          <button type="button" class="timer-preset-btn" data-preset-min="10">+10분</button>
+          <button type="button" class="timer-preset-btn" data-preset-min="30">+30분</button>
+        </div>
         <div class="row-flex" style="justify-content:flex-end;gap:4px;">
           ${t.ringing?'<button type="button" class="btn-danger btn-xs" id="active-timer-stopfx">끄기</button>':''}
           <button type="button" class="${t.running?'btn-warn':'btn-primary'} btn-xs" id="active-timer-toggle">${t.running?'⏸ 정지':'▶ 시작'}</button>
@@ -1657,6 +1882,23 @@
         if (isShared) await saveSharedTimerToFirestore({ sound: t.sound }); else saveLocalTimersOnly();
       };
       $('active-timer-prev').onclick = () => playNamedSound(t.sound);
+      panel.querySelectorAll('[data-preset-min]').forEach(btn => {
+        btn.onclick = async () => {
+          if (isShared && !(await confirmAndUnlockSharedTimer(t))) return;
+          const addM = parseInt(btn.getAttribute('data-preset-min'), 10) || 0;
+          if (t.running && t.endTime) {
+            t.endTime += addM * 60000;
+            t.remaining = Math.max(0, Math.ceil((t.endTime - Date.now()) / 1000));
+            if (isShared) await saveSharedTimerToFirestore({ endTime: t.endTime, remaining: t.remaining });
+            else { saveLocalTimersOnly(); renderExcelTimerUI(); }
+          } else {
+            t.min = Math.min(999, (parseInt(t.min, 10) || 0) + addM);
+            t.remaining = t.min * 60 + (parseInt(t.sec, 10) || 0);
+            if (isShared) await saveSharedTimerToFirestore({ min: t.min, remaining: t.remaining });
+            else { saveLocalTimersOnly(); renderExcelTimerUI(); }
+          }
+        };
+      });
 
       $('active-timer-toggle').onclick = async () => {
         unlockAudio(); if (t.ringing) await stopTimerFx();
@@ -2134,7 +2376,31 @@
       }));
       unsubs.push(onSnapshot(collection(db,'overtimes'), snap => { overtimesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); }));
       unsubs.push(onSnapshot(collection(db,'board_events'), snap => { boardEventsCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); }));
-      unsubs.push(onSnapshot(doc(db,'config','notice'), snap => { const t = snap.exists()?(snap.data().text||''):''; $('notice-view').textContent = t||'등록된 공지가 없습니다.'; $('notice-input').value = t; }));
+      unsubs.push(onSnapshot(doc(db,'config','notice'), snap => {
+        const d = snap.exists() ? snap.data() : {};
+        const t = d.text || '';
+        $('notice-view').textContent = t || '등록된 인계 메모가 없습니다.';
+        $('notice-input').value = t;
+        const metaEl = $('notice-meta');
+        if (metaEl) {
+          let atStr = '';
+          if (d.updatedAt?.toDate) {
+            const dt = d.updatedAt.toDate();
+            atStr = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+          }
+          metaEl.textContent = d.updatedBy ? `최종 수정: ${d.updatedBy}${atStr ? ` (${atStr})` : ''}` : '';
+        }
+      }));
+
+      unsubs.push(onSnapshot(collection(db,'team_notices'), snap => {
+        teamNoticesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
+        renderTeamNotices();
+      }));
+
+      unsubs.push(onSnapshot(query(collection(db,'weekly_task_checks'), where('weekKey','==',getCurrentWeekKey())), snap => {
+        weeklyTaskChecksCache = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+        renderTaskList();
+      }));
 
       unsubs.push(onSnapshot(collection(db,'nas_links'), snap => {
         const items = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.category||'').localeCompare(b.category||'') || (a.title||'').localeCompare(b.title||''));
@@ -2175,12 +2441,23 @@
         });
       }));
 
-      if (currentUser?.role === 'admin') {
-        unsubs.push(onSnapshot(collection(db,'task_templates'), snap => {
-          dailyTemplatesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.deadline||'').localeCompare(b.deadline||''));
-          renderAdminDailyTemplates();
-        }));
+      unsubs.push(onSnapshot(collection(db,'task_templates'), snap => {
+        dailyTemplatesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
+        renderTaskList();
+        if (currentUser?.role === 'admin') renderAdminDailyTemplates();
+        tryAutoLoadTodayTemplates();
+      }));
+    }
+
+    function getTplRepeatBadgeText(t) {
+      const rt = t.repeatType || 'daily';
+      if (rt === 'weekly_once') return '주 1회(요일무관)';
+      if (rt === 'weekly_days') {
+        const order = [1,2,3,4,5,6,0];
+        const names = order.filter(d => (t.weekdays||[]).map(Number).includes(d)).map(d => WEEKDAY_NAMES[d]);
+        return `매주 ${names.join('·') || '미지정'}`;
       }
+      return '매일';
     }
 
     function renderAdminDailyTemplates() {
@@ -2189,14 +2466,18 @@
       dailyTemplatesCache.forEach(t => {
         const { pIds, pNames, sAll, sIds, sNames } = normalizeTaskTargets(t);
         const sTxt = sAll ? '전체' : sNames.join(', ');
+        const rt = t.repeatType || 'daily';
         const li = document.createElement('li'); li.className='task-item';
-        li.innerHTML = `<div class="row-flex"><span class="task-time">${t.deadline}</span><span class="task-title">${t.title}</span><span class="target-chip t1">1차:${pNames.join(', ')||'전체'}</span>${sTxt?`<span class="target-chip t2">2차:${sTxt}</span>`:''}</div>`;
+        li.innerHTML = `<div class="row-flex"><span class="badge ${rt==='daily'?'admin':'cycle'}">${getTplRepeatBadgeText(t)}</span><span class="task-time">${rt==='weekly_once'?'주 1회':(t.deadline||'--:--')}</span><span class="task-title">${t.title}</span><span class="target-chip t1">1차:${pNames.join(', ')||'전체'}</span>${sTxt?`<span class="target-chip t2">2차:${sTxt}</span>`:''}</div>`;
         const btns = document.createElement('div'); btns.className = 'row-flex';
         const edit = document.createElement('button'); edit.className = 'btn-outline btn-xs'; edit.textContent = '✏️ 수정';
         edit.onclick = () => {
           editingTplId = t.id;
           $('tpl-form-mode').textContent = '✏️ 고정 업무 템플릿 수정 중';
           $('btn-add-tpl').textContent = '수정 저장';
+          $('tpl-repeat-type').value = rt;
+          setTplWeekdays(t.weekdays || []);
+          updateTplRepeatUI();
           $('tpl-title').value = t.title || ''; $('tpl-deadline').value = t.deadline || '10:00';
           populateUserControls();
           setCheckboxSelection('tpl-primary-checks', 1, { all:false, ids:pIds });
@@ -2207,6 +2488,117 @@
         del.onclick = () => { if (editingTplId === t.id) resetTplForm(); deleteDoc(doc(db,'task_templates',t.id)); };
         btns.append(edit, del); li.appendChild(btns); ul.appendChild(li);
       });
+    }
+
+    /* ================= 팀 공지 (기간 만료 · 확인 핑크/연두 · 관리자 조회) ================= */
+    function renderTeamNotices() {
+      const ul = $('team-notice-list'); if (!ul) return; ul.innerHTML = '';
+      const now = Date.now(), myId = String(currentUser?.id || '');
+      const active = teamNoticesCache.filter(n => !n.expiresAtMs || n.expiresAtMs > now);
+      const unreadCount = active.filter(n => !(n.acks && n.acks[myId])).length;
+      const badge = $('team-notice-unread-badge');
+      if (badge) {
+        if (unreadCount > 0) { badge.textContent = `미확인 ${unreadCount}`; badge.classList.remove('hidden'); }
+        else badge.classList.add('hidden');
+      }
+      if (!active.length) {
+        ul.innerHTML = '<li class="hint" style="padding:4px 0;">현재 게시 중인 팀 공지가 없습니다. 우측 상단 [➕] 버튼으로 공지를 등록하세요.</li>';
+        return;
+      }
+      active.forEach(item => {
+        const acks = item.acks || {};
+        const isAcked = !!acks[myId];
+        const exp = item.expiresAtMs ? new Date(item.expiresAtMs) : null;
+        const expTxt = exp ? `~${exp.getMonth()+1}/${exp.getDate()}` : '';
+        const li = document.createElement('li');
+        li.className = `tnotice-item ${isAcked ? 'acked' : 'unacked'}`;
+
+        const body = document.createElement('div');
+        body.style.cssText = 'flex:1;min-width:0;';
+        body.innerHTML = `<div class="tnotice-text">${item.text || ''}</div><div class="tnotice-meta"><span>작성: ${item.authorName||''}</span><span>기간: ${item.durationLabel||''} (${expTxt})</span></div>`;
+
+        const acts = document.createElement('div'); acts.className = 'tnotice-actions';
+        const ackBtn = document.createElement('button');
+        ackBtn.type = 'button';
+        ackBtn.className = `btn-xs ${isAcked ? 'btn-acked' : 'btn-ack'}`;
+        ackBtn.textContent = isAcked ? '✅ 확인됨' : '확인';
+        ackBtn.onclick = async () => {
+          if (isAcked) return;
+          const d = new Date(), stamp = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+          await updateDoc(doc(db, 'team_notices', item.id), { [`acks.${myId}`]: { name: currentUser.name, at: stamp } });
+          showToast('✅ 공지를 확인했습니다.');
+        };
+        acts.appendChild(ackBtn);
+
+        if (currentUser?.role === 'admin') {
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button'; viewBtn.className = 'btn-outline btn-xs'; viewBtn.textContent = '조회';
+          viewBtn.onclick = () => openNoticeAckModal(item.id);
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button'; delBtn.className = 'btn-secondary btn-xs'; delBtn.textContent = '삭제';
+          delBtn.onclick = () => { if (confirm('이 팀 공지를 삭제하시겠습니까?')) deleteDoc(doc(db, 'team_notices', item.id)); };
+          acts.append(viewBtn, delBtn);
+        }
+        li.append(body, acts); ul.appendChild(li);
+      });
+    }
+
+    async function addTeamNotice() {
+      const text = $('team-notice-input').value.trim();
+      const durationKey = $('team-notice-duration').value || '7d';
+      if (!text) { showToast('⚠️ 공지 내용을 입력하세요.'); return; }
+      const now = Date.now(), expiresAtMs = now + (DURATION_MS[durationKey] || DURATION_MS['7d']);
+      const d = new Date(), stamp = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      await addDoc(collection(db, 'team_notices'), {
+        text, durationKey, durationLabel: DURATION_LABELS[durationKey] || '1주',
+        authorId: currentUser.id, authorName: currentUser.name,
+        createdAt: serverTimestamp(), createdAtMs: now, expiresAtMs,
+        acks: { [String(currentUser.id)]: { name: currentUser.name, at: stamp } }
+      });
+      $('team-notice-input').value = ''; $('team-notice-form').classList.add('hidden');
+      showToast('📢 새 팀 공지가 등록되었습니다.');
+    }
+
+    function openNoticeAckModal(noticeId) {
+      const item = teamNoticesCache.find(n => n.id === noticeId); if (!item) return;
+      const acks = item.acks || {};
+      const staff = getNonAdminStaff();
+      const doneList = [], pendingList = [];
+      staff.forEach(u => {
+        const rec = acks[String(u.id)];
+        if (rec) doneList.push({ name: u.name, at: rec.at || '' });
+        else pendingList.push({ name: u.name });
+      });
+      Object.entries(acks).forEach(([uid, rec]) => {
+        if (!staff.some(u => String(u.id) === String(uid))) doneList.push({ name: rec.name || uid, at: rec.at || '' });
+      });
+      const exp = item.expiresAtMs ? new Date(item.expiresAtMs) : null;
+      $('notice-ack-content').textContent = `${item.text}
+
+— 작성: ${item.authorName || ''} | 만료: ${exp ? `${exp.getFullYear()}-${exp.getMonth()+1}-${exp.getDate()}` : ''}`;
+      $('ack-done-cnt').textContent = doneList.length;
+      $('ack-pending-cnt').textContent = pendingList.length;
+      $('ack-done-list').innerHTML = doneList.length ? doneList.map(x => `<span class="ack-chip ok">✅ ${x.name} (${x.at})</span>`).join('') : '<span class="hint">확인한 직원이 없습니다.</span>';
+      $('ack-pending-list').innerHTML = pendingList.length ? pendingList.map(x => `<span class="ack-chip no">⏳ ${x.name}</span>`).join('') : '<span class="hint" style="color:#166534;font-weight:700;">🎉 전 직원 확인 완료!</span>';
+      $('notice-ack-modal').classList.remove('hidden');
+    }
+
+    /* ================= 직원 본인 비밀번호 변경 (#6) ================= */
+    async function saveMyPasswordChange() {
+      const cur = $('pw-cur').value.trim(), nw = $('pw-new').value.trim(), nw2 = $('pw-new2').value.trim();
+      $('pw-change-err').textContent = '';
+      if (!cur || !nw || !nw2) { $('pw-change-err').textContent = '모든 항목을 입력하세요.'; return; }
+      if (nw !== nw2) { $('pw-change-err').textContent = '새 비밀번호가 일치하지 않습니다.'; return; }
+      try {
+        const ref = doc(db, 'users', String(currentUser.id));
+        const snap = await getDoc(ref);
+        if (!snap.exists()) { $('pw-change-err').textContent = '계정 정보를 찾을 수 없습니다.'; return; }
+        if (String(snap.data().password) !== cur) { $('pw-change-err').textContent = '현재 비밀번호가 일치하지 않습니다.'; return; }
+        await updateDoc(ref, { password: nw });
+        $('pw-change-modal').classList.add('hidden');
+        $('pw-cur').value = ''; $('pw-new').value = ''; $('pw-new2').value = '';
+        showToast('✅ 비밀번호가 성공적으로 변경되었습니다.');
+      } catch (e) { $('pw-change-err').textContent = `오류: ${e.message}`; }
     }
 
     function renderAdminMonthlyTemplates() {
@@ -2272,13 +2664,33 @@
     $('btn-add-monthly').onclick = addMonthlyTaskFromBoard;
     $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTaskFromBoard(); };
 
+    $('btn-filter-my-tasks').onclick = () => { onlyMyTasks = !onlyMyTasks; renderTaskList(); };
     const toggleTodayTasksExpand = () => { todayTasksExpanded = !todayTasksExpanded; renderTaskList(); };
     $('btn-toggle-task-expand').onclick = toggleTodayTasksExpand;
     $('task-expand-bar').onclick = toggleTodayTasksExpand;
+
+    // 팀 공지 & 확인 조회 모달
+    $('btn-toggle-team-notice-form').onclick = () => { const f = $('team-notice-form'), o = f.classList.contains('hidden'); f.classList.toggle('hidden'); if (o) $('team-notice-input').focus(); };
+    $('btn-cancel-team-notice').onclick = () => { $('team-notice-form').classList.add('hidden'); $('team-notice-input').value = ''; };
+    $('btn-save-team-notice').onclick = addTeamNotice;
+    $('notice-ack-close').onclick = () => $('notice-ack-modal').classList.add('hidden');
+
+    // 본인 비밀번호 변경 모달
+    $('user-label').onclick = () => { $('pw-cur').value=''; $('pw-new').value=''; $('pw-new2').value=''; $('pw-change-err').textContent=''; $('pw-change-modal').classList.remove('hidden'); $('pw-cur').focus(); };
+    $('pw-change-close').onclick = () => $('pw-change-modal').classList.add('hidden');
+    $('btn-cancel-pw-change').onclick = () => $('pw-change-modal').classList.add('hidden');
+    $('btn-save-pw-change').onclick = saveMyPasswordChange;
+    $('pw-new2').onkeydown = (e) => { if (e.key === 'Enter') saveMyPasswordChange(); };
+
+    // 템플릿 반복유형 / 요일 체크박스 스타일
+    $('tpl-repeat-type').onchange = updateTplRepeatUI;
+    $('tpl-weekdays-checks').querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.onchange = () => cb.closest('.chk-pill')?.classList.toggle('checked-t1', cb.checked);
+    });
     $('btn-toggle-task-form').onclick = () => { const p = $('task-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) { populateUserControls(); $('task-title').focus(); } };
     $('btn-cancel-task-form').onclick = () => { $('task-input-panel').classList.add('hidden'); $('task-title').value=''; clearCheckboxSelection('task-primary-checks'); clearCheckboxSelection('task-secondary-checks'); };
     $('btn-add-task').onclick = addTask; $('task-title').onkeydown = (e) => { if (e.key === 'Enter') addTask(); };
-    $('btn-load-templates').onclick = loadDailyTemplates;
+    $('btn-load-templates').onclick = () => loadDailyTemplates(false);
 
     $('btn-toggle-ptask-view').onclick = () => setPersonalTasksVisibility(!personalTasksVisible);
     $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) $('ptask-title').focus(); };
