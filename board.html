@@ -14,26 +14,45 @@
   <style>
     :root {
       --bg:#f1f5f9; --card:#ffffff; --surface:#f8fafc; --surface-2:#e2e8f0;
-      --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --border-strong:#cbd5e1;
+      --text:#0f172a; --muted:#64748b; --border:#cbd5e1; --border-strong:#94a3b8;
+      --week-day-border:#94a3b8; --week-row-border:#cbd5e1;
       --primary:#2563eb; --primary-h:#1d4ed8; --primary-soft:#eff6ff; --accent:#1e3a8a;
       --success:#16a34a; --danger:#dc2626; --warn:#d97706;
-      --card-shadow:0 4px 14px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
-      --card-border:1px solid var(--border);
+      --ring-c1:#14b8a6; --ring-c2:#0ea5e9; --ring-c3:#3b82f6;
+      --card-shadow:0 4px 14px rgba(15,23,42,.07), 0 1px 3px rgba(15,23,42,.05);
+      --card-border:1.5px solid var(--border);
       --card-pad:13px 15px; --gap:10px; --radius:13px; --top-cols:1.5fr 1fr;
     }
 
-    /* 7종 컬러 테마 */
+    /* 7종 컬러 테마 (테마별 카드·표 경계선 최적화) */
     [data-theme="dark"] {
-      --bg:#0b1120; --card:#111827; --surface:#1e293b; --surface-2:#334155;
-      --text:#f1f5f9; --muted:#94a3b8; --border:#1f2937; --border-strong:#374151;
+      --bg:#090e1a; --card:#111827; --surface:#1a2335; --surface-2:#283548;
+      --text:#f1f5f9; --muted:#94a3b8; --border:#334155; --border-strong:#475569;
+      --week-day-border:#94a3b8; --week-row-border:#334155;
       --primary:#3b82f6; --primary-h:#2563eb; --primary-soft:#172554; --accent:#93c5fd;
-      --card-shadow:0 6px 18px rgba(0,0,0,.38);
+      --card-shadow:0 8px 22px rgba(0,0,0,.48);
+      --card-border:1.5px solid #3b4d66;
     }
-    [data-theme="emerald"] { --bg:#ecfdf5; --primary:#059669; --primary-h:#047857; --primary-soft:#d1fae5; --accent:#065f46; }
-    [data-theme="violet"] { --bg:#f5f3ff; --primary:#7c3aed; --primary-h:#6d28d9; --primary-soft:#ede9fe; --accent:#4c1d95; }
-    [data-theme="amber"] { --bg:#fffbeb; --primary:#d97706; --primary-h:#b45309; --primary-soft:#fef3c7; --accent:#92400e; }
-    [data-theme="slate"] { --bg:#e2e8f0; --primary:#334155; --primary-h:#1e293b; --primary-soft:#f1f5f9; --accent:#0f172a; }
-    [data-theme="rose"] { --bg:#fff1f2; --primary:#e11d48; --primary-h:#be123c; --primary-soft:#ffe4e6; --accent:#9f1239; }
+    [data-theme="emerald"] {
+      --bg:#ecfdf5; --border:#a7f3d0; --border-strong:#34d399; --week-day-border:#34d399; --week-row-border:#a7f3d0;
+      --primary:#059669; --primary-h:#047857; --primary-soft:#d1fae5; --accent:#065f46;
+    }
+    [data-theme="violet"] {
+      --bg:#f5f3ff; --border:#ddd6fe; --border-strong:#a78bfa; --week-day-border:#a78bfa; --week-row-border:#ddd6fe;
+      --primary:#7c3aed; --primary-h:#6d28d9; --primary-soft:#ede9fe; --accent:#4c1d95;
+    }
+    [data-theme="amber"] {
+      --bg:#fffbeb; --border:#fde68a; --border-strong:#f59e0b; --week-day-border:#f59e0b; --week-row-border:#fde68a;
+      --primary:#d97706; --primary-h:#b45309; --primary-soft:#fef3c7; --accent:#92400e;
+    }
+    [data-theme="slate"] {
+      --bg:#e2e8f0; --border:#cbd5e1; --border-strong:#64748b; --week-day-border:#64748b; --week-row-border:#cbd5e1;
+      --primary:#334155; --primary-h:#1e293b; --primary-soft:#f1f5f9; --accent:#0f172a;
+    }
+    [data-theme="rose"] {
+      --bg:#fff1f2; --border:#fecdd3; --border-strong:#fb7185; --week-day-border:#fb7185; --week-row-border:#fecdd3;
+      --primary:#e11d48; --primary-h:#be123c; --primary-soft:#ffe4e6; --accent:#9f1239;
+    }
 
     /* 4종 카드 스타일 */
     [data-card="flat"] { --card-shadow:none; --card-border:1px solid var(--border-strong); }
@@ -70,7 +89,7 @@
     .topbar { flex-shrink:0; background:var(--card); border:var(--card-border); border-radius:var(--radius); padding:8px 14px; box-shadow:var(--card-shadow); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
     .brand { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
     .brand-title { font-size:16.5px; font-weight:800; color:var(--accent); letter-spacing:-.3px; }
-    .clock { font-family:Consolas,monospace; font-variant-numeric:tabular-nums; font-size:13px; font-weight:800; color:var(--primary); background:var(--primary-soft); padding:4px 9px; border-radius:8px; }
+    .clock { font-family:Consolas,monospace; font-variant-numeric:tabular-nums; font-size:18px; font-weight:900; letter-spacing:0.5px; color:var(--primary); background:var(--primary-soft); border:1.5px solid color-mix(in srgb,var(--primary) 35%,transparent); padding:4px 13px; border-radius:10px; line-height:1.2; box-shadow:0 2px 6px color-mix(in srgb,var(--primary) 14%,transparent); }
     .top-actions, .badges, .row-flex { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .badge { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; background:var(--surface-2); color:var(--muted); }
     .badge.ok { background:#dcfce7; color:#166534; }
@@ -139,29 +158,39 @@
     .chk-pill.checked-t1 { background:#ffedd5; border-color:#fb923c; color:#9a3412; }
     .chk-pill.checked-t2 { background:#fee2e2; border-color:#f87171; color:#991b1b; }
 
-    /* 업무 리스트 & Style 01 다이내믹 그라데이션 링 */
-    .today-dashboard-grid { display:grid; grid-template-columns:196px minmax(0,1fr); gap:16px; align-items:start; }
-    @media (max-width:780px) { .today-dashboard-grid { grid-template-columns:1fr; } }
-    .today-ring-col { display:flex; flex-direction:column; align-items:center; gap:9px; padding:6px 4px 2px; }
-    .ring-wrap { position:relative; width:136px; height:136px; display:flex; align-items:center; justify-content:center; }
-    .ring-svg { width:136px; height:136px; transform:rotate(-90deg); overflow:visible; }
-    .ring-track { fill:none; stroke:var(--surface-2); stroke-width:13; }
-    .ring-seg-done { fill:none; stroke:url(#cbcRingGrad); stroke-width:13; stroke-linecap:round; transition:stroke-dasharray .45s ease, stroke-dashoffset .45s ease; }
-    .ring-seg-prog { fill:none; stroke:#f59e0b; stroke-width:13; stroke-linecap:butt; transition:stroke-dasharray .45s ease, stroke-dashoffset .45s ease; }
-    .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
-    .ring-pct { font-size:26px; font-weight:900; line-height:1.05; color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:-0.8px; }
-    .ring-sub { font-size:11px; font-weight:700; color:var(--muted); margin-top:2px; }
-    .ring-stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; width:100%; }
-    .ring-stat-card { padding:5px 4px; border-radius:8px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .ring-stat-card.st-done { background:color-mix(in srgb,#0ea5e9 8%,var(--card)); border-color:color-mix(in srgb,#0ea5e9 28%,var(--border)); }
-    .ring-stat-card.st-prog { background:color-mix(in srgb,#f59e0b 10%,var(--card)); border-color:color-mix(in srgb,#f59e0b 32%,var(--border)); }
+    /* 업무 리스트 & Style 01 대형 원 그래프 + 좌측 클릭형 3단 인덱스 */
+    .today-dashboard-grid { display:grid; grid-template-columns:108px 186px minmax(0,1fr); gap:14px; align-items:center; }
+    @media (max-width:960px) { .today-dashboard-grid { grid-template-columns:104px 164px minmax(0,1fr); gap:10px; } }
+    @media (max-width:740px) { .today-dashboard-grid { grid-template-columns:1fr; } }
+    .ring-stat-col { display:flex; flex-direction:column; gap:7px; width:100%; }
+    .ring-stat-card { padding:8px 9px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); display:flex; flex-direction:column; align-items:flex-start; gap:2px; cursor:pointer; user-select:none; transition:transform .12s,border-color .15s,box-shadow .15s,background .15s; text-align:left; width:100%; }
+    .ring-stat-card:hover { transform:translateY(-1px); border-color:var(--border-strong); box-shadow:0 3px 10px rgba(15,23,42,.1); }
+    .ring-stat-card.st-done { background:color-mix(in srgb,var(--ring-c2) 9%,var(--card)); border-color:color-mix(in srgb,var(--ring-c2) 32%,var(--border)); }
+    .ring-stat-card.st-prog { background:color-mix(in srgb,#f59e0b 11%,var(--card)); border-color:color-mix(in srgb,#f59e0b 36%,var(--border)); }
     .ring-stat-card.st-wait { background:var(--surface); border-color:var(--border); }
-    .ring-stat-lbl { font-size:10px; font-weight:800; display:flex; align-items:center; gap:3px; white-space:nowrap; }
-    .ring-stat-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
-    .ring-stat-bar { width:100%; height:3.5px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
-    .ring-stat-bar-fill { height:100%; border-radius:999px; transition:width .35s ease; }
-    .ring-stat-pct { font-size:9.5px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
-    .ring-caption { font-size:11px; font-weight:700; color:var(--muted); text-align:center; }
+    .ring-stat-card.active-filter { border-width:2px !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent); }
+    .ring-stat-card.st-done.active-filter { border-color:var(--ring-c2) !important; box-shadow:0 0 0 3px color-mix(in srgb,var(--ring-c2) 25%,transparent); }
+    .ring-stat-card.st-prog.active-filter { border-color:#f59e0b !important; box-shadow:0 0 0 3px rgba(245,158,11,.28); }
+    .ring-stat-card.st-wait.active-filter { border-color:#94a3b8 !important; box-shadow:0 0 0 3px rgba(148,163,184,.25); }
+    .ring-stat-top { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:10.5px; font-weight:800; }
+    .ring-stat-lbl { display:flex; align-items:center; gap:4px; }
+    .ring-stat-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .ring-stat-num { font-size:17px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
+    .ring-stat-pct { font-size:10px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+    .today-ring-col { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+    .ring-wrap { position:relative; width:182px; height:182px; display:flex; align-items:center; justify-content:center; }
+    .ring-svg { width:182px; height:182px; transform:rotate(-90deg); overflow:visible; }
+    .ring-track { fill:none; stroke:var(--surface-2); stroke-width:17; cursor:pointer; transition:opacity .15s; }
+    .ring-seg-done { fill:none; stroke:url(#cbcRingGrad); stroke-width:17; stroke-linecap:round; cursor:pointer; transition:stroke-dasharray .45s ease, stroke-dashoffset .45s ease, stroke-width .15s; }
+    .ring-seg-prog { fill:none; stroke:#f59e0b; stroke-width:17; stroke-linecap:butt; cursor:pointer; transition:stroke-dasharray .45s ease, stroke-dashoffset .45s ease, stroke-width .15s; }
+    .ring-seg-done:hover, .ring-seg-prog:hover { stroke-width:20; }
+    .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+    .ring-pct { font-size:33px; font-weight:900; line-height:1.05; color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:-1px; }
+    .ring-sub { font-size:12px; font-weight:700; color:var(--muted); margin-top:3px; }
+    .ring-tooltip { position:absolute; pointer-events:none; z-index:30; background:rgba(15,23,42,.94); color:#f8fafc; border:1px solid rgba(148,163,184,.45); padding:5px 10px; border-radius:8px; font-size:11.5px; font-weight:800; white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.35); opacity:0; transform:translate(-50%,-115%); transition:opacity .12s ease; }
+    .ring-tooltip.show { opacity:1; }
+
     .today-list-col { display:flex; flex-direction:column; min-width:0; }
     .today-subhead { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:7px; font-size:12.5px; font-weight:800; color:var(--text); }
     .task-status-col { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:54px; padding-right:8px; border-right:1px solid var(--border); flex-shrink:0; }
@@ -208,42 +237,54 @@
     .week-card-compact .card-head h2 { font-size:13.5px; }
     .sb-auth-box { background:var(--surface); border:1px dashed var(--border-strong); border-radius:8px; padding:7px 10px; margin-bottom:6px; }
     .sb-auth-title { font-size:11.5px; font-weight:800; color:var(--accent); margin-bottom:5px; }
-    .week-table-wrap { width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; }
+    .week-table-wrap { width:100%; overflow-x:auto; border:1.5px solid var(--border-strong); border-radius:10px; }
     .week-tbl { width:100%; min-width:650px; border-collapse:collapse; table-layout:fixed; }
-    .week-tbl th, .week-tbl td { border:1px solid var(--border); padding:3px 5px; vertical-align:middle; }
+    .week-tbl th, .week-tbl td { border-top:1px solid var(--week-row-border); border-bottom:1px solid var(--week-row-border); border-left:1.5px solid var(--week-day-border); border-right:1.5px solid var(--week-day-border); padding:3px 5px; vertical-align:middle; }
     .week-tbl col.col-cat { width:68px; }
-    .week-tbl thead th { background:var(--surface); text-align:left; padding:5px 6px; cursor:pointer; border-top:none; }
+    .week-tbl thead th { background:var(--surface); text-align:left; padding:5px 6px; cursor:pointer; border-top:none; border-bottom:1.5px solid var(--border-strong); }
     .week-tbl thead th:hover { background:var(--primary-soft); }
-    .week-tbl thead th.th-cat { background:var(--surface); text-align:center; vertical-align:middle; font-size:10.5px; font-weight:800; color:var(--muted); cursor:default; }
-    .week-tbl thead th.holiday-col { background:rgba(239,68,68,.09); }
-    .week-tbl thead th.today-col { background:rgba(34,197,94,.16) !important; box-shadow:inset 0 3px 0 #16a34a; }
+    .week-tbl thead th.th-cat { background:var(--surface-2); text-align:center; vertical-align:middle; font-size:10.5px; font-weight:800; color:var(--text); cursor:default; border-left:none; }
+    .week-tbl thead th.holiday-col { background:rgba(239,68,68,.12); }
+    .week-tbl thead th.today-col { background:rgba(34,197,94,.20) !important; box-shadow:inset 0 3px 0 #16a34a; }
     .th-date-line { display:flex; align-items:center; flex-wrap:wrap; gap:3px; }
     .th-date-txt { font-size:11.5px; font-weight:800; white-space:nowrap; }
-    .th-date-txt.sun, .th-date-txt.hol { color:#dc2626; } .th-date-txt.sat { color:#2563eb; }
+    .th-date-txt.sun, .th-date-txt.hol { color:#ef4444; } .th-date-txt.sat { color:#3b82f6; }
+    [data-theme="dark"] .th-date-txt.sun, [data-theme="dark"] .th-date-txt.hol { color:#f87171; }
+    [data-theme="dark"] .th-date-txt.sat { color:#60a5fa; }
     .badge.today-green { background:#16a34a; color:#fff; padding:1px 6px; font-size:9.5px; }
 
     .week-tbl tbody th.row-label { background:var(--surface); text-align:center; vertical-align:middle; font-size:10.5px; font-weight:800; color:var(--text); padding:3px 2px; border-left:none; }
-    .week-tbl tbody th.rl-early { background:rgba(99,102,241,.07); color:#3730a3; }
-    .week-tbl tbody th.rl-ot { background:rgba(234,179,8,.09); color:#854d0e; }
-    .week-tbl tbody th.rl-night { background:rgba(139,92,246,.08); color:#5b21b6; }
-    .week-tbl tbody th.rl-weekend { background:rgba(20,184,166,.08); color:#115e59; }
-    .week-tbl tbody th.rl-leave { background:rgba(34,197,94,.08); color:#166534; }
-    .week-tbl tbody th.rl-blood { background:rgba(14,165,233,.08); color:#075985; }
+    .week-tbl tbody th.rl-early { background:rgba(99,102,241,.09); color:#3730a3; }
+    .week-tbl tbody th.rl-ot { background:rgba(234,179,8,.11); color:#854d0e; }
+    .week-tbl tbody th.rl-night { background:rgba(139,92,246,.10); color:#5b21b6; }
+    .week-tbl tbody th.rl-weekend { background:rgba(20,184,166,.10); color:#115e59; }
+    .week-tbl tbody th.rl-leave { background:rgba(34,197,94,.10); color:#166534; }
+    .week-tbl tbody th.rl-blood { background:rgba(14,165,233,.10); color:#075985; }
+    [data-theme="dark"] .week-tbl tbody th.rl-early { background:rgba(99,102,241,.18); color:#c7d2fe; }
+    [data-theme="dark"] .week-tbl tbody th.rl-ot { background:rgba(234,179,8,.18); color:#fde68a; }
+    [data-theme="dark"] .week-tbl tbody th.rl-night { background:rgba(139,92,246,.22); color:#ddd6fe; }
+    [data-theme="dark"] .week-tbl tbody th.rl-weekend { background:rgba(20,184,166,.18); color:#99f6e4; }
+    [data-theme="dark"] .week-tbl tbody th.rl-leave { background:rgba(34,197,94,.18); color:#bbf7d0; }
+    [data-theme="dark"] .week-tbl tbody th.rl-blood { background:rgba(14,165,233,.18); color:#bae6fd; }
     .week-tbl tbody td.day-cell { cursor:pointer; background:var(--card); transition:background .12s; }
     .week-tbl tbody td.day-cell:hover { background:var(--primary-soft); }
-    .week-tbl tbody td.day-cell.holiday-col { background:rgba(239,68,68,.065); }
-    .week-tbl tbody td.day-cell.today-col { background:rgba(34,197,94,.11) !important; }
+    .week-tbl tbody td.day-cell.holiday-col { background:rgba(239,68,68,.09); }
+    .week-tbl tbody td.day-cell.today-col { background:rgba(34,197,94,.13) !important; }
+    [data-theme="dark"] .week-tbl tbody td.day-cell.holiday-col { background:rgba(239,68,68,.13); }
+    [data-theme="dark"] .week-tbl tbody td.day-cell.today-col { background:rgba(34,197,94,.16) !important; }
     .cell-pills { display:flex; flex-wrap:wrap; gap:3px; align-items:center; min-height:19px; }
     .cell-empty { color:var(--border-strong); font-size:10px; user-select:none; opacity:.7; }
 
-    /* 야간(N) 2일 연속 막대 바 */
+    /* 야간(N) 2일 연속 막대 바 (세로 날짜 경계선 위를 완전히 덮어 다일 일정 내부 경계 숨김) */
     .week-tbl tbody td.night-span-cell { padding:0; background:var(--card); position:relative; }
     .night-grid-bg { position:absolute; inset:0; display:grid; grid-template-columns:repeat(7,1fr); pointer-events:none; z-index:0; }
-    .night-grid-bg > div { border-right:1px solid var(--border); } .night-grid-bg > div:last-child { border-right:none; }
-    .night-grid-bg > div.holiday-col { background:rgba(239,68,68,.065); }
-    .night-grid-bg > div.today-col { background:rgba(34,197,94,.11) !important; }
-    .night-tracks-layer { position:relative; z-index:1; display:grid; grid-template-columns:repeat(7,1fr); row-gap:2px; padding:3px 0; min-height:24px; align-items:center; }
-    .night-bar { margin:0 4px; padding:2.5px 8px; background:linear-gradient(90deg,#7c3aed,#a855f7); color:#fff; font-size:10.5px; font-weight:800; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px; box-shadow:0 2px 6px rgba(124,58,237,.32); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .night-grid-bg > div { border-right:1.5px solid var(--week-day-border); } .night-grid-bg > div:last-child { border-right:none; }
+    .night-grid-bg > div.holiday-col { background:rgba(239,68,68,.09); }
+    .night-grid-bg > div.today-col { background:rgba(34,197,94,.13) !important; }
+    [data-theme="dark"] .night-grid-bg > div.holiday-col { background:rgba(239,68,68,.13); }
+    [data-theme="dark"] .night-grid-bg > div.today-col { background:rgba(34,197,94,.16) !important; }
+    .night-tracks-layer { position:relative; z-index:2; display:grid; grid-template-columns:repeat(7,1fr); row-gap:2px; padding:3px 0; min-height:24px; align-items:center; }
+    .night-bar { position:relative; z-index:3; margin:0 4px; padding:2.5px 8px; background:linear-gradient(90deg,#7c3aed,#a855f7); color:#fff; font-size:10.5px; font-weight:800; border-radius:999px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px; box-shadow:0 2px 6px rgba(124,58,237,.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .night-bar:hover { filter:brightness(1.08); }
     .night-bar.cont-left { margin-left:0; border-top-left-radius:0; border-bottom-left-radius:0; background:linear-gradient(90deg,#9333ea,#c084fc); }
     .night-bar.cont-right { margin-right:0; border-top-right-radius:0; border-bottom-right-radius:0; }
@@ -272,7 +313,7 @@
     .nas-type.web { background:#dbeafe; color:#1d4ed8; } .nas-type.smb { background:#fef3c7; color:#92400e; }
     .nas-name { font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .notice-box { background:linear-gradient(180deg,#fffef5,#fefce8); color:#451a03; border:1px solid #fde68a; border-left:4px solid #f59e0b; border-radius:10px; padding:10px 12px; font-size:12.5px; white-space:pre-wrap; line-height:1.5; min-height:48px; box-shadow:inset 0 -1px 0 rgba(217,119,6,.08); }
-    [data-theme="dark"] .notice-box { background:#2a2210; color:#fef3c7; border-color:#78350f; border-left-color:#f59e0b; }
+    [data-theme="dark"] .notice-box { background:#231b0e !important; color:#fef3c7; border-color:#78350f; border-left:4px solid #d97706; box-shadow:none; }
     .notice-meta-line { font-size:10.5px; color:var(--muted); margin-top:5px; text-align:right; }
     .private-mask { background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 88%,var(--primary-soft)),var(--surface)); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:11px; padding:16px 12px; text-align:center; font-size:12px; font-weight:700; color:var(--muted); line-height:1.6; display:flex; flex-direction:column; align-items:center; gap:6px; }
     .private-lock-circle { width:34px; height:34px; border-radius:50%; background:var(--card); border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:16px; box-shadow:0 2px 6px rgba(15,23,42,.08); }
@@ -327,7 +368,11 @@
     .timer-ring-bg { fill:none; stroke:var(--surface-2); stroke-width:6; }
     .timer-ring-fg { fill:none; stroke:url(#cbcTimerGrad); stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset .3s linear; }
     .timer-sheet-panel.shared-mode .timer-ring-fg { stroke:#f59e0b; }
-    .timer-sheet-panel.ringing .timer-ring-fg { stroke:#dc2626; }
+    .timer-sheet-panel.warning-10s .timer-ring-fg { stroke:#ef4444 !important; }
+    .timer-sheet-panel.warning-10s .timer-ring-val { color:#ef4444 !important; animation:warnBlink .55s infinite alternate; }
+    .timer-sheet-panel.warning-10s { border-color:#ef4444 !important; }
+    @keyframes warnBlink { from{opacity:.65;transform:scale(.97)} to{opacity:1;transform:scale(1.04)} }
+    .timer-sheet-panel.ringing .timer-ring-fg { stroke:#dc2626 !important; }
     .timer-ring-val { position:absolute; font-family:Consolas,monospace; font-size:13px; font-weight:900; color:var(--text); font-variant-numeric:tabular-nums; }
     .timer-sheet-panel.running .timer-ring-val { color:var(--primary); }
     .timer-sheet-panel.shared-mode.running .timer-ring-val { color:#b45309; }
@@ -524,45 +569,43 @@
             </div>
 
             <div class="today-dashboard-grid">
-              <!-- 좌측: Style 01 다이내믹 그라데이션 링 -->
+              <!-- 좌측: 클릭 필터형 상태 인덱스 (세로 3단) -->
+              <div class="ring-stat-col">
+                <button type="button" id="stat-card-done" class="ring-stat-card st-done" title="클릭하여 완료된 업무만 필터링">
+                  <div class="ring-stat-top" style="color:var(--ring-c2);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:var(--ring-c2);"></span>완료</span><span id="stat-done-pct" class="ring-stat-pct">0%</span></div>
+                  <div id="stat-done-cnt" class="ring-stat-num" style="color:var(--ring-c2);">0건</div>
+                </button>
+                <button type="button" id="stat-card-prog" class="ring-stat-card st-prog" title="클릭하여 진행중(시간초과) 업무만 필터링">
+                  <div class="ring-stat-top" style="color:#f59e0b;"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#f59e0b;"></span>진행</span><span id="stat-prog-pct" class="ring-stat-pct">0%</span></div>
+                  <div id="stat-prog-cnt" class="ring-stat-num" style="color:#f59e0b;">0건</div>
+                </button>
+                <button type="button" id="stat-card-wait" class="ring-stat-card st-wait" title="클릭하여 대기 업무만 필터링">
+                  <div class="ring-stat-top" style="color:var(--muted);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#94a3b8;"></span>대기</span><span id="stat-wait-pct" class="ring-stat-pct">0%</span></div>
+                  <div id="stat-wait-cnt" class="ring-stat-num" style="color:var(--text);">0건</div>
+                </button>
+              </div>
+
+              <!-- 중앙: 최대화된 다이내믹 그라데이션 원 그래프 + 호버 툴팁 -->
               <div class="today-ring-col">
-                <div class="ring-wrap">
-                  <svg class="ring-svg" viewBox="0 0 160 160">
+                <div class="ring-wrap" id="today-ring-wrap">
+                  <svg class="ring-svg" viewBox="0 0 180 180">
                     <defs>
                       <linearGradient id="cbcRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#14b8a6"/>
-                        <stop offset="55%" stop-color="#0ea5e9"/>
-                        <stop offset="100%" stop-color="#3b82f6"/>
+                        <stop id="ring-grad-s1" offset="0%" stop-color="#14b8a6"/>
+                        <stop id="ring-grad-s2" offset="55%" stop-color="#0ea5e9"/>
+                        <stop id="ring-grad-s3" offset="100%" stop-color="#3b82f6"/>
                       </linearGradient>
                     </defs>
-                    <circle class="ring-track" cx="80" cy="80" r="64"/>
-                    <circle id="ring-seg-prog" class="ring-seg-prog" cx="80" cy="80" r="64" stroke-dasharray="0 402.12" stroke-dashoffset="0"/>
-                    <circle id="ring-seg-done" class="ring-seg-done" cx="80" cy="80" r="64" stroke-dasharray="0 402.12" stroke-dashoffset="0"/>
+                    <circle id="ring-track" class="ring-track" cx="90" cy="90" r="74"/>
+                    <circle id="ring-seg-prog" class="ring-seg-prog" cx="90" cy="90" r="74" stroke-dasharray="0 464.96" stroke-dashoffset="0"/>
+                    <circle id="ring-seg-done" class="ring-seg-done" cx="90" cy="90" r="74" stroke-dasharray="0 464.96" stroke-dashoffset="0"/>
                   </svg>
                   <div class="ring-center">
                     <span id="ring-pct" class="ring-pct">0%</span>
                     <span id="ring-sub" class="ring-sub">0 / 0 완료</span>
                   </div>
+                  <div id="ring-tooltip" class="ring-tooltip"></div>
                 </div>
-
-                <div class="ring-stat-grid">
-                  <div class="ring-stat-card st-done">
-                    <div class="ring-stat-lbl" style="color:#0284c7;"><span class="ring-stat-dot" style="background:#0ea5e9;"></span><span id="stat-done-cnt">완료 0</span></div>
-                    <div class="ring-stat-bar"><div id="stat-done-bar" class="ring-stat-bar-fill" style="width:0%;background:linear-gradient(90deg,#14b8a6,#3b82f6);"></div></div>
-                    <span id="stat-done-pct" class="ring-stat-pct">0%</span>
-                  </div>
-                  <div class="ring-stat-card st-prog">
-                    <div class="ring-stat-lbl" style="color:#d97706;"><span class="ring-stat-dot" style="background:#f59e0b;"></span><span id="stat-prog-cnt">진행 0</span></div>
-                    <div class="ring-stat-bar"><div id="stat-prog-bar" class="ring-stat-bar-fill" style="width:0%;background:#f59e0b;"></div></div>
-                    <span id="stat-prog-pct" class="ring-stat-pct">0%</span>
-                  </div>
-                  <div class="ring-stat-card st-wait">
-                    <div class="ring-stat-lbl" style="color:var(--muted);"><span class="ring-stat-dot" style="background:#94a3b8;"></span><span id="stat-wait-cnt">대기 0</span></div>
-                    <div class="ring-stat-bar"><div id="stat-wait-bar" class="ring-stat-bar-fill" style="width:0%;background:#94a3b8;"></div></div>
-                    <span id="stat-wait-pct" class="ring-stat-pct">0%</span>
-                  </div>
-                </div>
-                <div id="progress-text" class="ring-caption">오늘 목표 업무 0건 중 0건 완료</div>
               </div>
 
               <!-- 우측: 마감 임박 일정 TOP 2 (시간 초과 우선) -->
@@ -862,6 +905,8 @@
         <div id="density-opts" class="opt-row"></div>
         <label>5. 상단 좌·우 비율</label>
         <div id="ratio-opts" class="opt-row"></div>
+        <label>6. 원 그래프 · 타이머 링 컬러 (5종)</label>
+        <div id="ring-color-swatches" class="theme-swatches"></div>
         <div class="hint" style="margin-bottom:12px;">※ 설정은 현재 PC 브라우저에만 저장되며, 다른 팀원의 화면에는 영향을 주지 않습니다.</div>
         <div class="row-flex" style="justify-content:space-between;">
           <button id="btn-reset-theme" class="btn-secondary btn-sm">↺ 기본값 초기화</button>
@@ -1056,7 +1101,7 @@
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
     let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], weeklyTaskChecksCache = [], teamNoticesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
-    let personalTasksVisible = false, todayTasksExpanded = false, onlyMyTasks = false, autoLoadCheckedToday = '';
+    let personalTasksVisible = false, todayTasksExpanded = false, onlyMyTasks = false, taskStatusFilter = null, autoLoadCheckedToday = '';
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
@@ -1104,9 +1149,19 @@
     const FONT_SIZES = [{ id:'sm', label:'작게' }, { id:'md', label:'보통' }, { id:'lg', label:'크게' }];
     const DENSITIES = [{ id:'compact', label:'촘촘하게' }, { id:'normal', label:'표준' }, { id:'relaxed', label:'여유롭게' }];
     const RATIOS = [{ id:'60-40', label:'6 : 4 (기본)' }, { id:'65-35', label:'6.5 : 3.5' }, { id:'50-50', label:'5 : 5' }];
-    const DEFAULT_UI_CFG = { theme:'blue', card:'shadow', font:'md', density:'normal', ratio:'60-40' };
+    const RING_COLOR_LIST = [
+      { id:'ocean', label:'오션 민트', c1:'#14b8a6', c2:'#0ea5e9', c3:'#3b82f6' },
+      { id:'violet', label:'바이올렛', c1:'#6366f1', c2:'#8b5cf6', c3:'#ec4899' },
+      { id:'emerald', label:'에메랄드', c1:'#34d399', c2:'#10b981', c3:'#059669' },
+      { id:'rose', label:'로즈 선셋', c1:'#f43f5e', c2:'#fb7185', c3:'#fb923c' },
+      { id:'amber', label:'골든 앰버', c1:'#f59e0b', c2:'#eab308', c3:'#fbbf24' }
+    ];
+    const DEFAULT_UI_CFG = { theme:'blue', card:'shadow', font:'md', density:'normal', ratio:'60-40', ringColor:'ocean' };
     let uiCfg = { ...DEFAULT_UI_CFG };
 
+    function getActiveRingPalette() {
+      return RING_COLOR_LIST.find(p => p.id === uiCfg.ringColor) || RING_COLOR_LIST[0];
+    }
     function loadUiConfig() {
       try { uiCfg = { ...DEFAULT_UI_CFG, ...(JSON.parse(localStorage.getItem(UI_THEME_KEY) || '{}')) }; } catch { uiCfg = { ...DEFAULT_UI_CFG }; }
       applyUiConfig();
@@ -1116,12 +1171,24 @@
       const r = document.documentElement;
       r.setAttribute('data-theme', uiCfg.theme); r.setAttribute('data-card', uiCfg.card);
       r.setAttribute('data-font', uiCfg.font); r.setAttribute('data-density', uiCfg.density); r.setAttribute('data-ratio', uiCfg.ratio);
+      const pal = getActiveRingPalette();
+      r.style.setProperty('--ring-c1', pal.c1);
+      r.style.setProperty('--ring-c2', pal.c2);
+      r.style.setProperty('--ring-c3', pal.c3);
+      if ($('ring-grad-s1')) $('ring-grad-s1').setAttribute('stop-color', pal.c1);
+      if ($('ring-grad-s2')) $('ring-grad-s2').setAttribute('stop-color', pal.c2);
+      if ($('ring-grad-s3')) $('ring-grad-s3').setAttribute('stop-color', pal.c3);
+      if ($('timer-grad-s1')) $('timer-grad-s1').setAttribute('stop-color', pal.c1);
+      if ($('timer-grad-s2')) $('timer-grad-s2').setAttribute('stop-color', pal.c3);
     }
     function renderThemeModalOptions() {
       $('theme-swatches').innerHTML = THEME_LIST.map(t => `<button type="button" class="swatch-btn ${uiCfg.theme===t.id?'active':''}" data-k="theme" data-v="${t.id}"><span class="swatch-dot" style="background:${t.color};"></span><span>${t.label}</span></button>`).join('');
       const mk = (elId, arr, key) => { $(elId).innerHTML = arr.map(o => `<button type="button" class="opt-chip ${uiCfg[key]===o.id?'active':''}" data-k="${key}" data-v="${o.id}">${o.label}</button>`).join(''); };
       mk('card-style-opts', CARD_STYLES, 'card'); mk('font-size-opts', FONT_SIZES, 'font');
       mk('density-opts', DENSITIES, 'density'); mk('ratio-opts', RATIOS, 'ratio');
+      if ($('ring-color-swatches')) {
+        $('ring-color-swatches').innerHTML = RING_COLOR_LIST.map(p => `<button type="button" class="swatch-btn ${uiCfg.ringColor===p.id?'active':''}" data-k="ringColor" data-v="${p.id}"><span class="swatch-dot" style="background:linear-gradient(135deg,${p.c1},${p.c3});"></span><span>${p.label}</span></button>`).join('');
+      }
       $('theme-modal').querySelectorAll('[data-k]').forEach(btn => {
         btn.onclick = () => { uiCfg[btn.getAttribute('data-k')] = btn.getAttribute('data-v'); saveUiConfig(); renderThemeModalOptions(); };
       });
@@ -1618,6 +1685,8 @@
       return !item.completed && !item.isWeeklyOnce && !!(item.deadline && item.deadline.includes(':')) && getOverdueMinutes(item.deadline) >= 0;
     }
 
+    let lastRingStats = { done:0, prog:0, wait:0, donePct:0, progPct:0, waitPct:0 };
+
     function renderTaskList() {
       const list = $('task-list'); list.innerHTML = '';
       const expandBtn = $('btn-toggle-task-expand');
@@ -1633,7 +1702,6 @@
       const allCombined = [...weeklyOnceAll, ...todayTasksCache];
       const filteredCombined = onlyMyTasks ? allCombined.filter(isMyTaskItem) : allCombined;
 
-      // 원형 차트 통계 (전체 기준, '내 업무만' 활성화 시 필터 기준 반영)
       const statSrc = onlyMyTasks ? filteredCombined : allCombined;
       const totalStat = statSrc.length;
       const doneStat = statSrc.filter(t => t.completed).length;
@@ -1643,8 +1711,9 @@
       const donePct = totalStat ? Math.round((doneStat / totalStat) * 100) : 0;
       const progPct = totalStat ? Math.round((progStat / totalStat) * 100) : 0;
       const waitPct = totalStat ? Math.max(0, 100 - donePct - progPct) : 0;
+      lastRingStats = { done: doneStat, prog: progStat, wait: waitStat, donePct, progPct, waitPct };
 
-      const CIRC = 2 * Math.PI * 64; // 402.1238
+      const CIRC = 2 * Math.PI * 74; // 464.9557
       const doneLen = totalStat ? (doneStat / totalStat) * CIRC : 0;
       const progLen = totalStat ? (progStat / totalStat) * CIRC : 0;
 
@@ -1658,18 +1727,19 @@
       }
       if ($('ring-pct')) $('ring-pct').textContent = `${donePct}%`;
       if ($('ring-sub')) $('ring-sub').textContent = `${doneStat} / ${totalStat} 완료`;
-      if ($('stat-done-cnt')) $('stat-done-cnt').textContent = `완료 ${doneStat}`;
-      if ($('stat-prog-cnt')) $('stat-prog-cnt').textContent = `진행 ${progStat}`;
-      if ($('stat-wait-cnt')) $('stat-wait-cnt').textContent = `대기 ${waitStat}`;
-      if ($('stat-done-bar')) $('stat-done-bar').style.width = `${donePct}%`;
-      if ($('stat-prog-bar')) $('stat-prog-bar').style.width = `${progPct}%`;
-      if ($('stat-wait-bar')) $('stat-wait-bar').style.width = `${waitPct}%`;
+      if ($('stat-done-cnt')) $('stat-done-cnt').textContent = `${doneStat}건`;
+      if ($('stat-prog-cnt')) $('stat-prog-cnt').textContent = `${progStat}건`;
+      if ($('stat-wait-cnt')) $('stat-wait-cnt').textContent = `${waitStat}건`;
       if ($('stat-done-pct')) $('stat-done-pct').textContent = `${donePct}%`;
       if ($('stat-prog-pct')) $('stat-prog-pct').textContent = `${progPct}%`;
       if ($('stat-wait-pct')) $('stat-wait-pct').textContent = `${waitPct}%`;
-      if ($('progress-text')) $('progress-text').textContent = `${onlyMyTasks ? '내 업무 ' : '오늘 목표 업무 '}${totalStat}건 중 ${doneStat}건 완료`;
 
-      // 미완료 정렬: 1) 시간 초과(진행) 우선 (마감 빠른 순) -> 2) 마감 임박 대기(마감 빠른 순) -> 3) 주간(주 1회)
+      // 좌측 필터 카드 활성 상태 표시
+      $('stat-card-done')?.classList.toggle('active-filter', taskStatusFilter === 'done');
+      $('stat-card-prog')?.classList.toggle('active-filter', taskStatusFilter === 'prog');
+      $('stat-card-wait')?.classList.toggle('active-filter', taskStatusFilter === 'wait');
+
+      // 미완료 정렬: 1) 시간 초과(진행) 우선 -> 2) 마감 임박 대기 -> 3) 주간(주 1회)
       const incompleteOverdue = filteredCombined
         .filter(t => isTaskOverdueInProgress(t))
         .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
@@ -1678,6 +1748,7 @@
         .sort((a, b) => (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
       const incompleteWeekly = filteredCombined.filter(t => !t.completed && t.isWeeklyOnce);
       const incomplete = [...incompleteOverdue, ...incompleteUpcoming, ...incompleteWeekly];
+      const waitOnly = [...incompleteUpcoming, ...incompleteWeekly];
 
       const completedDaily = filteredCombined
         .filter(t => t.completed && !t.isWeeklyOnce)
@@ -1690,8 +1761,10 @@
       const hiddenIncomplete = Math.max(0, incomplete.length - 2);
       const hiddenTotal = hiddenIncomplete + done;
 
+      const filterLabelMap = { done: '✅ 완료된 업무 필터', prog: '🟠 진행중(시간초과) 업무 필터', wait: '⏳ 대기 업무 필터' };
       if (headingEl) {
-        headingEl.textContent = todayTasksExpanded ? '📋 전체 업무 목록 (미완료 우선)' : '⏰ 마감 임박 일정 (TOP 2)';
+        if (taskStatusFilter) headingEl.textContent = `${filterLabelMap[taskStatusFilter]} (다시 클릭 시 해제)`;
+        else headingEl.textContent = todayTasksExpanded ? '📋 전체 업무 목록 (미완료 우선)' : '⏰ 마감 임박 일정 (TOP 2)';
       }
 
       if (expandBtn) {
@@ -1699,7 +1772,7 @@
           expandBtn.classList.add('hidden');
         } else {
           expandBtn.classList.remove('hidden');
-          expandBtn.textContent = todayTasksExpanded
+          expandBtn.textContent = (todayTasksExpanded || taskStatusFilter)
             ? '▲ 접기'
             : (hiddenTotal > 0 ? `▼ 펼치기 (+${hiddenTotal})` : '▼ 펼치기');
         }
@@ -1738,7 +1811,6 @@
 
         const left = document.createElement('div'); left.className = 'task-left';
 
-        // 좌측 상태 배지 + 마감시간 (체크박스 제거)
         const stCol = document.createElement('div'); stCol.className = 'task-status-col';
         let pillCls = 'wait', pillTxt = '대기';
         if (item.completed) { pillCls = 'done'; pillTxt = '완료'; }
@@ -1747,7 +1819,6 @@
         else if (isProg) { pillCls = 'prog'; pillTxt = '진행중'; }
         stCol.innerHTML = `<span class="st-pill ${pillCls}">${pillTxt}</span><span class="task-deadline-big">${item.isWeeklyOnce ? '주 1회' : (item.deadline || '--:--')}</span>`;
 
-        // 중앙 업무명 + 간결한 메타 (1차/2차 대상자 미표시)
         const info = document.createElement('div');
         info.style.minWidth = '0';
         const wkBadge = item.isWeeklyOnce ? '<span class="badge cycle" style="margin-right:4px;">주간</span>' : '';
@@ -1761,7 +1832,6 @@
 
         left.append(stCol, info);
 
-        // 우측 버튼: '삭제' 대신 '완료' 버튼 (체크박스 기능 대체)
         const right = document.createElement('div'); right.className = 'row-flex';
         const actBtn = document.createElement('button');
         actBtn.type = 'button';
@@ -1779,6 +1849,21 @@
         li.append(left, right);
         return li;
       };
+
+      // 좌측 인덱스 카드 클릭 필터가 활성화된 경우
+      if (taskStatusFilter) {
+        const targetItems = taskStatusFilter === 'done' ? completed : (taskStatusFilter === 'prog' ? incompleteOverdue : waitOnly);
+        if (!targetItems.length) {
+          list.innerHTML = `<li class="hint" style="padding:8px 0;">해당 상태의 업무가 없습니다.</li>`;
+        } else {
+          targetItems.forEach(item => list.appendChild(createTaskLi(item)));
+        }
+        if (expandBar) {
+          expandBar.textContent = '▲ 필터 해제 (마감 임박 2건만 보기)';
+          expandBar.classList.remove('hidden');
+        }
+        return;
+      }
 
       if (!todayTasksExpanded) {
         const visibleItems = incomplete.slice(0, 2);
@@ -1979,6 +2064,7 @@
               if (t.id === activeTimerIdx) {
                 if ($('active-timer-display')) $('active-timer-display').textContent = formatTimerClock(left);
                 if ($('active-timer-ring')) $('active-timer-ring').setAttribute('stroke-dashoffset', getTimerRingOffset(t));
+                if ($('timer-active-panel')) $('timer-active-panel').classList.toggle('warning-10s', t.running && left <= 10 && left > 0);
               }
               const tt = document.getElementById(`tab-time-${t.id}`); if (tt) tt.textContent = formatTimerClock(left);
             }
@@ -1994,7 +2080,9 @@
       const isShared = !!t.shared;
       $('timer-mode-badge').textContent = isShared ? '🌐 전체공유' : `개인 #${t.id + 1}`;
       $('timer-mode-badge').className = `badge ${isShared ? 'warn' : 'ok'}`;
-      panel.className = `timer-sheet-panel ${isShared?'shared-mode':''} ${t.running?'running':''} ${t.ringing?'ringing':''}`;
+      const isWarn10 = t.running && t.remaining <= 10 && t.remaining > 0;
+      const pal = getActiveRingPalette();
+      panel.className = `timer-sheet-panel ${isShared?'shared-mode':''} ${t.running?'running':''} ${isWarn10?'warning-10s':''} ${t.ringing?'ringing':''}`;
       const disableTimeInputs = !isShared && t.running;
 
       panel.innerHTML = `
@@ -2003,8 +2091,8 @@
             <svg class="timer-ring-svg" viewBox="0 0 64 64">
               <defs>
                 <linearGradient id="cbcTimerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#14b8a6"/>
-                  <stop offset="100%" stop-color="#3b82f6"/>
+                  <stop id="timer-grad-s1" offset="0%" stop-color="${pal.c1}"/>
+                  <stop id="timer-grad-s2" offset="100%" stop-color="${pal.c3}"/>
                 </linearGradient>
               </defs>
               <circle class="timer-ring-bg" cx="32" cy="32" r="26"/>
@@ -2856,7 +2944,36 @@
     $('monthly-title').onkeydown = (e) => { if (e.key === 'Enter') addMonthlyTaskFromBoard(); };
 
     $('btn-filter-my-tasks').onclick = () => { onlyMyTasks = !onlyMyTasks; renderTaskList(); };
-    const toggleTodayTasksExpand = () => { todayTasksExpanded = !todayTasksExpanded; renderTaskList(); };
+    const toggleTodayTasksExpand = () => {
+      if (taskStatusFilter) { taskStatusFilter = null; todayTasksExpanded = false; }
+      else { todayTasksExpanded = !todayTasksExpanded; }
+      renderTaskList();
+    };
+    const toggleStatusFilter = (key) => {
+      taskStatusFilter = (taskStatusFilter === key) ? null : key;
+      if (taskStatusFilter) todayTasksExpanded = true;
+      renderTaskList();
+    };
+    $('stat-card-done').onclick = () => toggleStatusFilter('done');
+    $('stat-card-prog').onclick = () => toggleStatusFilter('prog');
+    $('stat-card-wait').onclick = () => toggleStatusFilter('wait');
+
+    // 원 그래프 호버 툴팁
+    const ringTip = $('ring-tooltip'), ringWrap = $('today-ring-wrap');
+    const bindRingHover = (elId, getMsg) => {
+      const el = $(elId); if (!el || !ringTip || !ringWrap) return;
+      el.addEventListener('mousemove', (e) => {
+        const rect = ringWrap.getBoundingClientRect();
+        ringTip.textContent = getMsg();
+        ringTip.style.left = `${e.clientX - rect.left}px`;
+        ringTip.style.top = `${e.clientY - rect.top}px`;
+        ringTip.classList.add('show');
+      });
+      el.addEventListener('mouseleave', () => ringTip.classList.remove('show'));
+    };
+    bindRingHover('ring-seg-done', () => `✅ 완료 ${lastRingStats.done}건 (${lastRingStats.donePct}%)`);
+    bindRingHover('ring-seg-prog', () => `🟠 진행 ${lastRingStats.prog}건 (${lastRingStats.progPct}%)`);
+    bindRingHover('ring-track', () => `⏳ 대기 ${lastRingStats.wait}건 (${lastRingStats.waitPct}%)`);
     $('btn-toggle-task-expand').onclick = toggleTodayTasksExpand;
     $('task-expand-bar').onclick = toggleTodayTasksExpand;
 
