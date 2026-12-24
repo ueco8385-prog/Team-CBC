@@ -436,7 +436,7 @@
     .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:11px 18px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,.3); z-index:2000; max-width:90vw; text-align:center; line-height:1.5; opacity:0; pointer-events:none; transition:opacity .2s ease; }
     .toast.show { opacity:1; }
 
-    /* 현재 등록상황 (실시간 OCR 모니터링 카드) */
+    /* 현재 등록상황 (육각 엠블럼 총 건수 + 중앙정렬 3열 가로 카드) */
     .live-card { border-width:1.5px; }
     .live-head-right { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
     .live-conn-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; transition:background .2s,color .2s,border-color .2s; }
@@ -452,35 +452,46 @@
     @keyframes liveConnPulse { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.32);} 50%{box-shadow:0 0 0 4px rgba(220,38,38,.08);} }
     .live-updated { font-family:Consolas,monospace; font-variant-numeric:tabular-nums; font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; }
 
-    .live-body-grid { display:flex; flex-direction:column; gap:9px; }
-    .live-main-box { position:relative; overflow:hidden; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:11px 16px 13px; display:flex; flex-direction:column; gap:3px; transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,color .25s ease; }
-    .live-main-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .live-main-lbl { font-size:13px; font-weight:800; color:var(--text); letter-spacing:-.2px; }
-    .live-main-val-row { display:flex; align-items:baseline; gap:6px; }
-    .live-main-num { font-family:Consolas,'Malgun Gothic',monospace; font-variant-numeric:tabular-nums; font-size:40px; font-weight:900; line-height:1.05; letter-spacing:-1px; color:var(--text); }
-    .live-main-unit { font-size:15px; font-weight:800; color:var(--muted); }
-    .live-main-box.is-alert { background:linear-gradient(135deg,#059669,#10b981); border-color:#047857; box-shadow:0 6px 18px rgba(16,185,129,.34); animation:liveAlertGlowMain 2.2s ease-in-out infinite; }
-    .live-main-box.is-alert .live-main-lbl,
-    .live-main-box.is-alert .live-main-num,
-    .live-main-box.is-alert .live-main-unit { color:#ffffff; text-shadow:0 1px 4px rgba(0,0,0,.18); }
-    .live-main-box.is-alert .live-rise-badge { background:rgba(255,255,255,.94); color:#047857; }
-    .live-main-box.is-alert .live-bar-fill { background:rgba(255,255,255,.88); }
-    [data-theme="dark"] .live-main-box.is-alert { background:linear-gradient(135deg,#047857,#059669); border-color:#34d399; box-shadow:0 6px 20px rgba(16,185,129,.42); }
-    @keyframes liveAlertGlowMain { 0%,100%{box-shadow:0 4px 14px rgba(16,185,129,.28);} 50%{box-shadow:0 6px 22px rgba(16,185,129,.52);} }
+    .live-body-grid { display:grid; grid-template-columns:156px minmax(0,1fr); gap:14px; align-items:stretch; }
+    @media (max-width:740px) { .live-body-grid { grid-template-columns:1fr; } }
 
-    .live-sub-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+    /* 좌측 육각(Hexagon) 엠블럼 총 등록검체 */
+    .live-hex-box { position:relative; display:flex; align-items:center; justify-content:center; min-height:142px; padding:4px; }
+    .live-hex-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 4px 12px rgba(14,165,233,.18)); transition:filter .25s ease; }
+    .live-hex-outer { fill:color-mix(in srgb,var(--primary-soft) 55%,var(--surface)); stroke:url(#cbcHexGrad); stroke-width:3; }
+    .live-hex-inner { fill:none; stroke:color-mix(in srgb,var(--ring-c2) 38%,transparent); stroke-width:1.4; }
+    [data-theme="dark"] .live-hex-outer { fill:#111d30; }
+    .live-hex-content { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:10px 8px; }
+    .live-main-lbl { font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:-.2px; }
+    .live-main-val-row { display:flex; align-items:baseline; justify-content:center; gap:3px; }
+    .live-main-num { font-family:Consolas,'Malgun Gothic',monospace; font-variant-numeric:tabular-nums; font-size:36px; font-weight:900; line-height:1.05; letter-spacing:-1px; color:var(--text); }
+    .live-main-unit { font-size:14px; font-weight:800; color:var(--muted); }
+    .live-hex-bar { width:72px; height:3.5px; border-radius:999px; background:rgba(148,163,184,.25); overflow:hidden; margin-top:2px; opacity:0; transition:opacity .2s; }
+    .live-hex-bar .live-bar-fill { height:100%; width:0%; background:#10b981; transition:width .4s linear; }
+    .live-hex-box.is-alert .live-hex-svg { filter:drop-shadow(0 0 16px rgba(16,185,129,.58)); animation:liveHexPulse 2s ease-in-out infinite; }
+    .live-hex-box.is-alert .live-hex-outer { fill:url(#cbcHexAlertGrad); stroke:#34d399; stroke-width:3.5; }
+    .live-hex-box.is-alert .live-hex-inner { stroke:rgba(255,255,255,.45); }
+    .live-hex-box.is-alert .live-main-lbl,
+    .live-hex-box.is-alert .live-main-num,
+    .live-hex-box.is-alert .live-main-unit { color:#ffffff; text-shadow:0 1px 4px rgba(0,0,0,.22); }
+    .live-hex-box.is-alert .live-rise-badge { background:rgba(255,255,255,.94); color:#047857; }
+    .live-hex-box.is-alert .live-hex-bar { opacity:1; background:rgba(255,255,255,.28); }
+    .live-hex-box.is-alert .live-hex-bar .live-bar-fill { background:#ffffff; }
+    @keyframes liveHexPulse { 0%,100%{filter:drop-shadow(0 0 10px rgba(16,185,129,.42));} 50%{filter:drop-shadow(0 0 22px rgba(52,211,153,.78));} }
+
+    /* 우측 세부내역 3열 가로 카드 (모든 텍스트 중앙 정렬) */
+    .live-sub-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:stretch; }
     @media (max-width:600px) { .live-sub-grid { grid-template-columns:1fr; } }
-    .live-sub-card { position:relative; overflow:hidden; background:var(--surface); border:1.5px solid var(--border); border-radius:11px; padding:10px 12px 12px; display:flex; flex-direction:column; gap:5px; transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s ease; }
-    .live-sub-top { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; }
-    .live-sub-name { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:var(--text); letter-spacing:-.2px; }
-    .live-sub-code { font-size:10px; font-weight:800; padding:1px 5px; border-radius:5px; background:var(--surface-2); color:var(--muted); }
+    .live-sub-card { position:relative; overflow:hidden; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:14px 10px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:5px; transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .2s ease; }
+    .live-sub-name { display:inline-flex; align-items:center; justify-content:center; gap:5px; font-size:14.5px; font-weight:800; color:var(--text); letter-spacing:-.2px; }
+    .live-sub-code { font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--surface-2); color:var(--muted); letter-spacing:.2px; }
     .live-sub-dot { width:8px; height:8px; border-radius:50%; background:var(--border-strong); flex-shrink:0; }
     .live-sub-card.hem-3.has-val .live-sub-dot { background:#f97316; }
     .live-sub-card.hem-4.has-val .live-sub-dot { background:#0ea5e9; }
     .live-sub-card.hem-7.has-val .live-sub-dot { background:#f43f5e; }
-    .live-sub-val-row { display:flex; align-items:baseline; gap:4px; }
-    .live-sub-num { font-family:Consolas,'Malgun Gothic',monospace; font-variant-numeric:tabular-nums; font-size:32px; font-weight:900; line-height:1.05; color:var(--text); letter-spacing:-.5px; }
-    .live-sub-unit { font-size:13px; font-weight:800; color:var(--muted); }
+    .live-sub-val-row { display:flex; align-items:baseline; justify-content:center; gap:3px; margin-top:2px; }
+    .live-sub-num { font-family:Consolas,'Malgun Gothic',monospace; font-variant-numeric:tabular-nums; font-size:34px; font-weight:900; line-height:1.05; color:var(--text); letter-spacing:-.5px; }
+    .live-sub-unit { font-size:14px; font-weight:800; color:var(--muted); }
     .live-sub-card.hem-3.has-val .live-sub-num { color:#c2410c; }
     .live-sub-card.hem-4.has-val .live-sub-num { color:#0369a1; }
     .live-sub-card.hem-7.has-val .live-sub-num { color:#be123c; }
@@ -495,19 +506,42 @@
     .live-sub-card.is-alert .live-sub-code { background:rgba(255,255,255,.22); color:#ffffff; }
     .live-sub-card.is-alert .live-sub-dot { background:#ffffff !important; box-shadow:0 0 0 2px rgba(255,255,255,.35); }
     .live-sub-card.is-alert .live-bar-fill { background:rgba(255,255,255,.88); }
-    .live-sub-card.hem-3.is-alert { background:linear-gradient(145deg,#ea580c,#f97316); border-color:#c2410c; box-shadow:0 6px 18px rgba(234,88,12,.38); animation:liveGlowOrange 2s ease-in-out infinite; }
+    .live-sub-card.hem-3.is-alert { background:linear-gradient(145deg,#ea580c,#f97316); border-color:#fb923c; box-shadow:0 6px 18px rgba(234,88,12,.38); animation:liveGlowOrange 2s ease-in-out infinite; }
     .live-sub-card.hem-3.is-alert .live-rise-badge { background:#ffffff; color:#c2410c; }
-    .live-sub-card.hem-4.is-alert { background:linear-gradient(145deg,#0284c7,#0ea5e9); border-color:#0369a1; box-shadow:0 6px 18px rgba(14,165,233,.38); animation:liveGlowBlue 2s ease-in-out infinite; }
+    .live-sub-card.hem-4.is-alert { background:linear-gradient(145deg,#0284c7,#0ea5e9); border-color:#38bdf8; box-shadow:0 6px 18px rgba(14,165,233,.38); animation:liveGlowBlue 2s ease-in-out infinite; }
     .live-sub-card.hem-4.is-alert .live-rise-badge { background:#ffffff; color:#0369a1; }
-    .live-sub-card.hem-7.is-alert { background:linear-gradient(145deg,#e11d48,#f43f5e); border-color:#be123c; box-shadow:0 6px 18px rgba(225,29,72,.38); animation:liveGlowRose 2s ease-in-out infinite; }
+    .live-sub-card.hem-7.is-alert { background:linear-gradient(145deg,#be123c,#e11d48); border-color:#fb7185; box-shadow:0 6px 18px rgba(225,29,72,.38); animation:liveGlowRose 2s ease-in-out infinite; }
     .live-sub-card.hem-7.is-alert .live-rise-badge { background:#ffffff; color:#be123c; }
     @keyframes liveGlowOrange { 0%,100%{box-shadow:0 4px 14px rgba(234,88,12,.32);} 50%{box-shadow:0 6px 24px rgba(249,115,22,.62);} }
     @keyframes liveGlowBlue { 0%,100%{box-shadow:0 4px 14px rgba(2,132,199,.32);} 50%{box-shadow:0 6px 24px rgba(14,165,233,.62);} }
     @keyframes liveGlowRose { 0%,100%{box-shadow:0 4px 14px rgba(225,29,72,.32);} 50%{box-shadow:0 6px 24px rgba(244,63,94,.62);} }
 
-    .live-rise-badge { font-size:10.5px; font-weight:900; padding:2px 7px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 1px 4px rgba(0,0,0,.14); }
+    .live-rise-badge { font-size:10px; font-weight:900; padding:2px 7px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 1px 4px rgba(0,0,0,.16); }
     .live-bar-wrap { position:absolute; left:0; right:0; bottom:0; height:4px; background:transparent; }
     .live-bar-fill { height:100%; width:0%; transition:width .4s linear; }
+
+    /* 개인 일정 배지 + 개인 업무 진행현황 (오늘 업무 스타일 컴팩트) + 휴일 사전알림 배너 */
+    .pill-personal { background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; }
+    [data-theme="dark"] .pill-personal { background:rgba(147,51,234,.28); color:#e9d5ff; border-color:#a855f7; }
+    .pill-personal.done-ev { text-decoration:underline; opacity:.72; }
+    .ptask-dash-top { display:grid; grid-template-columns:1fr 118px; gap:10px; align-items:center; margin-bottom:8px; }
+    @media (max-width:520px) { .ptask-dash-top { grid-template-columns:1fr; } }
+    .ptask-stat-col { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+    .ptask-stat-col .ring-stat-card { padding:6px 7px; gap:1px; }
+    .ptask-stat-col .ring-stat-num { font-size:14px; }
+    .ptask-ring-wrap { position:relative; width:108px; height:108px; margin:0 auto; display:flex; align-items:center; justify-content:center; }
+    .ptask-ring-svg { width:108px; height:108px; transform:rotate(-90deg); overflow:visible; }
+    .ptask-ring-track { fill:none; stroke:var(--surface-2); stroke-width:12; }
+    .ptask-ring-done { fill:none; stroke:url(#cbcPRingGrad); stroke-width:12; stroke-linecap:round; transition:stroke-dasharray .4s ease; }
+    .ptask-ring-prog { fill:none; stroke:#f59e0b; stroke-width:12; stroke-linecap:butt; transition:stroke-dasharray .4s ease, stroke-dashoffset .4s ease; }
+    .ptask-ring-pct { font-size:21px; font-weight:900; line-height:1.05; color:var(--text); font-variant-numeric:tabular-nums; }
+    .ptask-ring-sub { font-size:10px; font-weight:700; color:var(--muted); margin-top:2px; }
+    .task-item.ptask-done { opacity:.76; background:color-mix(in srgb,var(--surface) 75%,var(--card)); }
+    .task-item.ptask-done .task-title { text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; color:var(--muted); }
+    .holiday-pre-banner { background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(234,88,12,.10)); border:1px solid rgba(245,158,11,.45); border-left:4px solid #f59e0b; border-radius:9px; padding:7px 10px; margin-bottom:8px; font-size:11.5px; font-weight:700; color:var(--text); display:flex; flex-direction:column; gap:3px; }
+    [data-theme="dark"] .holiday-pre-banner { background:rgba(180,83,9,.22); border-color:rgba(251,191,36,.45); color:#fef3c7; }
+    .holiday-pre-title { font-size:11.5px; font-weight:800; color:#b45309; display:flex; align-items:center; gap:5px; }
+    [data-theme="dark"] .holiday-pre-title { color:#fcd34d; }
   </style>
 </head>
 <body>
@@ -644,6 +678,7 @@
               </div>
             </div>
 
+            <div id="holiday-pre-banner" class="holiday-pre-banner hidden"></div>
             <div class="today-dashboard-grid">
               <!-- 좌측: 클릭 필터형 상태 인덱스 (세로 3단) -->
               <div class="ring-stat-col">
@@ -710,24 +745,40 @@
             </div>
 
             <div class="live-body-grid">
-              <div id="live-box-count" class="live-main-box">
-                <div class="live-main-top">
-                  <span class="live-main-lbl">총 등록검체 건수</span>
+              <!-- 좌측: 육각(Hexagon) 엠블럼 총 등록검체 -->
+              <div id="live-box-count" class="live-hex-box">
+                <svg class="live-hex-svg" viewBox="0 0 156 144" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <linearGradient id="cbcHexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#2dd4bf"/>
+                      <stop offset="55%" stop-color="#0ea5e9"/>
+                      <stop offset="100%" stop-color="#6366f1"/>
+                    </linearGradient>
+                    <linearGradient id="cbcHexAlertGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#047857"/>
+                      <stop offset="100%" stop-color="#10b981"/>
+                    </linearGradient>
+                  </defs>
+                  <polygon class="live-hex-outer" points="78,4 146,39 146,105 78,140 10,105 10,39"/>
+                  <polygon class="live-hex-inner" points="78,12 138,43 138,101 78,132 18,101 18,43"/>
+                </svg>
+                <div class="live-hex-content">
+                  <span class="live-main-lbl">총 등록검체</span>
+                  <div class="live-main-val-row">
+                    <span id="live-val-count" class="live-main-num">--</span>
+                    <span class="live-main-unit">건</span>
+                  </div>
                   <span id="live-badge-count" class="live-rise-badge hidden"></span>
+                  <div class="live-hex-bar"><div id="live-bar-count" class="live-bar-fill"></div></div>
                 </div>
-                <div class="live-main-val-row">
-                  <span id="live-val-count" class="live-main-num">--</span>
-                  <span class="live-main-unit">건</span>
-                </div>
-                <div class="live-bar-wrap"><div id="live-bar-count" class="live-bar-fill"></div></div>
               </div>
 
+              <!-- 우측: 세부 검체 가로 3열 카드 (중앙 정렬) -->
               <div class="live-sub-grid">
                 <div id="live-box-hem3" class="live-sub-card hem-3">
-                  <div class="live-sub-top">
-                    <span class="live-sub-name"><span class="live-sub-dot"></span>Eo/Polar <small class="live-sub-code">HEM3</small></span>
-                    <span id="live-badge-hem3" class="live-rise-badge hidden"></span>
-                  </div>
+                  <span class="live-sub-name"><span class="live-sub-dot"></span>Eo/Polar</span>
+                  <span class="live-sub-code">HEM3</span>
+                  <span id="live-badge-hem3" class="live-rise-badge hidden"></span>
                   <div class="live-sub-val-row">
                     <span id="live-val-hem3" class="live-sub-num">--</span>
                     <span class="live-sub-unit">건</span>
@@ -736,10 +787,9 @@
                 </div>
 
                 <div id="live-box-hem4" class="live-sub-card hem-4">
-                  <div class="live-sub-top">
-                    <span class="live-sub-name"><span class="live-sub-dot"></span>PFA <small class="live-sub-code">HEM4</small></span>
-                    <span id="live-badge-hem4" class="live-rise-badge hidden"></span>
-                  </div>
+                  <span class="live-sub-name"><span class="live-sub-dot"></span>PFA</span>
+                  <span class="live-sub-code">HEM4</span>
+                  <span id="live-badge-hem4" class="live-rise-badge hidden"></span>
                   <div class="live-sub-val-row">
                     <span id="live-val-hem4" class="live-sub-num">--</span>
                     <span class="live-sub-unit">건</span>
@@ -748,10 +798,9 @@
                 </div>
 
                 <div id="live-box-hem7" class="live-sub-card hem-7">
-                  <div class="live-sub-top">
-                    <span class="live-sub-name"><span class="live-sub-dot"></span>Body/CSF <small class="live-sub-code">HEM7</small></span>
-                    <span id="live-badge-hem7" class="live-rise-badge hidden"></span>
-                  </div>
+                  <span class="live-sub-name"><span class="live-sub-dot"></span>Body/CSF</span>
+                  <span class="live-sub-code">HEM7</span>
+                  <span id="live-badge-hem7" class="live-rise-badge hidden"></span>
                   <div class="live-sub-val-row">
                     <span id="live-val-hem7" class="live-sub-num">--</span>
                     <span class="live-sub-unit">건</span>
@@ -811,8 +860,9 @@
 
           <section class="card">
             <div class="card-head">
-              <h2>📝 개인 업무 진행현황 <span class="badge priv">🔒 비공개 · 이 PC</span></h2>
+              <h2>📝 개인 업무 진행현황 <span class="badge priv">🔒 비공개 · 내 계정</span></h2>
               <div class="row-flex">
+                <button id="btn-toggle-ptask-expand" class="btn-secondary btn-xs hidden">▼ 펼치기</button>
                 <button id="btn-toggle-ptask-view" class="btn-outline btn-xs">👁️ 조회</button>
                 <button id="btn-toggle-ptask-form" class="btn-primary btn-xs hidden">➕ 입력</button>
               </div>
@@ -825,37 +875,75 @@
             </div>
 
             <div id="ptask-visible-area" class="hidden">
-              <div class="progress-wrap">
-                <div class="progress-meta"><span id="ptask-progress-text">완료 0 / 0</span><span id="ptask-overdue-summary" style="color:var(--danger);"></span></div>
-                <div class="progress-bar"><div id="ptask-progress-fill" class="progress-fill" style="background:linear-gradient(90deg,#7c3aed,#a855f7);"></div></div>
-              </div>
+              <div id="ptask-holiday-pre-banner" class="holiday-pre-banner hidden"></div>
 
               <div id="ptask-input-panel" class="collapsible-form hidden">
                 <div class="row-flex">
-                  <input type="text" id="ptask-title" placeholder="개인 할 일 입력 (나만 보임)" style="flex:1;min-width:130px;">
-                  <input type="time" id="ptask-deadline" value="15:00" style="width:108px;">
+                  <input type="text" id="ptask-title" placeholder="개인 할 일 입력 (내 계정 비공개 동기화)" style="flex:1;min-width:140px;">
+                </div>
+                <div class="row-flex">
+                  <input type="date" id="ptask-date" style="width:132px;">
+                  <input type="time" id="ptask-deadline" value="15:00" style="width:104px;">
+                  <label class="keep-login" style="margin:0;font-size:11.5px;">
+                    <input type="checkbox" id="ptask-no-time"><span>시간 미설정</span>
+                  </label>
                 </div>
                 <div class="row-flex" style="justify-content:space-between;">
-                  <div class="row-flex">
-                    <label class="keep-login" style="margin:0;font-size:11.5px;">
-                      <input type="checkbox" id="ptask-no-time"><span>시간 미설정</span>
-                    </label>
-                    <select id="ptask-remind-interval" class="hidden" style="width:120px;padding:3px 5px;font-size:11px;">
-                      <option value="60">1시간마다 알람</option>
-                      <option value="30">30분마다 알람</option>
-                      <option value="120">2시간마다 알람</option>
-                      <option value="0">알람 없음</option>
-                    </select>
-                  </div>
-                  <div class="row-flex">
+                  <select id="ptask-remind-interval" class="hidden" style="width:128px;padding:3px 5px;font-size:11px;">
+                    <option value="0">알람 없음</option>
+                    <option value="60">1시간마다 알람</option>
+                    <option value="30">30분마다 알람</option>
+                    <option value="120">2시간마다 알람</option>
+                  </select>
+                  <div class="row-flex" style="margin-left:auto;">
                     <button id="btn-cancel-ptask-form" class="btn-secondary btn-xs">취소</button>
                     <button id="btn-add-ptask" class="btn-primary btn-xs">저장</button>
                   </div>
                 </div>
               </div>
 
+              <div class="ptask-dash-top">
+                <div class="ptask-stat-col">
+                  <button type="button" id="pstat-card-done" class="ring-stat-card st-done" title="클릭하여 완료된 개인 업무만 필터링">
+                    <div class="ring-stat-top" style="color:var(--ring-c2);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:var(--ring-c2);"></span>완료</span><span id="pstat-done-pct" class="ring-stat-pct">0%</span></div>
+                    <div id="pstat-done-cnt" class="ring-stat-num" style="color:var(--ring-c2);">0건</div>
+                  </button>
+                  <button type="button" id="pstat-card-prog" class="ring-stat-card st-prog" title="클릭하여 진행중(기한도래/초과) 개인 업무만 필터링">
+                    <div class="ring-stat-top" style="color:#f59e0b;"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#f59e0b;"></span>진행</span><span id="pstat-prog-pct" class="ring-stat-pct">0%</span></div>
+                    <div id="pstat-prog-cnt" class="ring-stat-num" style="color:#f59e0b;">0건</div>
+                  </button>
+                  <button type="button" id="pstat-card-wait" class="ring-stat-card st-wait" title="클릭하여 대기 개인 업무만 필터링">
+                    <div class="ring-stat-top" style="color:var(--muted);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#94a3b8;"></span>대기</span><span id="pstat-wait-pct" class="ring-stat-pct">0%</span></div>
+                    <div id="pstat-wait-cnt" class="ring-stat-num" style="color:var(--text);">0건</div>
+                  </button>
+                </div>
+
+                <div class="ptask-ring-wrap">
+                  <svg class="ptask-ring-svg" viewBox="0 0 110 110">
+                    <defs>
+                      <linearGradient id="cbcPRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7c3aed"/>
+                        <stop offset="100%" stop-color="#a855f7"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="ptask-ring-track" cx="55" cy="55" r="44"/>
+                    <circle id="pring-seg-prog" class="ptask-ring-prog" cx="55" cy="55" r="44" stroke-dasharray="0 276.46" stroke-dashoffset="0"/>
+                    <circle id="pring-seg-done" class="ptask-ring-done" cx="55" cy="55" r="44" stroke-dasharray="0 276.46" stroke-dashoffset="0"/>
+                  </svg>
+                  <div class="ring-center">
+                    <span id="pring-pct" class="ptask-ring-pct">0%</span>
+                    <span id="pring-sub" class="ptask-ring-sub">0 / 0 완료</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="today-subhead">
+                <span id="ptask-list-heading">⏰ 마감 임박 개인 일정 (TOP 2)</span>
+                <span id="ptask-overdue-summary" style="color:var(--danger);font-size:11px;font-weight:800;"></span>
+              </div>
               <ul id="ptask-list" class="list"></ul>
-              <div class="hint">※ 시간 지정 시 10분 초과 알람, 시간 미설정 시 선택 주기로 리마인드 알람</div>
+              <button type="button" id="ptask-expand-bar" class="task-expand-bar hidden"></button>
+              <div class="hint">※ 미완료 일정은 날짜가 지나도 유지되며, 완료 시 <b>밑줄 표시 후 24시간 뒤 자동 삭제</b>됩니다.</div>
             </div>
           </section>
         </div>
@@ -1070,7 +1158,7 @@
         </div>
       </div>
       <div class="legend-bar" style="margin-top:0;margin-bottom:8px;">
-        <span class="pill pill-dept">과 일정</span><span class="pill pill-part">파트 일정</span>
+        <span class="pill pill-dept">과 일정</span><span class="pill pill-part">파트 일정</span><span class="pill pill-personal">🔒 개인 일정</span>
         <span class="pill pill-early">조출</span><span class="pill pill-ot">연장근무</span>
         <span class="pill pill-night">야간 N</span><span class="pill pill-weekend">주말/특수</span>
         <span class="pill pill-leave">연차/휴가</span><span class="pill pill-half">반차</span><span class="pill pill-blood">병동채혈</span>
@@ -1100,7 +1188,7 @@
         <div id="ev-edit-box" class="ot-box hidden">
           <div id="ev-form-title" style="font-size:13px;font-weight:800;color:#4f46e5;margin-bottom:10px;">📌 일정 등록 (날짜 옆 표시)</div>
           <div class="row-flex" style="margin-bottom:8px;">
-            <select id="ev-scope-select" style="width:130px;"><option value="part">파트 일정</option><option value="dept">과 일정</option></select>
+            <select id="ev-scope-select" style="width:138px;"><option value="part">파트 일정</option><option value="dept">과 일정</option><option value="personal">🔒 개인 일정</option></select>
             <input type="text" id="ev-memo-input" placeholder="일정 내용 (예: 장비 PM 점검)" style="flex:1;">
           </div>
           <div class="row-flex" style="justify-content:flex-end;">
@@ -1242,14 +1330,17 @@
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
     let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], weeklyTaskChecksCache = [], teamNoticesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
-    let personalTasksVisible = false, todayTasksExpanded = false, onlyMyTasks = false, taskStatusFilter = null, autoLoadCheckedToday = '';
+    let personalTasksVisible = false, personalTasksExpanded = false, ptaskStatusFilter = null;
+    let todayTasksExpanded = false, onlyMyTasks = false, taskStatusFilter = null, autoLoadCheckedToday = '';
+    let activeTodayStr = '';
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
     let weekOffset = 0, calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
     let mTaskYear = new Date().getFullYear(), mTaskMonth = new Date().getMonth();
-    let activeDetailDate = null, activeDetailBundle = null, editingOtId = null, editingEvId = null;
+    let activeDetailDate = null, activeDetailBundle = null, editingOtId = null, editingEvId = null, editingEvIsPersonal = false;
     let editingTplId = null, editingMtplId = null;
     let otMinutes = 90, parsedEarlyRows = [];
-    const localAlerted1 = new Set(), localAlerted2 = new Set(), localPersonalAlerted = new Set();
+    const knownHolidaysSet = new Set();
+    const localAlerted1 = new Set(), localAlerted2 = new Set(), localPersonalAlerted = new Set(), localHolidayPreAlerted = new Set();
     let lastSharedRingStamp = 0;
     let unsubs = [], unsubMonthly = null, clockTimer = null, overdueTimer = null, toastTimer = null, personalTimerTick = null, fxRepeatTimer = null;
     let liveStatsTimer = null;
@@ -1412,7 +1503,8 @@
       $('user-label').textContent = `👤 ${user.name} (${user.role==='admin'?'관리자':'직원'}) 🔑`;
       if (/^\d+$/.test(user.id) && !$('sb-emp-no').value) $('sb-emp-no').value = user.id;
       $('btn-toggle-admin').classList.toggle('hidden', user.role !== 'admin');
-      initMonthDropdowns(); setPersonalTasksVisibility(false); loadPersonalTasks();
+      activeTodayStr = getTodayLocal();
+      initMonthDropdowns(); setPersonalTasksVisibility(false);
       showMainView('dashboard'); startTimers(); initTimers();
       subscribeAll(); subscribeMonthlyTasks(); initSupabaseAndLoadWeek();
     }
@@ -1698,64 +1790,447 @@
       resetTplForm();
     }
 
-    /* ================= 개인 업무 진행현황 (비공개 조회 + 시간 미설정 리마인드) ================= */
-    const getPersonalTaskKey = () => `team_cbc_personal_tasks_${currentUser?.id || 'guest'}`;
+    /* ================= 개인 업무 진행현황 (Firestore 비공개 · 유지 · 완료 24h 후 자동삭제) ================= */
+    const PTASK_EXPIRE_MS = 24 * 60 * 60 * 1000;
+    const getLegacyPersonalTaskKey = () => `team_cbc_personal_tasks_${currentUser?.id || 'guest'}`;
+
     function setPersonalTasksVisibility(visible) {
       personalTasksVisible = visible;
       $('ptask-hidden-mask').classList.toggle('hidden', visible);
       $('ptask-visible-area').classList.toggle('hidden', !visible);
       $('btn-toggle-ptask-form').classList.toggle('hidden', !visible);
+      $('btn-toggle-ptask-expand')?.classList.toggle('hidden', !visible || !getActivePersonalTasks().length);
       $('btn-toggle-ptask-view').textContent = visible ? '🙈 숨기기' : '👁️ 조회';
       if (!visible) $('ptask-input-panel').classList.add('hidden');
+      else renderPersonalTasks();
     }
-    function loadPersonalTasks() {
-      try { const raw = JSON.parse(localStorage.getItem(getPersonalTaskKey()) || '[]'); personalTasksCache = Array.isArray(raw) ? raw.filter(t => t.date === getTodayLocal()) : []; } catch { personalTasksCache = []; }
-      personalTasksCache.sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
-      renderPersonalTasks();
-    }
-    function savePersonalTasks() { localStorage.setItem(getPersonalTaskKey(), JSON.stringify(personalTasksCache)); renderPersonalTasks(); }
-    function renderPersonalTasks() {
-      const ul = $('ptask-list'); if (!ul) return; ul.innerHTML = '';
-      const total = personalTasksCache.length, done = personalTasksCache.filter(t => t.completed).length;
-      $('ptask-progress-text').textContent = `완료 ${done} / ${total} (${total?Math.round(done/total*100):0}%)`;
-      $('ptask-progress-fill').style.width = `${total?Math.round(done/total*100):0}%`;
-      if (!total) { ul.innerHTML = '<li class="hint" style="padding:5px 0;">오늘 등록된 개인 업무가 없습니다.</li>'; return; }
 
+    async function migrateLegacyPersonalTasksIfAny() {
+      if (!currentUser?.id) return;
+      const key = getLegacyPersonalTaskKey();
+      const rawStr = localStorage.getItem(key);
+      if (!rawStr) return;
+      try {
+        const arr = JSON.parse(rawStr);
+        if (Array.isArray(arr) && arr.length) {
+          for (const item of arr) {
+            if (!item || !item.title) continue;
+            await addDoc(collection(db, 'personal_tasks'), {
+              userId: String(currentUser.id),
+              userName: currentUser.name || '',
+              date: item.date || getTodayLocal(),
+              title: item.title,
+              deadline: item.deadline || '',
+              remindEveryMin: Number(item.remindEveryMin || 0),
+              lastRemindedAt: Number(item.lastRemindedAt || Date.now()),
+              completed: !!item.completed,
+              completedAt: item.completedAt || '',
+              completedAtMs: item.completed ? (Number(item.completedAtMs) || Date.now()) : 0,
+              source: 'migrated',
+              createdAt: serverTimestamp()
+            });
+          }
+        }
+        localStorage.removeItem(key);
+      } catch (e) { console.warn('legacy ptask migration skip:', e); }
+    }
+
+    function isPersonalTaskExpired(item, nowMs = Date.now()) {
+      return !!(item.completed && Number(item.completedAtMs) > 0 && (nowMs - Number(item.completedAtMs)) >= PTASK_EXPIRE_MS);
+    }
+
+    function getActivePersonalTasks() {
+      const nowMs = Date.now();
+      return personalTasksCache.filter(t => !isPersonalTaskExpired(t, nowMs));
+    }
+
+    function cleanupExpiredPersonalTasks() {
+      const nowMs = Date.now();
       personalTasksCache.forEach(item => {
-        const hasTime = !!(item.deadline && item.deadline.includes(':')), diff = hasTime ? getOverdueMinutes(item.deadline) : -999;
-        const isO1 = !item.completed && hasTime && diff >= 10, rMin = Number(item.remindEveryMin || 0);
-        const li = document.createElement('li'); li.className = `task-item ${item.completed?'done':''} ${isO1?'overdue-1':''}`;
-        const left = document.createElement('div'); left.className = 'task-left';
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!item.completed;
-        cb.onchange = () => { item.completed = cb.checked; item.completedAt = cb.checked ? new Date().toLocaleTimeString('ko-KR',{hour12:false,hour:'2-digit',minute:'2-digit'}) : ''; savePersonalTasks(); };
-        const tb = document.createElement('span'); tb.className = 'task-time'; tb.textContent = hasTime ? item.deadline : '시간없음';
-        const rBadge = !hasTime ? (rMin > 0 ? `<span class="badge warn">🔔 ${rMin>=60?`${rMin/60}시간`:`${rMin}분`}마다</span>` : '<span class="badge">알람없음</span>') : '';
-        const info = document.createElement('div');
-        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta"><span class="target-chip t1">1차: ${currentUser?.name||'본인'}</span>${rBadge}${item.completed&&item.completedAt?`<span>완료 (${item.completedAt})</span>`:''}</div>`;
-        left.append(cb, tb, info);
-
-        const right = document.createElement('div'); right.className = 'row-flex';
-        if (isO1) right.innerHTML = `<span class="overdue-tag lvl1">+${diff}분</span>`;
-        const del = document.createElement('button'); del.className = 'btn-secondary btn-xs'; del.textContent = '삭제';
-        del.onclick = () => { personalTasksCache = personalTasksCache.filter(x => x.id !== item.id); savePersonalTasks(); };
-        right.appendChild(del); li.append(left, right); ul.appendChild(li);
+        if (isPersonalTaskExpired(item, nowMs) && item.id) {
+          deleteDoc(doc(db, 'personal_tasks', item.id)).catch(() => {});
+        }
       });
     }
-    function addPersonalTask() {
-      const title = $('ptask-title').value.trim(), noTime = $('ptask-no-time').checked;
-      const deadline = noTime ? '' : $('ptask-deadline').value, remindEveryMin = noTime ? Number($('ptask-remind-interval').value || 0) : 0;
-      if (!title) { showToast('⚠️ 개인 업무 내용을 입력하세요.'); return; }
-      personalTasksCache.push({ id:`pt_${Date.now()}`, date:getTodayLocal(), title, deadline, remindEveryMin, lastRemindedAt:Date.now(), completed:false, completedAt:'' });
-      personalTasksCache.sort((a,b) => (a.deadline||'99:99').localeCompare(b.deadline||'99:99'));
-      $('ptask-title').value = ''; $('ptask-no-time').checked = false; $('ptask-deadline').disabled = false;
-      $('ptask-remind-interval').classList.add('hidden'); $('ptask-input-panel').classList.add('hidden');
-      savePersonalTasks(); showToast('✅ 개인 업무가 비공개 저장되었습니다.');
+
+    function getPersonalOverdueMinutes(item) {
+      if (!item || item.completed) return -999;
+      const today = getTodayLocal();
+      const dStr = item.date || today;
+      const hasTime = !!(item.deadline && item.deadline.includes(':'));
+      if (dStr > today) return -999;
+      if (dStr < today) {
+        const [y, m, d] = dStr.split('-').map(Number);
+        const [hh, mm] = hasTime ? item.deadline.split(':').map(Number) : [23, 59];
+        return Math.floor((Date.now() - new Date(y, m - 1, d, hh, mm, 0).getTime()) / 60000);
+      }
+      return hasTime ? getOverdueMinutes(item.deadline) : -999;
     }
 
-    /* ================= 실시간 시계 & 초과/주기 알람 ================= */
+    function isPersonalTaskInProgress(item) {
+      if (!item || item.completed) return false;
+      const today = getTodayLocal();
+      const dStr = item.date || today;
+      if (dStr < today) return true;
+      if (dStr === today && item.deadline && item.deadline.includes(':')) return getOverdueMinutes(item.deadline) >= 0;
+      return false;
+    }
+
+    function formatShortDateKR(dateStr) {
+      if (!dateStr || !dateStr.includes('-')) return '';
+      const [, m, d] = dateStr.split('-');
+      return `${Number(m)}/${Number(d)}`;
+    }
+
+    function renderPersonalTasks() {
+      const ul = $('ptask-list'); if (!ul) return; ul.innerHTML = '';
+      const expandBtn = $('btn-toggle-ptask-expand');
+      const expandBar = $('ptask-expand-bar');
+      const headingEl = $('ptask-list-heading');
+
+      const items = getActivePersonalTasks();
+      const total = items.length;
+      const doneItems = items.filter(t => t.completed).sort((a, b) => (Number(b.completedAtMs) || 0) - (Number(a.completedAtMs) || 0));
+      const progItems = items.filter(t => isPersonalTaskInProgress(t)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const waitItems = items.filter(t => !t.completed && !isPersonalTaskInProgress(t)).sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
+      const incomplete = [...progItems, ...waitItems];
+
+      const doneCnt = doneItems.length, progCnt = progItems.length, waitCnt = waitItems.length;
+      const donePct = total ? Math.round((doneCnt / total) * 100) : 0;
+      const progPct = total ? Math.round((progCnt / total) * 100) : 0;
+      const waitPct = total ? Math.max(0, 100 - donePct - progPct) : 0;
+
+      const PCIRC = 2 * Math.PI * 44; // 276.46
+      const dLen = total ? (doneCnt / total) * PCIRC : 0;
+      const pLen = total ? (progCnt / total) * PCIRC : 0;
+      if ($('pring-seg-done')) { $('pring-seg-done').setAttribute('stroke-dasharray', `${dLen.toFixed(2)} ${PCIRC.toFixed(2)}`); $('pring-seg-done').setAttribute('stroke-dashoffset', '0'); }
+      if ($('pring-seg-prog')) { $('pring-seg-prog').setAttribute('stroke-dasharray', `${pLen.toFixed(2)} ${PCIRC.toFixed(2)}`); $('pring-seg-prog').setAttribute('stroke-dashoffset', `${(-dLen).toFixed(2)}`); }
+      if ($('pring-pct')) $('pring-pct').textContent = `${donePct}%`;
+      if ($('pring-sub')) $('pring-sub').textContent = `${doneCnt} / ${total} 완료`;
+      if ($('pstat-done-cnt')) $('pstat-done-cnt').textContent = `${doneCnt}건`;
+      if ($('pstat-prog-cnt')) $('pstat-prog-cnt').textContent = `${progCnt}건`;
+      if ($('pstat-wait-cnt')) $('pstat-wait-cnt').textContent = `${waitCnt}건`;
+      if ($('pstat-done-pct')) $('pstat-done-pct').textContent = `${donePct}%`;
+      if ($('pstat-prog-pct')) $('pstat-prog-pct').textContent = `${progPct}%`;
+      if ($('pstat-wait-pct')) $('pstat-wait-pct').textContent = `${waitPct}%`;
+
+      $('pstat-card-done')?.classList.toggle('active-filter', ptaskStatusFilter === 'done');
+      $('pstat-card-prog')?.classList.toggle('active-filter', ptaskStatusFilter === 'prog');
+      $('pstat-card-wait')?.classList.toggle('active-filter', ptaskStatusFilter === 'wait');
+
+      const hiddenIncomplete = Math.max(0, incomplete.length - 2);
+      const hiddenTotal = hiddenIncomplete + doneCnt;
+      const filterMap = { done: '✅ 완료된 개인 일정 (24시간 보관)', prog: '🟠 진행중(기한 도래/초과)', wait: '⏳ 대기 중인 개인 일정' };
+      if (headingEl) {
+        if (ptaskStatusFilter) headingEl.textContent = `${filterMap[ptaskStatusFilter]} (클릭 해제)`;
+        else headingEl.textContent = personalTasksExpanded ? '📋 전체 개인 일정 (미완료 우선)' : '⏰ 마감 임박 개인 일정 (TOP 2)';
+      }
+
+      if (expandBtn) {
+        if (!personalTasksVisible || !total) expandBtn.classList.add('hidden');
+        else {
+          expandBtn.classList.remove('hidden');
+          expandBtn.textContent = (personalTasksExpanded || ptaskStatusFilter) ? '▲ 접기' : (hiddenTotal > 0 ? `▼ 펼치기 (+${hiddenTotal})` : '▼ 펼치기');
+        }
+      }
+
+      if (!total) {
+        if (expandBar) expandBar.classList.add('hidden');
+        ul.innerHTML = '<li class="hint" style="padding:6px 0;">등록된 개인 일정이 없습니다. [➕ 입력] 또는 달력에서 [🔒 개인 일정]을 추가하세요.</li>';
+        return;
+      }
+
+      const today = getTodayLocal(), nowMs = Date.now();
+      const togglePTaskDone = async (item, nextDone) => {
+        const now = new Date();
+        const stamp = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        await updateDoc(doc(db, 'personal_tasks', item.id), {
+          completed: nextDone,
+          completedAt: nextDone ? stamp : '',
+          completedAtMs: nextDone ? Date.now() : 0,
+          updatedAt: serverTimestamp()
+        });
+      };
+
+      const createPTaskLi = (item) => {
+        const hasTime = !!(item.deadline && item.deadline.includes(':'));
+        const diff = getPersonalOverdueMinutes(item);
+        const isProg = isPersonalTaskInProgress(item);
+        const isO1 = !item.completed && hasTime && diff >= 10;
+        const rMin = Number(item.remindEveryMin || 0);
+        const dStr = item.date || today;
+        const isPastDay = !item.completed && dStr < today;
+
+        const li = document.createElement('li');
+        li.className = `task-item ${item.completed ? 'ptask-done' : ''} ${isO1 || isPastDay ? 'overdue-1' : ''}`;
+
+        const left = document.createElement('div'); left.className = 'task-left';
+        const stCol = document.createElement('div'); stCol.className = 'task-status-col';
+        let pillCls = 'wait', pillTxt = '대기';
+        if (item.completed) { pillCls = 'done'; pillTxt = '완료'; }
+        else if (isO1 || isPastDay) { pillCls = 'prog-urgent'; pillTxt = '진행중'; }
+        else if (isProg) { pillCls = 'prog'; pillTxt = '진행중'; }
+        const dateTag = formatShortDateKR(dStr);
+        const timeTag = hasTime ? item.deadline : '시간없음';
+        stCol.innerHTML = `<span class="st-pill ${pillCls}">${pillTxt}</span><span class="task-deadline-big" style="font-size:11px;">${dateTag}</span><span style="font-size:10px;color:var(--muted);font-family:Consolas,monospace;">${timeTag}</span>`;
+
+        const info = document.createElement('div'); info.style.minWidth = '0';
+        const metaParts = [];
+        if (item.completed) {
+          const remMs = Math.max(0, PTASK_EXPIRE_MS - (nowMs - (Number(item.completedAtMs) || nowMs)));
+          const remH = Math.ceil(remMs / 3600000);
+          metaParts.push(`완료: ${item.completedAt || ''}`);
+          metaParts.push(`<span class="badge">약 ${remH}시간 후 자동삭제</span>`);
+        } else {
+          if (item.source === 'calendar') metaParts.push('<span class="pill pill-personal" style="padding:0 5px;">달력</span>');
+          if (!hasTime && rMin > 0) metaParts.push(`<span class="badge warn">🔔 ${rMin >= 60 ? `${rMin/60}시간` : `${rMin}분`}마다</span>`);
+          if (isPastDay) metaParts.push('<span class="overdue-tag lvl1">기한 경과</span>');
+          else if (isO1) metaParts.push(`<span class="overdue-tag lvl1">+${diff}분 초과</span>`);
+          else if (isHolidayOrWeekend(dStr)) {
+            const preDay = getLastWeekdayBefore(dStr);
+            if (preDay === today) metaParts.push('<span class="badge warn">📅 휴일 사전알림</span>');
+          }
+        }
+        info.innerHTML = `<div class="task-title">${item.title}</div><div class="task-meta">${metaParts.join(' · ')}</div>`;
+        left.append(stCol, info);
+
+        const right = document.createElement('div'); right.className = 'row-flex';
+        const actBtn = document.createElement('button'); actBtn.type = 'button';
+        if (!item.completed) {
+          actBtn.className = 'btn-complete-task'; actBtn.textContent = '완료';
+          actBtn.onclick = () => togglePTaskDone(item, true);
+        } else {
+          actBtn.className = 'btn-undo-task'; actBtn.textContent = '완료취소';
+          actBtn.onclick = () => togglePTaskDone(item, false);
+        }
+        const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'btn-secondary btn-xs'; delBtn.textContent = '삭제';
+        delBtn.onclick = () => deleteDoc(doc(db, 'personal_tasks', item.id));
+        right.append(actBtn, delBtn);
+        li.append(left, right);
+        return li;
+      };
+
+      if (ptaskStatusFilter) {
+        const target = ptaskStatusFilter === 'done' ? doneItems : (ptaskStatusFilter === 'prog' ? progItems : waitItems);
+        if (!target.length) ul.innerHTML = '<li class="hint" style="padding:6px 0;">해당 상태의 개인 일정이 없습니다.</li>';
+        else target.forEach(item => ul.appendChild(createPTaskLi(item)));
+        if (expandBar) { expandBar.textContent = '▲ 필터 해제 (마감 임박 2건만 보기)'; expandBar.classList.remove('hidden'); }
+        return;
+      }
+
+      if (!personalTasksExpanded) {
+        const visible = incomplete.slice(0, 2);
+        if (!visible.length) ul.innerHTML = `<li class="hint" style="padding:6px 0;">🎉 미완료 개인 일정이 없습니다! (완료 ${doneCnt}건 — 펼치기에서 확인)</li>`;
+        else visible.forEach(item => ul.appendChild(createPTaskLi(item)));
+        if (expandBar) {
+          if (hiddenTotal > 0) {
+            const parts = [];
+            if (hiddenIncomplete > 0) parts.push(`미완료 ${hiddenIncomplete}건`);
+            if (doneCnt > 0) parts.push(`완료 ${doneCnt}건`);
+            expandBar.textContent = `▼ 전체 보기 (${parts.join(' · ')} 숨겨짐)`;
+            expandBar.classList.remove('hidden');
+          } else expandBar.classList.add('hidden');
+        }
+      } else {
+        incomplete.forEach(item => ul.appendChild(createPTaskLi(item)));
+        if (doneItems.length > 0) {
+          const divLi = document.createElement('li'); divLi.className = 'task-divider';
+          divLi.textContent = `✅ 완료된 개인 일정 (${doneItems.length}건 · 24시간 뒤 자동 삭제)`;
+          ul.appendChild(divLi);
+          doneItems.forEach(item => ul.appendChild(createPTaskLi(item)));
+        }
+        if (expandBar) { expandBar.textContent = '▲ 접기 (마감 임박 2건만 보기)'; expandBar.classList.remove('hidden'); }
+      }
+    }
+
+    async function addPersonalTask() {
+      const title = $('ptask-title').value.trim();
+      const dateStr = $('ptask-date')?.value || getTodayLocal();
+      const noTime = $('ptask-no-time').checked;
+      const deadline = noTime ? '' : $('ptask-deadline').value;
+      const remindEveryMin = noTime ? Number($('ptask-remind-interval').value || 0) : 0;
+      if (!title) { showToast('⚠️ 개인 업무 내용을 입력하세요.'); return; }
+      await addDoc(collection(db, 'personal_tasks'), {
+        userId: String(currentUser.id),
+        userName: currentUser.name || '',
+        date: dateStr,
+        title,
+        deadline,
+        remindEveryMin,
+        lastRemindedAt: Date.now(),
+        completed: false,
+        completedAt: '',
+        completedAtMs: 0,
+        source: 'widget',
+        createdAt: serverTimestamp()
+      });
+      $('ptask-title').value = ''; $('ptask-no-time').checked = false; $('ptask-deadline').disabled = false;
+      $('ptask-remind-interval').classList.add('hidden'); $('ptask-input-panel').classList.add('hidden');
+      showToast('✅ 개인 일정이 내 계정에 비공개 저장되었습니다.');
+    }
+
+    /* ================= 휴일 판정 & 직전 마지막 평일 사전 알람 ================= */
+    function registerHolidaysToSet(holidaysArr) {
+      (holidaysArr || []).forEach(h => { if (h && h.day) knownHolidaysSet.add(h.day); });
+    }
+    async function preloadUpcomingHolidays() {
+      if (!supabaseCfg) return;
+      try {
+        const s = getTodayLocal(), e = addDays(s, 35);
+        const rows = await sbFetch(`holidays?select=day&day=gte.${s}&day=lte.${e}`);
+        registerHolidaysToSet(rows);
+        checkHolidayPreAlarms(false);
+      } catch {}
+    }
+    function isHolidayOrWeekend(dateStr) {
+      if (!dateStr || !dateStr.includes('-')) return false;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      return dow === 0 || dow === 6 || knownHolidaysSet.has(dateStr);
+    }
+    function getLastWeekdayBefore(dateStr) {
+      let cur = addDays(dateStr, -1);
+      for (let i = 0; i < 14; i++) {
+        if (!isHolidayOrWeekend(cur)) return cur;
+        cur = addDays(cur, -1);
+      }
+      return addDays(dateStr, -1);
+    }
+
+    function collectHolidayPreAlarmItems() {
+      const today = getTodayLocal();
+      const teamItems = [], personalItems = [];
+      const seenTeam = new Set();
+
+      // 1) 대시보드 등록 과/파트 일정
+      boardEventsCache.forEach(ev => {
+        if (!ev.date || ev.date <= today) return;
+        if (isHolidayOrWeekend(ev.date) && getLastWeekdayBefore(ev.date) === today) {
+          const key = `bev_${ev.id}`;
+          if (seenTeam.has(key)) return; seenTeam.add(key);
+          teamItems.push({ key, date: ev.date, time: '09:00', title: `[${ev.scope === 'dept' ? '과' : '파트'}] ${ev.memo}` });
+        }
+      });
+
+      // 2) 근무표(Supabase) 연동 과/파트 일정
+      (currentWeekBundle?.events || []).forEach(ev => {
+        const dStr = ev.start_date;
+        if (!dStr || dStr <= today) return;
+        if (ev.scope === 'dept' || (ev.scope === 'part' && (!ev.part || ev.part.includes('혈액')))) {
+          if (isHolidayOrWeekend(dStr) && getLastWeekdayBefore(dStr) === today) {
+            const key = `sbev_${ev.id}_${dStr}`;
+            if (seenTeam.has(key)) return; seenTeam.add(key);
+            teamItems.push({ key, date: dStr, time: '09:00', title: `[${ev.scope === 'dept' ? '과' : '파트'}] ${ev.memo}` });
+          }
+        }
+      });
+
+      // 3) 월간·주기 업무 중 목표일(dueDay)이 휴일인 미완료 항목
+      buildMergedMonthlyList().forEach(mt => {
+        if (mt.completed || !mt.dueDay || !mt.month) return;
+        const dd = String(Number(mt.dueDay)).padStart(2, '0');
+        const dStr = `${mt.month}-${dd}`;
+        if (dStr <= today) return;
+        if (isHolidayOrWeekend(dStr) && getLastWeekdayBefore(dStr) === today) {
+          const key = `mt_${mt.id || mt.templateId}_${dStr}`;
+          if (seenTeam.has(key)) return; seenTeam.add(key);
+          teamItems.push({ key, date: dStr, time: '09:00', title: `[월간] ${mt.title}` });
+        }
+      });
+
+      // 4) 개인 일정/업무 중 시행일이 휴일인 미완료 항목
+      getActivePersonalTasks().forEach(pt => {
+        if (pt.completed || !pt.date || pt.date <= today) return;
+        if (isHolidayOrWeekend(pt.date) && getLastWeekdayBefore(pt.date) === today) {
+          personalItems.push({
+            key: `pt_${pt.id}_${pt.date}`,
+            date: pt.date,
+            time: (pt.deadline && pt.deadline.includes(':')) ? pt.deadline : '09:00',
+            title: `[개인] ${pt.title}`
+          });
+        }
+      });
+
+      return { teamItems, personalItems };
+    }
+
+    function checkHolidayPreAlarms(fireNotifications = true) {
+      const { teamItems, personalItems } = collectHolidayPreAlarmItems();
+
+      // 대시보드 상단(오늘 업무) 휴일 사전알림 배너 표시 (팀 일정)
+      const teamBanner = $('holiday-pre-banner');
+      if (teamBanner) {
+        if (teamItems.length) {
+          teamBanner.innerHTML = `<div class="holiday-pre-title">📅 휴일 시행 일정 사전 알림 (마지막 평일 안내 · ${teamItems.length}건)</div>` +
+            teamItems.map(it => `<div>• <b>${formatShortDateKR(it.date)}</b> ${it.title}</div>`).join('');
+          teamBanner.classList.remove('hidden');
+        } else {
+          teamBanner.classList.add('hidden'); teamBanner.innerHTML = '';
+        }
+      }
+
+      // 개인 업무 영역 내 휴일 사전알림 배너 표시 (비공개 보호 영역 내부)
+      const pBanner = $('ptask-holiday-pre-banner');
+      if (pBanner) {
+        if (personalItems.length) {
+          pBanner.innerHTML = `<div class="holiday-pre-title">📅 휴일 개인 일정 사전 알림 (${personalItems.length}건)</div>` +
+            personalItems.map(it => `<div>• <b>${formatShortDateKR(it.date)}</b> ${it.title.replace(/^\[개인\]\s*/, '')}</div>`).join('');
+          pBanner.classList.remove('hidden');
+        } else {
+          pBanner.classList.add('hidden'); pBanner.innerHTML = '';
+        }
+      }
+
+      if (!fireNotifications) return;
+      const toNotifyTeam = [], toNotifyPersonal = [];
+      teamItems.forEach(it => {
+        if (getOverdueMinutes(it.time) >= 0 && !localHolidayPreAlerted.has(it.key)) {
+          localHolidayPreAlerted.add(it.key);
+          toNotifyTeam.push(`${formatShortDateKR(it.date)} ${it.title}`);
+        }
+      });
+      personalItems.forEach(it => {
+        if (getOverdueMinutes(it.time) >= 0 && !localHolidayPreAlerted.has(it.key)) {
+          localHolidayPreAlerted.add(it.key);
+          toNotifyPersonal.push(`${formatShortDateKR(it.date)} ${it.title}`);
+        }
+      });
+      if (toNotifyTeam.length) {
+        playNamedSound('chime');
+        sendDesktopNoti('📅 [휴일 일정 사전 알림] 직전 평일 안내', toNotifyTeam.join('\n'));
+        showToast(`📅 휴일 예정 일정 사전 알림: ${toNotifyTeam.join(', ')}`, 5000);
+      }
+      if (toNotifyPersonal.length) {
+        playNamedSound('chime');
+        sendDesktopNoti('🔒 [개인 휴일 일정 사전 알림]', toNotifyPersonal.join('\n'));
+      }
+    }
+
+    /* ================= 실시간 시계 · 자정(00:00) 자동 전환 · 초과/주기 알람 ================= */
+    function handleMidnightRollover(newDateStr) {
+      activeTodayStr = newDateStr;
+      autoLoadCheckedToday = '';
+      localAlerted1.clear(); localAlerted2.clear(); localPersonalAlerted.clear(); localHolidayPreAlerted.clear();
+      const now = new Date();
+      if (mTaskYear !== now.getFullYear() || mTaskMonth !== now.getMonth()) {
+        mTaskYear = now.getFullYear(); mTaskMonth = now.getMonth();
+        subscribeMonthlyTasks();
+      }
+      subscribeAll();
+      loadWeekSchedule(true);
+      showToast(`🌅 ${newDateStr} 날짜 변경 감지 — 고정 업무를 자동 갱신했습니다.`, 4500);
+    }
+
     function startTimers() {
       clearInterval(clockTimer); clearInterval(overdueTimer);
-      const tick = () => { $('live-clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour12:false }); };
+      activeTodayStr = getTodayLocal();
+      const tick = () => {
+        $('live-clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour12:false });
+        const curDate = getTodayLocal();
+        if (currentUser && activeTodayStr && curDate !== activeTodayStr) {
+          handleMidnightRollover(curDate);
+        }
+      };
       tick(); clockTimer = setInterval(tick, 1000);
       overdueTimer = setInterval(checkOverdueTasks, 20000);
     }
@@ -1765,8 +2240,9 @@
       return Math.floor((now - new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0)) / 60000);
     }
     function checkOverdueTasks() {
-      let c1 = 0, c2 = 0, p1 = 0, ptChg = false;
-      const a1 = [], a2 = [], pa1 = [], pRem = [], myId = String(currentUser?.id || ''), nowMs = Date.now();
+      cleanupExpiredPersonalTasks();
+      let c1 = 0, c2 = 0, p1 = 0;
+      const a1 = [], a2 = [], pa1 = [], pRem = [], myId = String(currentUser?.id || ''), nowMs = Date.now(), today = getTodayLocal();
       for (const t of todayTasksCache) {
         if (t.completed) continue;
         const diff = getOverdueMinutes(t.deadline);
@@ -1780,17 +2256,20 @@
           if (inP && !localAlerted1.has(t.id)) { localAlerted1.add(t.id); a1.push(`[${t.deadline}] ${t.title} (1차:${pNames.join(',')||'전체'})`); }
         }
       }
-      for (const pt of personalTasksCache) {
+      for (const pt of getActivePersonalTasks()) {
         if (pt.completed) continue;
-        if (pt.deadline && pt.deadline.includes(':')) {
-          const diff = getOverdueMinutes(pt.deadline);
-          if (diff >= 10) { p1++; if (!localPersonalAlerted.has(pt.id)) { localPersonalAlerted.add(pt.id); pa1.push(`[${pt.deadline}] ${pt.title}`); } }
-        } else if (Number(pt.remindEveryMin) > 0 && nowMs - (pt.lastRemindedAt || 0) >= Number(pt.remindEveryMin) * 60000) {
-          pt.lastRemindedAt = nowMs; ptChg = true; pRem.push(pt.title);
+        const dStr = pt.date || today;
+        if (dStr <= today && pt.deadline && pt.deadline.includes(':')) {
+          const diff = getPersonalOverdueMinutes(pt);
+          if (diff >= 10) { p1++; if (!localPersonalAlerted.has(pt.id)) { localPersonalAlerted.add(pt.id); pa1.push(`[${formatShortDateKR(dStr)} ${pt.deadline}] ${pt.title}`); } }
+        } else if (dStr <= today && Number(pt.remindEveryMin) > 0 && nowMs - (Number(pt.lastRemindedAt) || 0) >= Number(pt.remindEveryMin) * 60000) {
+          pt.lastRemindedAt = nowMs;
+          if (pt.id) updateDoc(doc(db, 'personal_tasks', pt.id), { lastRemindedAt: nowMs }).catch(() => {});
+          pRem.push(pt.title);
         }
       }
-      if (ptChg) localStorage.setItem(getPersonalTaskKey(), JSON.stringify(personalTasksCache));
       renderTaskList(); renderPersonalTasks();
+      checkHolidayPreAlarms(true);
       $('overdue-summary').textContent = [c1?`⚠️ 1차 초과 ${c1}건`:'', c2?`🚨 2차 초과 ${c2}건`:''].filter(Boolean).join(' / ');
       $('ptask-overdue-summary').textContent = p1 ? `⚠️ 1차 초과 ${p1}건` : '';
       if (a2.length) { playBeep(2); sendDesktopNoti('🚨 [2차 알람] 팀 업무 마감 20분 초과!', a2.join('\n')); }
@@ -2414,17 +2893,19 @@
         sbFetch(`leaves?select=id,staff_id,leave_date,kind&leave_date=gte.${start}&leave_date=lte.${end}&staff_id=${f}`),
         evP, holP
       ]);
+      registerHolidaysToSet(holidays);
       return { shifts, leaves, events, holidays };
     }
 
     function filterDayItems(dateStr, bundle) {
       const sbEv = (bundle?.events||[]).filter(ev => ev.start_date <= dateStr && ev.end_date >= dateStr && (ev.scope==='dept' || (ev.scope==='part' && (!ev.part || ev.part.includes('혈액'))))).map(ev => ({ ...ev, editable:false }));
       const locEv = boardEventsCache.filter(ev => ev.date === dateStr).map(ev => ({ id:ev.id, scope:ev.scope||'part', memo:ev.memo, editable:true }));
+      const privEv = getActivePersonalTasks().filter(pt => pt.date === dateStr).map(pt => ({ id:pt.id, scope:'personal', memo:pt.title, deadline:pt.deadline||'', completed:!!pt.completed, editable:true, isPersonalTask:true }));
       const dayLeaves = (bundle?.leaves||[]).filter(lv => lv.leave_date === dateStr && registeredStaffMap.has(lv.staff_id)).map(lv => ({ name:registeredStaffMap.get(lv.staff_id).name, kind:lv.kind||'휴가' }));
       const rawSh = (bundle?.shifts||[]).filter(sh => sh.work_date === dateStr && registeredStaffMap.has(sh.staff_id)).map(sh => ({ name:registeredStaffMap.get(sh.staff_id).name, type:sh.shift_type||'' }));
       const dayOts = overtimesCache.filter(o => o.date === dateStr);
       return {
-        dayEvents: [...sbEv, ...locEv], dayLeaves,
+        dayEvents: [...sbEv, ...locEv, ...privEv], dayLeaves,
         nightShifts: rawSh.filter(s => /^N\d*$/i.test(s.type)),
         bloodShifts: rawSh.filter(s => s.type.includes('채혈')),
         weekendShifts: rawSh.filter(s => !/^N\d*$/i.test(s.type) && !s.type.includes('채혈')),
@@ -2432,7 +2913,12 @@
       };
     }
 
-    const renderDateEventsInlineHTML = (evs, compact=false) => (evs||[]).map(ev => `<span class="pill ${ev.scope==='dept'?'pill-dept':'pill-part'}">📌 ${compact?ev.memo:`[${ev.scope==='dept'?'과':'파트'}] ${ev.memo}`}</span>`).join('');
+    const renderDateEventsInlineHTML = (evs, compact=false) => (evs||[]).map(ev => {
+      if (ev.scope === 'personal') {
+        return `<span class="pill pill-personal ${ev.completed?'done-ev':''}">🔒 ${compact?ev.memo:`[개인] ${ev.memo}`}</span>`;
+      }
+      return `<span class="pill ${ev.scope==='dept'?'pill-dept':'pill-part'}">📌 ${compact?ev.memo:`[${ev.scope==='dept'?'과':'파트'}] ${ev.memo}`}</span>`;
+    }).join('');
 
     function buildNightSpansForWeek(weekDays, bundle) {
       if (!bundle?.shifts || weekDays.length !== 7) return [];
@@ -2515,7 +3001,7 @@
       try {
         const snap = await getDoc(doc(db,'config','supabase'));
         if (!snap.exists()) { $('badge-sb').textContent='Supabase 키 없음'; $('badge-sb').className='badge err'; buildCurrentWeekDaysMeta(); renderWeekTableUI(); return; }
-        supabaseCfg = snap.data(); await loadWeekSchedule(true);
+        supabaseCfg = snap.data(); await loadWeekSchedule(true); preloadUpcomingHolidays();
       } catch { $('badge-sb').textContent='Supabase 오류'; $('badge-sb').className='badge err'; }
     }
     async function loadWeekSchedule(force = false) {
@@ -2595,17 +3081,20 @@
       $('day-detail-modal').classList.remove('hidden');
     }
     function resetOtForm() { editingOtId=null; $('ot-add-box').classList.add('hidden'); $('ot-form-title').textContent='⏰ 연장근무 / 조기출근 등록'; $('btn-save-ot').textContent='저장'; $('ot-type-select').value='manual'; $('ot-memo').value=''; otMinutes=90; $('ot-val-btn').textContent=formatMinutesKor(otMinutes); }
-    function resetEvForm() { editingEvId=null; $('ev-edit-box').classList.add('hidden'); $('ev-form-title').textContent='📌 일정 등록 (날짜 옆 표시)'; $('btn-save-ev').textContent='저장'; $('ev-scope-select').value='part'; $('ev-memo-input').value=''; }
+    function resetEvForm() { editingEvId=null; editingEvIsPersonal=false; $('ev-edit-box').classList.add('hidden'); $('ev-form-title').textContent='📌 일정 등록 (날짜 옆 표시)'; $('btn-save-ev').textContent='저장'; $('ev-scope-select').value='part'; $('ev-memo-input').value=''; }
 
     function renderDayDetailContent(dateStr) {
       const info = filterDayItems(dateStr, activeDetailBundle), blocks = [];
       const evHtml = info.dayEvents.length ? info.dayEvents.map(ev => {
-        const p = `<span class="pill ${ev.scope==='dept'?'pill-dept':'pill-part'}">📌 [${ev.scope==='dept'?'과':'파트'}] ${ev.memo}</span>`;
+        const p = ev.scope === 'personal'
+          ? `<span class="pill pill-personal ${ev.completed?'done-ev':''}">🔒 [개인] ${ev.memo}${ev.deadline?` (${ev.deadline})`:''}</span>`
+          : `<span class="pill ${ev.scope==='dept'?'pill-dept':'pill-part'}">📌 [${ev.scope==='dept'?'과':'파트'}] ${ev.memo}</span>`;
+        const pAttr = ev.isPersonalTask ? ' data-is-personal="1"' : '';
         return ev.editable
-          ? `<div class="task-item" style="padding:7px 10px;">${p}<div class="row-flex"><button class="btn-secondary btn-xs" data-edit-ev="${ev.id}">수정</button><button class="btn-danger btn-xs" data-del-ev="${ev.id}">삭제</button></div></div>`
+          ? `<div class="task-item" style="padding:7px 10px;">${p}<div class="row-flex"><button class="btn-secondary btn-xs" data-edit-ev="${ev.id}"${pAttr}>수정</button><button class="btn-danger btn-xs" data-del-ev="${ev.id}"${pAttr}>삭제</button></div></div>`
           : `<div class="task-item" style="padding:7px 10px;">${p}<span class="task-meta">근무표 연동</span></div>`;
-      }).join('') : '<div class="hint" style="margin-top:2px;">등록된 과/파트 일정이 없습니다.</div>';
-      blocks.push(`<div><strong>📌 과 / 파트 일정 (날짜 옆 표시)</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:5px;">${evHtml}</div></div>`);
+      }).join('') : '<div class="hint" style="margin-top:2px;">등록된 과/파트/개인 일정이 없습니다.</div>';
+      blocks.push(`<div><strong>📌 과 / 파트 / 개인 일정 (날짜 옆 표시)</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:5px;">${evHtml}</div></div>`);
 
       if (info.nightShifts.length) blocks.push(`<div><strong>🌙 야간 근무 (당일~익일 오프)</strong><div class="row-flex" style="margin-top:5px;">${info.nightShifts.map(s=>`<span class="pill pill-night">🌙 N ${s.name}</span>`).join('')}</div></div>`);
       if (info.weekendShifts.length) blocks.push(`<div><strong>📅 주말 / 특수 근무</strong><div class="row-flex" style="margin-top:5px;">${info.weekendShifts.map(s=>`<span class="pill pill-weekend">📅 ${s.type} ${s.name}</span>`).join('')}</div></div>`);
@@ -2620,11 +3109,25 @@
 
       $('dd-content').innerHTML = blocks.join('<hr style="border:none;border-top:1px solid var(--border);margin:2px 0;">');
       $('dd-content').querySelectorAll('[data-edit-ev]').forEach(b => b.onclick = () => {
-        const ev = boardEventsCache.find(x => x.id === b.getAttribute('data-edit-ev')); if (!ev) return;
-        resetOtForm(); editingEvId = ev.id; $('ev-form-title').textContent='✏️ 일정 수정'; $('btn-save-ev').textContent='수정 저장';
-        $('ev-scope-select').value = ev.scope||'part'; $('ev-memo-input').value = ev.memo||''; $('ev-edit-box').classList.remove('hidden'); $('ev-memo-input').focus();
+        const id = b.getAttribute('data-edit-ev'), isPers = b.getAttribute('data-is-personal') === '1';
+        if (isPers) {
+          const pt = personalTasksCache.find(x => x.id === id); if (!pt) return;
+          resetOtForm(); editingEvId = pt.id; editingEvIsPersonal = true;
+          $('ev-form-title').textContent = '✏️ 개인 일정 수정 (개인 업무와 연동됨)'; $('btn-save-ev').textContent = '수정 저장';
+          $('ev-scope-select').value = 'personal'; $('ev-memo-input').value = pt.title || '';
+          $('ev-edit-box').classList.remove('hidden'); $('ev-memo-input').focus();
+        } else {
+          const ev = boardEventsCache.find(x => x.id === id); if (!ev) return;
+          resetOtForm(); editingEvId = ev.id; editingEvIsPersonal = false;
+          $('ev-form-title').textContent = '✏️ 일정 수정'; $('btn-save-ev').textContent = '수정 저장';
+          $('ev-scope-select').value = ev.scope || 'part'; $('ev-memo-input').value = ev.memo || '';
+          $('ev-edit-box').classList.remove('hidden'); $('ev-memo-input').focus();
+        }
       });
-      $('dd-content').querySelectorAll('[data-del-ev]').forEach(b => b.onclick = () => deleteDoc(doc(db,'board_events',b.getAttribute('data-del-ev'))));
+      $('dd-content').querySelectorAll('[data-del-ev]').forEach(b => b.onclick = () => {
+        const id = b.getAttribute('data-del-ev'), isPers = b.getAttribute('data-is-personal') === '1';
+        deleteDoc(doc(db, isPers ? 'personal_tasks' : 'board_events', id));
+      });
       $('dd-content').querySelectorAll('[data-edit-ot]').forEach(b => b.onclick = () => {
         const ot = overtimesCache.find(x => x.id === b.getAttribute('data-edit-ot')); if (!ot) return;
         resetEvForm(); populateUserControls(); editingOtId = ot.id; $('ot-form-title').textContent='✏️ 조기출근 / 연장근무 수정'; $('btn-save-ot').textContent='수정 저장';
@@ -2658,8 +3161,41 @@
       if (!activeDetailDate) return;
       const scope = $('ev-scope-select').value, memo = $('ev-memo-input').value.trim();
       if (!memo) { showToast('⚠️ 일정 내용을 입력하세요.'); return; }
-      if (editingEvId) { await updateDoc(doc(db,'board_events',editingEvId), { scope, memo, updatedBy:currentUser.name, updatedAt:serverTimestamp() }); showToast('✅ 일정 수정 완료'); }
-      else { await addDoc(collection(db,'board_events'), { date:activeDetailDate, scope, memo, createdBy:currentUser.name, createdAt:serverTimestamp() }); showToast('✅ 일정 추가 완료'); }
+      if (scope === 'personal') {
+        if (editingEvId && editingEvIsPersonal) {
+          await updateDoc(doc(db, 'personal_tasks', editingEvId), { title: memo, date: activeDetailDate, updatedAt: serverTimestamp() });
+          showToast('✅ 개인 일정 수정 완료');
+        } else {
+          if (editingEvId && !editingEvIsPersonal) await deleteDoc(doc(db, 'board_events', editingEvId));
+          await addDoc(collection(db, 'personal_tasks'), {
+            userId: String(currentUser.id),
+            userName: currentUser.name || '',
+            date: activeDetailDate,
+            title: memo,
+            deadline: '',
+            remindEveryMin: 0,
+            lastRemindedAt: Date.now(),
+            completed: false,
+            completedAt: '',
+            completedAtMs: 0,
+            source: 'calendar',
+            createdAt: serverTimestamp()
+          });
+          showToast('🔒 개인 일정이 등록되어 [개인 업무 진행현황]에 연동되었습니다.');
+        }
+      } else {
+        if (editingEvId && editingEvIsPersonal) {
+          await deleteDoc(doc(db, 'personal_tasks', editingEvId));
+          await addDoc(collection(db, 'board_events'), { date: activeDetailDate, scope, memo, createdBy: currentUser.name, createdAt: serverTimestamp() });
+          showToast('✅ 일정 구분 변경 및 저장 완료');
+        } else if (editingEvId) {
+          await updateDoc(doc(db, 'board_events', editingEvId), { scope, memo, updatedBy: currentUser.name, updatedAt: serverTimestamp() });
+          showToast('✅ 일정 수정 완료');
+        } else {
+          await addDoc(collection(db, 'board_events'), { date: activeDetailDate, scope, memo, createdBy: currentUser.name, createdAt: serverTimestamp() });
+          showToast('✅ 일정 추가 완료');
+        }
+      }
       resetEvForm();
     }
 
@@ -2800,7 +3336,7 @@
         checkOverdueTasks();
       }));
       unsubs.push(onSnapshot(collection(db,'overtimes'), snap => { overtimesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); }));
-      unsubs.push(onSnapshot(collection(db,'board_events'), snap => { boardEventsCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); }));
+      unsubs.push(onSnapshot(collection(db,'board_events'), snap => { boardEventsCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); checkHolidayPreAlarms(false); }));
       unsubs.push(onSnapshot(doc(db,'config','notice'), snap => {
         const d = snap.exists() ? snap.data() : {};
         const t = d.text || '';
@@ -2850,19 +3386,50 @@
         });
       }));
 
+      unsubs.push(onSnapshot(query(collection(db, 'personal_tasks'), where('userId', '==', String(currentUser.id))), snap => {
+        personalTasksCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cleanupExpiredPersonalTasks();
+        renderPersonalTasks();
+        refreshCalendars();
+        checkHolidayPreAlarms(false);
+      }));
+      migrateLegacyPersonalTasksIfAny();
+
       unsubs.push(onSnapshot(collection(db,'users'), snap => {
         allUsersCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (a.role==='admin'?-1:1) || (a.name||'').localeCompare(b.name||''));
+        // 본인 권한이 외부에서 변경된 경우 즉시 UI 반영
+        const me = allUsersCache.find(u => String(u.id) === String(currentUser?.id));
+        if (me && currentUser && me.role !== currentUser.role) {
+          currentUser.role = me.role || 'user';
+          $('user-label').textContent = `👤 ${currentUser.name} (${currentUser.role==='admin'?'관리자':'직원'}) 🔑`;
+          $('btn-toggle-admin').classList.toggle('hidden', currentUser.role !== 'admin');
+          if (currentUser.role !== 'admin') showMainView('dashboard');
+          saveSession(currentUser, !!localStorage.getItem(SESSION_KEY));
+        }
         populateUserControls();
         const ul = $('user-list'); if (!ul) return; ul.innerHTML = '';
         allUsersCache.forEach(u => {
+          const isAdm = u.role === 'admin', isSelf = String(u.id) === String(currentUser?.id);
           const li = document.createElement('li'); li.className='task-item';
-          li.innerHTML = `<div class="row-flex"><span class="badge ${u.role==='admin'?'admin':''}">${u.role==='admin'?'관리자':'직원'}</span><strong>${u.name||u.id}</strong><span class="task-meta">ID:${u.id} / PW:${u.password}</span></div>`;
+          li.innerHTML = `<div class="row-flex"><span class="badge ${isAdm?'admin':''}">${isAdm?'관리자':'직원'}</span><strong>${u.name||u.id}</strong><span class="task-meta">ID:${u.id} / PW:${u.password}</span></div>`;
           const r = document.createElement('div'); r.className='row-flex';
+          const rb = document.createElement('button');
+          rb.className = isAdm ? 'btn-warn btn-xs' : 'btn-indigo btn-xs';
+          rb.textContent = isAdm ? '권한해제' : '관리자지정';
+          rb.disabled = isSelf;
+          rb.title = isSelf ? '본인 계정의 관리자 권한은 해제할 수 없습니다.' : (isAdm ? '일반 직원으로 전환' : '관리자 권한 부여');
+          rb.onclick = async () => {
+            const nextRole = isAdm ? 'user' : 'admin';
+            const msg = isAdm ? `[${u.name}] 계정의 관리자 권한을 해제하시겠습니까?` : `[${u.name}] 계정에 관리자 권한을 부여하시겠습니까?`;
+            if (!confirm(msg)) return;
+            await updateDoc(doc(db, 'users', u.id), { role: nextRole });
+            showToast(`✅ [${u.name}] ${nextRole === 'admin' ? '관리자 권한이 부여' : '일반 직원으로 변경'}되었습니다.`);
+          };
           const pb = document.createElement('button'); pb.className='btn-secondary btn-xs'; pb.textContent='비번변경';
           pb.onclick = async () => { const np = prompt(`[${u.name}] 새 비밀번호:`, u.password); if (np?.trim()) await updateDoc(doc(db,'users',u.id), { password:np.trim() }); };
-          const dbn = document.createElement('button'); dbn.className='btn-danger btn-xs'; dbn.textContent='삭제'; dbn.disabled = u.id === currentUser?.id;
+          const dbn = document.createElement('button'); dbn.className='btn-danger btn-xs'; dbn.textContent='삭제'; dbn.disabled = isSelf;
           dbn.onclick = async () => { if (confirm(`[${u.name}] 계정을 삭제하시겠습니까?`)) await deleteDoc(doc(db,'users',u.id)); };
-          r.append(pb, dbn); li.appendChild(r); ul.appendChild(li);
+          r.append(rb, pb, dbn); li.appendChild(r); ul.appendChild(li);
         });
       }));
 
@@ -3376,7 +3943,22 @@
     $('btn-load-templates').onclick = () => loadDailyTemplates(false);
 
     $('btn-toggle-ptask-view').onclick = () => setPersonalTasksVisibility(!personalTasksVisible);
-    $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) $('ptask-title').focus(); };
+    const togglePersonalTasksExpand = () => {
+      if (ptaskStatusFilter) { ptaskStatusFilter = null; personalTasksExpanded = false; }
+      else { personalTasksExpanded = !personalTasksExpanded; }
+      renderPersonalTasks();
+    };
+    const togglePStatusFilter = (key) => {
+      ptaskStatusFilter = (ptaskStatusFilter === key) ? null : key;
+      if (ptaskStatusFilter) personalTasksExpanded = true;
+      renderPersonalTasks();
+    };
+    $('btn-toggle-ptask-expand').onclick = togglePersonalTasksExpand;
+    $('ptask-expand-bar').onclick = togglePersonalTasksExpand;
+    $('pstat-card-done').onclick = () => togglePStatusFilter('done');
+    $('pstat-card-prog').onclick = () => togglePStatusFilter('prog');
+    $('pstat-card-wait').onclick = () => togglePStatusFilter('wait');
+    $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) { if ($('ptask-date') && !$('ptask-date').value) $('ptask-date').value = getTodayLocal(); $('ptask-title').focus(); } };
     $('btn-cancel-ptask-form').onclick = () => { $('ptask-input-panel').classList.add('hidden'); $('ptask-title').value=''; $('ptask-no-time').checked=false; $('ptask-deadline').disabled=false; $('ptask-remind-interval').classList.add('hidden'); };
     $('ptask-no-time').onchange = (e) => { $('ptask-deadline').disabled = e.target.checked; $('ptask-remind-interval').classList.toggle('hidden', !e.target.checked); };
     $('btn-add-ptask').onclick = addPersonalTask; $('ptask-title').onkeydown = (e) => { if (e.key === 'Enter') addPersonalTask(); };
