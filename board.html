@@ -101,12 +101,14 @@
 
     .dashboard-wrap { display:flex; flex-direction:column; gap:var(--gap); flex:1; min-height:0; overflow:hidden; width:100%; }
     .top-grid { display:grid; grid-template-columns:var(--top-cols); gap:var(--gap); align-items:start; flex:1; min-height:0; overflow-y:auto; padding-right:2px; width:100%; }
-    .bottom-grid { flex-shrink:0; display:grid; grid-template-columns:minmax(0,1fr) 262px; gap:var(--gap); align-items:stretch; width:100%; }
+    .bottom-grid { flex-shrink:0; display:grid; grid-template-columns:minmax(0,1fr) 288px; gap:var(--gap); align-items:stretch; width:100%; }
     @media (max-width:1100px) {
       .app-wrap { height:auto; min-height:calc(100vh - 16px); overflow:visible; }
       .dashboard-wrap { overflow:visible; }
       .top-grid { grid-template-columns:1fr; overflow:visible; flex:none; }
       .bottom-grid { grid-template-columns:1fr; }
+      .bottom-grid > .card { min-width:0; width:100%; }
+      .week-table-wrap { -webkit-overflow-scrolling:touch; }
     }
     .col-stack { display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
 
@@ -339,7 +341,6 @@
     .ack-chip.no { background:#fee2e2; color:#991b1b; }
 
     /* 하단 우측: 원형 링 + 타이틀 바로 아래 눈에 띄는 버튼식 선택 4중 멀티 타이머 */
-    .bottom-grid { flex-shrink:0; display:grid; grid-template-columns:minmax(0,1fr) 288px; gap:var(--gap); align-items:stretch; width:100%; }
     .timer-card-compact { padding:9px 11px !important; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
     .timer-card-compact .card-head { margin-bottom:0; padding-bottom:5px; }
     .timer-card-compact .card-head h2 { font-size:12.5px; }
@@ -524,18 +525,11 @@
     .pill-personal { background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; }
     [data-theme="dark"] .pill-personal { background:rgba(147,51,234,.28); color:#e9d5ff; border-color:#a855f7; }
     .pill-personal.done-ev { text-decoration:underline; opacity:.72; }
-    .ptask-dash-top { display:grid; grid-template-columns:1fr 118px; gap:10px; align-items:center; margin-bottom:8px; }
-    @media (max-width:520px) { .ptask-dash-top { grid-template-columns:1fr; } }
-    .ptask-stat-col { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
-    .ptask-stat-col .ring-stat-card { padding:6px 7px; gap:1px; }
-    .ptask-stat-col .ring-stat-num { font-size:14px; }
-    .ptask-ring-wrap { position:relative; width:108px; height:108px; margin:0 auto; display:flex; align-items:center; justify-content:center; }
-    .ptask-ring-svg { width:108px; height:108px; transform:rotate(-90deg); overflow:visible; }
-    .ptask-ring-track { fill:none; stroke:var(--surface-2); stroke-width:12; }
-    .ptask-ring-done { fill:none; stroke:url(#cbcPRingGrad); stroke-width:12; stroke-linecap:round; transition:stroke-dasharray .4s ease; }
-    .ptask-ring-prog { fill:none; stroke:#f59e0b; stroke-width:12; stroke-linecap:butt; transition:stroke-dasharray .4s ease, stroke-dashoffset .4s ease; }
-    .ptask-ring-pct { font-size:21px; font-weight:900; line-height:1.05; color:var(--text); font-variant-numeric:tabular-nums; }
-    .ptask-ring-sub { font-size:10px; font-weight:700; color:var(--muted); margin-top:2px; }
+    /* 인계 메모 (팀 공지 스타일 리스트형 · 삭제 시 24시간 밑줄 보존 및 복구) */
+    .handover-item { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:8px 11px; border-radius:10px; background:linear-gradient(180deg,#fffef5,#fefce8); border:1px solid #fde68a; border-left:4px solid #f59e0b; color:#451a03; transition:background .2s,opacity .2s; }
+    [data-theme="dark"] .handover-item { background:#231b0e; border-color:#78350f; border-left:4px solid #d97706; color:#fef3c7; }
+    .handover-item.is-deleted { opacity:.72; background:var(--surface); border-color:var(--border); border-left-color:var(--border-strong); color:var(--muted); }
+    .handover-item.is-deleted .tnotice-text { text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; }
     .task-item.ptask-done { opacity:.76; background:color-mix(in srgb,var(--surface) 75%,var(--card)); }
     .task-item.ptask-done .task-title { text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; color:var(--muted); }
     .holiday-pre-banner { background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(234,88,12,.10)); border:1px solid rgba(245,158,11,.45); border-left:4px solid #f59e0b; border-radius:9px; padding:7px 10px; margin-bottom:8px; font-size:11.5px; font-weight:700; color:var(--text); display:flex; flex-direction:column; gap:3px; }
@@ -846,16 +840,18 @@
           </section>
 
           <section class="card">
-            <div class="card-head"><h2>📝 인계 메모</h2><button id="btn-edit-notice" class="btn-secondary btn-xs">수정</button></div>
-            <div id="notice-view" class="notice-box">등록된 인계 메모가 없습니다.</div>
-            <div id="notice-meta" class="notice-meta-line"></div>
-            <div id="notice-edit" class="hidden">
-              <textarea id="notice-input" rows="3" placeholder="인계 사항을 입력하세요."></textarea>
-              <div class="row-flex" style="margin-top:6px;justify-content:flex-end;">
-                <button id="btn-cancel-notice" class="btn-secondary btn-xs">취소</button>
-                <button id="btn-save-notice" class="btn-primary btn-xs">저장</button>
+            <div class="card-head">
+              <h2>📝 인계 메모</h2>
+              <button id="btn-toggle-handover-form" class="btn-primary btn-xs" title="새 인계 메모 등록">➕</button>
+            </div>
+            <div id="handover-form" class="collapsible-form hidden">
+              <textarea id="handover-input" rows="2" placeholder="인계 메모 내용을 입력하세요. (누구나 등록 가능 · 계속 유지)"></textarea>
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button id="btn-cancel-handover" class="btn-secondary btn-xs">취소</button>
+                <button id="btn-save-handover" class="btn-primary btn-xs">등록</button>
               </div>
             </div>
+            <ul id="handover-list" class="tnotice-list"></ul>
           </section>
 
           <section class="card">
@@ -898,41 +894,6 @@
                   <div class="row-flex" style="margin-left:auto;">
                     <button id="btn-cancel-ptask-form" class="btn-secondary btn-xs">취소</button>
                     <button id="btn-add-ptask" class="btn-primary btn-xs">저장</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ptask-dash-top">
-                <div class="ptask-stat-col">
-                  <button type="button" id="pstat-card-done" class="ring-stat-card st-done" title="클릭하여 완료된 개인 업무만 필터링">
-                    <div class="ring-stat-top" style="color:var(--ring-c2);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:var(--ring-c2);"></span>완료</span><span id="pstat-done-pct" class="ring-stat-pct">0%</span></div>
-                    <div id="pstat-done-cnt" class="ring-stat-num" style="color:var(--ring-c2);">0건</div>
-                  </button>
-                  <button type="button" id="pstat-card-prog" class="ring-stat-card st-prog" title="클릭하여 진행중(기한도래/초과) 개인 업무만 필터링">
-                    <div class="ring-stat-top" style="color:#f59e0b;"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#f59e0b;"></span>진행</span><span id="pstat-prog-pct" class="ring-stat-pct">0%</span></div>
-                    <div id="pstat-prog-cnt" class="ring-stat-num" style="color:#f59e0b;">0건</div>
-                  </button>
-                  <button type="button" id="pstat-card-wait" class="ring-stat-card st-wait" title="클릭하여 대기 개인 업무만 필터링">
-                    <div class="ring-stat-top" style="color:var(--muted);"><span class="ring-stat-lbl"><span class="ring-stat-dot" style="background:#94a3b8;"></span>대기</span><span id="pstat-wait-pct" class="ring-stat-pct">0%</span></div>
-                    <div id="pstat-wait-cnt" class="ring-stat-num" style="color:var(--text);">0건</div>
-                  </button>
-                </div>
-
-                <div class="ptask-ring-wrap">
-                  <svg class="ptask-ring-svg" viewBox="0 0 110 110">
-                    <defs>
-                      <linearGradient id="cbcPRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#7c3aed"/>
-                        <stop offset="100%" stop-color="#a855f7"/>
-                      </linearGradient>
-                    </defs>
-                    <circle class="ptask-ring-track" cx="55" cy="55" r="44"/>
-                    <circle id="pring-seg-prog" class="ptask-ring-prog" cx="55" cy="55" r="44" stroke-dasharray="0 276.46" stroke-dashoffset="0"/>
-                    <circle id="pring-seg-done" class="ptask-ring-done" cx="55" cy="55" r="44" stroke-dasharray="0 276.46" stroke-dashoffset="0"/>
-                  </svg>
-                  <div class="ring-center">
-                    <span id="pring-pct" class="ptask-ring-pct">0%</span>
-                    <span id="pring-sub" class="ptask-ring-sub">0 / 0 완료</span>
                   </div>
                 </div>
               </div>
@@ -1329,8 +1290,8 @@
 
     let currentUser = null, audioCtx = null, supabaseCfg = null;
     let allUsersCache = [], registeredStaffMap = new Map(), registeredNamesList = [];
-    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], weeklyTaskChecksCache = [], teamNoticesCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
-    let personalTasksVisible = false, personalTasksExpanded = false, ptaskStatusFilter = null;
+    let overtimesCache = [], boardEventsCache = [], todayTasksCache = [], dailyTemplatesCache = [], weeklyTaskChecksCache = [], teamNoticesCache = [], handoverMemosCache = [], monthlyTasksCache = [], monthlyTemplatesCache = [], personalTasksCache = [];
+    let personalTasksVisible = false, personalTasksExpanded = false;
     let todayTasksExpanded = false, onlyMyTasks = false, taskStatusFilter = null, autoLoadCheckedToday = '';
     let activeTodayStr = '';
     let currentWeekBundle = null, currentWeekDays = [], currentMonthBundle = null;
@@ -1895,42 +1856,18 @@
       const waitItems = items.filter(t => !t.completed && !isPersonalTaskInProgress(t)).sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || (a.deadline || '99:99').localeCompare(b.deadline || '99:99'));
       const incomplete = [...progItems, ...waitItems];
 
-      const doneCnt = doneItems.length, progCnt = progItems.length, waitCnt = waitItems.length;
-      const donePct = total ? Math.round((doneCnt / total) * 100) : 0;
-      const progPct = total ? Math.round((progCnt / total) * 100) : 0;
-      const waitPct = total ? Math.max(0, 100 - donePct - progPct) : 0;
-
-      const PCIRC = 2 * Math.PI * 44; // 276.46
-      const dLen = total ? (doneCnt / total) * PCIRC : 0;
-      const pLen = total ? (progCnt / total) * PCIRC : 0;
-      if ($('pring-seg-done')) { $('pring-seg-done').setAttribute('stroke-dasharray', `${dLen.toFixed(2)} ${PCIRC.toFixed(2)}`); $('pring-seg-done').setAttribute('stroke-dashoffset', '0'); }
-      if ($('pring-seg-prog')) { $('pring-seg-prog').setAttribute('stroke-dasharray', `${pLen.toFixed(2)} ${PCIRC.toFixed(2)}`); $('pring-seg-prog').setAttribute('stroke-dashoffset', `${(-dLen).toFixed(2)}`); }
-      if ($('pring-pct')) $('pring-pct').textContent = `${donePct}%`;
-      if ($('pring-sub')) $('pring-sub').textContent = `${doneCnt} / ${total} 완료`;
-      if ($('pstat-done-cnt')) $('pstat-done-cnt').textContent = `${doneCnt}건`;
-      if ($('pstat-prog-cnt')) $('pstat-prog-cnt').textContent = `${progCnt}건`;
-      if ($('pstat-wait-cnt')) $('pstat-wait-cnt').textContent = `${waitCnt}건`;
-      if ($('pstat-done-pct')) $('pstat-done-pct').textContent = `${donePct}%`;
-      if ($('pstat-prog-pct')) $('pstat-prog-pct').textContent = `${progPct}%`;
-      if ($('pstat-wait-pct')) $('pstat-wait-pct').textContent = `${waitPct}%`;
-
-      $('pstat-card-done')?.classList.toggle('active-filter', ptaskStatusFilter === 'done');
-      $('pstat-card-prog')?.classList.toggle('active-filter', ptaskStatusFilter === 'prog');
-      $('pstat-card-wait')?.classList.toggle('active-filter', ptaskStatusFilter === 'wait');
-
+      const doneCnt = doneItems.length;
       const hiddenIncomplete = Math.max(0, incomplete.length - 2);
       const hiddenTotal = hiddenIncomplete + doneCnt;
-      const filterMap = { done: '✅ 완료된 개인 일정 (24시간 보관)', prog: '🟠 진행중(기한 도래/초과)', wait: '⏳ 대기 중인 개인 일정' };
       if (headingEl) {
-        if (ptaskStatusFilter) headingEl.textContent = `${filterMap[ptaskStatusFilter]} (클릭 해제)`;
-        else headingEl.textContent = personalTasksExpanded ? '📋 전체 개인 일정 (미완료 우선)' : '⏰ 마감 임박 개인 일정 (TOP 2)';
+        headingEl.textContent = personalTasksExpanded ? '📋 전체 개인 일정 (미완료 우선)' : '⏰ 마감 임박 개인 일정 (TOP 2)';
       }
 
       if (expandBtn) {
         if (!personalTasksVisible || !total) expandBtn.classList.add('hidden');
         else {
           expandBtn.classList.remove('hidden');
-          expandBtn.textContent = (personalTasksExpanded || ptaskStatusFilter) ? '▲ 접기' : (hiddenTotal > 0 ? `▼ 펼치기 (+${hiddenTotal})` : '▼ 펼치기');
+          expandBtn.textContent = personalTasksExpanded ? '▲ 접기' : (hiddenTotal > 0 ? `▼ 펼치기 (+${hiddenTotal})` : '▼ 펼치기');
         }
       }
 
@@ -2009,14 +1946,6 @@
         li.append(left, right);
         return li;
       };
-
-      if (ptaskStatusFilter) {
-        const target = ptaskStatusFilter === 'done' ? doneItems : (ptaskStatusFilter === 'prog' ? progItems : waitItems);
-        if (!target.length) ul.innerHTML = '<li class="hint" style="padding:6px 0;">해당 상태의 개인 일정이 없습니다.</li>';
-        else target.forEach(item => ul.appendChild(createPTaskLi(item)));
-        if (expandBar) { expandBar.textContent = '▲ 필터 해제 (마감 임박 2건만 보기)'; expandBar.classList.remove('hidden'); }
-        return;
-      }
 
       if (!personalTasksExpanded) {
         const visible = incomplete.slice(0, 2);
@@ -2241,6 +2170,7 @@
     }
     function checkOverdueTasks() {
       cleanupExpiredPersonalTasks();
+      cleanupExpiredHandovers();
       let c1 = 0, c2 = 0, p1 = 0;
       const a1 = [], a2 = [], pa1 = [], pRem = [], myId = String(currentUser?.id || ''), nowMs = Date.now(), today = getTodayLocal();
       for (const t of todayTasksCache) {
@@ -3337,21 +3267,12 @@
       }));
       unsubs.push(onSnapshot(collection(db,'overtimes'), snap => { overtimesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); }));
       unsubs.push(onSnapshot(collection(db,'board_events'), snap => { boardEventsCache = snap.docs.map(d => ({ id:d.id, ...d.data() })); refreshCalendars(); checkHolidayPreAlarms(false); }));
-      unsubs.push(onSnapshot(doc(db,'config','notice'), snap => {
-        const d = snap.exists() ? snap.data() : {};
-        const t = d.text || '';
-        $('notice-view').textContent = t || '등록된 인계 메모가 없습니다.';
-        $('notice-input').value = t;
-        const metaEl = $('notice-meta');
-        if (metaEl) {
-          let atStr = '';
-          if (d.updatedAt?.toDate) {
-            const dt = d.updatedAt.toDate();
-            atStr = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
-          }
-          metaEl.textContent = d.updatedBy ? `최종 수정: ${d.updatedBy}${atStr ? ` (${atStr})` : ''}` : '';
-        }
+      unsubs.push(onSnapshot(collection(db, 'handover_memos'), snap => {
+        handoverMemosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cleanupExpiredHandovers();
+        renderHandoverMemos();
       }));
+      migrateLegacyHandoverIfAny();
 
       unsubs.push(onSnapshot(collection(db,'team_notices'), snap => {
         teamNoticesCache = snap.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => (b.createdAtMs||0) - (a.createdAtMs||0));
@@ -3405,6 +3326,7 @@
           $('btn-toggle-admin').classList.toggle('hidden', currentUser.role !== 'admin');
           if (currentUser.role !== 'admin') showMainView('dashboard');
           saveSession(currentUser, !!localStorage.getItem(SESSION_KEY));
+          renderHandoverMemos();
         }
         populateUserControls();
         const ul = $('user-list'); if (!ul) return; ul.innerHTML = '';
@@ -3804,6 +3726,141 @@
       $('notice-ack-modal').classList.remove('hidden');
     }
 
+
+    /* ================= 인계 메모 (리스트형 · 계속 유지 · 관리자 삭제 시 24시간 밑줄 보존 및 복구) ================= */
+    const HANDOVER_EXPIRE_MS = 24 * 60 * 60 * 1000;
+    let legacyHandoverChecked = false;
+
+    async function migrateLegacyHandoverIfAny() {
+      if (legacyHandoverChecked) return;
+      legacyHandoverChecked = true;
+      try {
+        const ref = doc(db, 'config', 'notice');
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        const txt = (d.text || '').trim();
+        if (!txt || d.migratedToList) return;
+        let ms = Date.now(), label = '';
+        if (d.updatedAt?.toDate) {
+          const dt = d.updatedAt.toDate();
+          ms = dt.getTime();
+          label = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+        }
+        await addDoc(collection(db, 'handover_memos'), {
+          text: txt,
+          authorId: '',
+          authorName: d.updatedBy || '기존 메모',
+          createdAt: serverTimestamp(),
+          createdAtMs: ms,
+          createdAtLabel: label,
+          deleted: false,
+          deletedAtMs: 0,
+          deletedBy: ''
+        });
+        await setDoc(ref, { migratedToList: true }, { merge: true });
+      } catch (e) { console.warn('legacy handover migration skip:', e); }
+    }
+
+    function isHandoverExpired(item, nowMs = Date.now()) {
+      return !!(item.deleted && Number(item.deletedAtMs) > 0 && (nowMs - Number(item.deletedAtMs)) >= HANDOVER_EXPIRE_MS);
+    }
+
+    function cleanupExpiredHandovers() {
+      const nowMs = Date.now();
+      handoverMemosCache.forEach(item => {
+        if (isHandoverExpired(item, nowMs) && item.id) {
+          deleteDoc(doc(db, 'handover_memos', item.id)).catch(() => {});
+        }
+      });
+    }
+
+    function renderHandoverMemos() {
+      const ul = $('handover-list'); if (!ul) return; ul.innerHTML = '';
+      const nowMs = Date.now();
+      const visible = handoverMemosCache
+        .filter(m => !isHandoverExpired(m, nowMs))
+        .sort((a, b) => (Number(!!a.deleted) - Number(!!b.deleted)) || ((Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0)));
+
+      if (!visible.length) {
+        ul.innerHTML = '<li class="hint" style="padding:4px 0;">등록된 인계 메모가 없습니다. 우측 상단 [➕] 버튼으로 인계 사항을 등록하세요.</li>';
+        return;
+      }
+
+      const isAdmin = currentUser?.role === 'admin';
+      visible.forEach(item => {
+        const isDel = !!item.deleted;
+        const li = document.createElement('li');
+        li.className = `handover-item ${isDel ? 'is-deleted' : ''}`;
+
+        const body = document.createElement('div');
+        body.style.cssText = 'flex:1;min-width:0;';
+        let metaHtml = `<span>작성: ${item.authorName || ''}</span>`;
+        if (item.createdAtLabel) metaHtml += `<span>${item.createdAtLabel}</span>`;
+        if (isDel) {
+          const remMs = Math.max(0, HANDOVER_EXPIRE_MS - (nowMs - (Number(item.deletedAtMs) || nowMs)));
+          const remH = Math.ceil(remMs / 3600000);
+          metaHtml += `<span class="badge">약 ${remH}시간 후 자동삭제</span>`;
+        }
+        body.innerHTML = `<div class="tnotice-text">${item.text || ''}</div><div class="tnotice-meta">${metaHtml}</div>`;
+
+        li.appendChild(body);
+
+        if (isAdmin) {
+          const acts = document.createElement('div');
+          acts.className = 'tnotice-actions';
+          if (!isDel) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button'; delBtn.className = 'btn-secondary btn-xs'; delBtn.textContent = '삭제';
+            delBtn.onclick = async () => {
+              await updateDoc(doc(db, 'handover_memos', item.id), {
+                deleted: true,
+                deletedAtMs: Date.now(),
+                deletedBy: currentUser.name || ''
+              });
+              showToast('📝 인계 메모가 밑줄 처리되었습니다. (24시간 후 자동 삭제 · 복구 가능)');
+            };
+            acts.appendChild(delBtn);
+          } else {
+            const resBtn = document.createElement('button');
+            resBtn.type = 'button'; resBtn.className = 'btn-outline btn-xs'; resBtn.textContent = '복구';
+            resBtn.onclick = async () => {
+              await updateDoc(doc(db, 'handover_memos', item.id), {
+                deleted: false,
+                deletedAtMs: 0,
+                deletedBy: ''
+              });
+              showToast('✅ 인계 메모가 복구되었습니다.');
+            };
+            acts.appendChild(resBtn);
+          }
+          li.appendChild(acts);
+        }
+
+        ul.appendChild(li);
+      });
+    }
+
+    async function addHandoverMemo() {
+      const text = $('handover-input').value.trim();
+      if (!text) { showToast('⚠️ 인계 메모 내용을 입력하세요.'); return; }
+      const d = new Date(), stamp = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      await addDoc(collection(db, 'handover_memos'), {
+        text,
+        authorId: String(currentUser.id),
+        authorName: currentUser.name || '',
+        createdAt: serverTimestamp(),
+        createdAtMs: Date.now(),
+        createdAtLabel: stamp,
+        deleted: false,
+        deletedAtMs: 0,
+        deletedBy: ''
+      });
+      $('handover-input').value = '';
+      $('handover-form').classList.add('hidden');
+      showToast('📝 새 인계 메모가 등록되었습니다.');
+    }
+
     /* ================= 직원 본인 비밀번호 변경 (#6) ================= */
     async function saveMyPasswordChange() {
       const cur = $('pw-cur').value.trim(), nw = $('pw-new').value.trim(), nw2 = $('pw-new2').value.trim();
@@ -3944,20 +4001,11 @@
 
     $('btn-toggle-ptask-view').onclick = () => setPersonalTasksVisibility(!personalTasksVisible);
     const togglePersonalTasksExpand = () => {
-      if (ptaskStatusFilter) { ptaskStatusFilter = null; personalTasksExpanded = false; }
-      else { personalTasksExpanded = !personalTasksExpanded; }
-      renderPersonalTasks();
-    };
-    const togglePStatusFilter = (key) => {
-      ptaskStatusFilter = (ptaskStatusFilter === key) ? null : key;
-      if (ptaskStatusFilter) personalTasksExpanded = true;
+      personalTasksExpanded = !personalTasksExpanded;
       renderPersonalTasks();
     };
     $('btn-toggle-ptask-expand').onclick = togglePersonalTasksExpand;
     $('ptask-expand-bar').onclick = togglePersonalTasksExpand;
-    $('pstat-card-done').onclick = () => togglePStatusFilter('done');
-    $('pstat-card-prog').onclick = () => togglePStatusFilter('prog');
-    $('pstat-card-wait').onclick = () => togglePStatusFilter('wait');
     $('btn-toggle-ptask-form').onclick = () => { const p = $('ptask-input-panel'), o = p.classList.contains('hidden'); p.classList.toggle('hidden'); if (o) { if ($('ptask-date') && !$('ptask-date').value) $('ptask-date').value = getTodayLocal(); $('ptask-title').focus(); } };
     $('btn-cancel-ptask-form').onclick = () => { $('ptask-input-panel').classList.add('hidden'); $('ptask-title').value=''; $('ptask-no-time').checked=false; $('ptask-deadline').disabled=false; $('ptask-remind-interval').classList.add('hidden'); };
     $('ptask-no-time').onchange = (e) => { $('ptask-deadline').disabled = e.target.checked; $('ptask-remind-interval').classList.toggle('hidden', !e.target.checked); };
@@ -4007,9 +4055,9 @@
 
     $('btn-stop-timer-fx').onclick = stopTimerFx;
     $('btn-add-nas').onclick = addNasLink; $('btn-create-user').onclick = createUser;
-    $('btn-edit-notice').onclick = () => { $('notice-view').classList.add('hidden'); $('notice-edit').classList.remove('hidden'); };
-    $('btn-cancel-notice').onclick = () => { $('notice-edit').classList.add('hidden'); $('notice-view').classList.remove('hidden'); };
-    $('btn-save-notice').onclick = async () => { await setDoc(doc(db,'config','notice'), { text:$('notice-input').value, updatedBy:currentUser.name, updatedAt:serverTimestamp() }); $('notice-edit').classList.add('hidden'); $('notice-view').classList.remove('hidden'); };
+    $('btn-toggle-handover-form').onclick = () => { const f = $('handover-form'), o = f.classList.contains('hidden'); f.classList.toggle('hidden'); if (o) $('handover-input').focus(); };
+    $('btn-cancel-handover').onclick = () => { $('handover-form').classList.add('hidden'); $('handover-input').value = ''; };
+    $('btn-save-handover').onclick = addHandoverMemo;
     $('btn-test-alarm').onclick = () => { playBeep(1); sendDesktopNoti('Team-CBC 알람 테스트', '알림과 경고음이 정상 작동합니다.'); };
 
     $('btn-open-cal').onclick = () => { renderMonthlyCalendar(); $('cal-modal').classList.remove('hidden'); };
